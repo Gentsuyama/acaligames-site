@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="img/favicon-64.png">
+<link rel="apple-touch-icon" href="img/icone-180.png">
+<link rel="canonical" href="https://acaligames.com.br/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://acaligames.com.br/">
+<meta property="og:title" content="AcaliGames">
+<meta property="og:description" content="Estúdio independente brasileiro de jogos. Chapeuzinho e Specimens.">
+<meta property="og:image" content="https://acaligames.com.br/img/compartilhar-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d1130">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>AcaliGames</title>
+<meta name="description" content="AcaliGames: estúdio independente brasileiro de jogos. Chapeuzinho (terror, jogue grátis no navegador) e Specimens (tower defense, em breve na Steam).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Special+Elite&family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+Thai:wght@400;600&display=swap">
+<style>
+/* Layout: moldura do estúdio (céu pixel azul-marinho, turquesa e rosa do logo) e, dentro dela,
+   cada jogo em uma "janela" com o mundo dele: Chapeuzinho em papel e tinta, Specimens no espaço.
+   Idioma: bandeira no canto superior esquerdo, como no menu do Chapeuzinho (8 idiomas).
+   Visual único escuro (deliberado: é a identidade do estúdio). */
+:root {
+  --ceu: #0d1130;
+  --casco: #151a42;
+  --casco-2: #1d2354;
+  --linha: #2a3170;
+  --texto: #eef0fb;
+  --texto-2: #a2a8d2;
+  --turquesa: #3fe0d0;
+  --rosa: #ff4f8b;
+  --papel: #f1ede4; --tinta: #191817; --tinta-2: #55514b; --capa: #b3121c;
+  --sp-fundo: #0b0a16; --sp-laranja: #f2892a; --sp-lilas: #b8a2ff;
+  --cjk: "Noto Sans SC", "Noto Sans Thai", "Microsoft YaHei", "Leelawadee UI", sans-serif;
+  --f-pixel: "Pixelify Sans", "Courier New", monospace, var(--cjk);
+  --f-texto: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", var(--cjk);
+  --f-dado: "IBM Plex Mono", ui-monospace, Consolas, monospace, var(--cjk);
+  --f-conto: "Special Elite", "Courier New", serif, var(--cjk);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
+body { background: var(--ceu); color: var(--texto); font-family: var(--f-texto); font-size: 1.0625rem; line-height: 1.6; }
+#estrelas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+main, header, footer { position: relative; z-index: 1; }
+.faixa { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.miolo { max-width: 1120px; margin: 0 auto; }
+:focus-visible { outline: 2px solid var(--turquesa); outline-offset: 3px; }
+.px { image-rendering: pixelated; }
+
+/* cabeçalho: bandeira | logo .......... menu */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--ceu); }
+header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--ceu) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--linha); }
+header .miolo { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 12px; }
+.esq { display: flex; align-items: center; gap: 16px; position: relative; }
+.marca { display: block; line-height: 0; }
+.marca img { width: 172px; height: 22px; }
+nav { display: flex; align-items: center; gap: 22px; font-size: .9375rem; }
+nav a { color: var(--texto-2); text-decoration: none; }
+nav a:hover, nav a:focus-visible { color: var(--texto); }
+@media (max-width: 640px) { nav { display: none; } .marca img { width: 129px; height: 16.5px; } }
+
+#lang { display: flex; align-items: center; gap: 6px; background: var(--casco); border: 2px solid var(--linha); border-radius: 8px; padding: 5px 8px; color: var(--texto-2); cursor: pointer; font: inherit; font-size: .8rem; }
+#lang:hover, #lang[aria-expanded="true"] { border-color: var(--turquesa); }
+#lang svg, #langlist svg { width: 33px; height: 22px; display: block; border: 1px solid rgba(0,0,0,.5); border-radius: 3px; flex: none; }
+#langlist { position: absolute; top: calc(100% + 10px); left: 0; background: var(--casco); border: 2px solid var(--linha); border-radius: 10px; padding: 6px; display: flex; flex-direction: column; gap: 2px; z-index: 6; box-shadow: 0 12px 30px rgba(0,0,0,.45); min-width: 220px; }
+#langlist button { display: flex; align-items: center; gap: 12px; background: none; border: 0; color: var(--texto); font: inherit; font-size: 1rem; padding: 6px 12px 6px 8px; border-radius: 6px; text-align: left; white-space: nowrap; cursor: pointer; }
+#langlist button:hover, #langlist button.on { background: var(--casco-2); }
+#langlist button.on { box-shadow: inset 3px 0 0 var(--turquesa); }
+
+/* abertura do estúdio */
+.abertura .miolo { display: grid; grid-template-columns: auto 1fr; gap: 56px; align-items: center; padding-block: 72px 48px; }
+.abertura .logo { width: 368px; max-width: 100%; height: auto; }
+.rotulo { font-family: var(--f-dado); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--turquesa); }
+h1 { font-family: var(--f-pixel); font-weight: 700; font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.12; margin: 12px 0 18px; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--rosa); }
+.abertura p { color: var(--texto-2); max-width: 36em; margin: 0; font-size: 1.125rem; }
+@media (max-width: 860px) { .abertura .miolo { grid-template-columns: 1fr; gap: 28px; padding-block: 44px 24px; } .abertura .logo { width: 240px; } }
+
+section { padding-block: 48px; }
+h2 { font-family: var(--f-pixel); font-weight: 700; font-size: clamp(1.75rem, 3.4vw, 2.4rem); line-height: 1.15; margin: 8px 0 0; text-wrap: balance; }
+.cabeca-sec { margin-bottom: 24px; }
+.jogos-lista { display: grid; gap: 32px; }
+
+/* janela de jogo */
+.jogo { display: grid; grid-template-columns: 1.1fr .9fr; border-radius: 10px; overflow: hidden; }
+.jogo .arte { min-width: 0; line-height: 0; }
+.jogo .arte img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.jogo .ficha { min-width: 0; padding: 30px; display: flex; flex-direction: column; gap: 16px; }
+.selo { align-self: flex-start; font-family: var(--f-dado); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; padding: 4px 9px; border-radius: 4px; }
+.jogo h3 { margin: 0; line-height: 1.05; text-wrap: balance; }
+.pitch { margin: 0; font-size: 1.125rem; }
+.dados { display: grid; grid-template-columns: auto 1fr; gap: 7px 18px; margin: 0; font-size: .9375rem; padding-top: 14px; border-top: 1px solid; }
+.dados dt { font-family: var(--f-dado); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; padding-top: 3px; }
+.dados dd { margin: 0; font-variant-numeric: tabular-nums; min-width: 0; }
+.acoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+.botao { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 6px; font-weight: 600; font-size: .9375rem; text-decoration: none; border: 1px solid transparent; }
+.botao[aria-disabled="true"] { opacity: .55; cursor: default; pointer-events: none; }
+@media (max-width: 860px) { .jogo { grid-template-columns: 1fr; } .jogo .arte img { height: auto; } }
+
+.chapeu { background: var(--papel); color: var(--tinta); }
+.chapeu .ficha { border-left: 2px solid var(--tinta); }
+.chapeu .selo { background: var(--capa); color: #fff; }
+.chapeu h3 { font-family: var(--f-conto); font-weight: 400; font-size: clamp(1.9rem, 3.6vw, 2.6rem); letter-spacing: -.01em; }
+.chapeu h3 span { box-shadow: inset 0 -.14em 0 var(--capa); }
+.chapeu .pitch { font-family: var(--f-conto); font-size: 1.1rem; line-height: 1.55; }
+.chapeu .dados { border-color: color-mix(in srgb, var(--tinta) 25%, transparent); }
+.chapeu .dados dt { color: var(--tinta-2); }
+.chapeu .aviso { margin: 0; font-size: .82rem; color: var(--tinta-2); font-family: var(--f-dado); }
+.chapeu .principal { background: var(--capa); color: #fff; }
+.chapeu .principal:hover { background: #8f0e16; }
+.chapeu .secundario { border-color: var(--tinta); color: var(--tinta); }
+.chapeu .secundario:hover { background: var(--tinta); color: var(--papel); }
+@media (max-width: 860px) { .chapeu .ficha { border-left: 0; border-top: 2px solid var(--tinta); } }
+
+.specimens { background: var(--sp-fundo); border: 1px solid #2a2547; }
+.specimens .arte { order: 2; }
+.specimens .arte img { image-rendering: pixelated; }
+.specimens .selo { background: color-mix(in srgb, var(--sp-lilas) 20%, transparent); color: var(--sp-lilas); }
+.specimens h3 { font-family: var(--f-pixel); font-weight: 700; font-size: clamp(2rem, 4vw, 2.75rem); letter-spacing: .03em; color: #f3eee4; }
+.specimens h3 span { color: var(--sp-laranja); }
+.specimens .pitch strong { color: var(--sp-laranja); font-weight: 600; }
+.specimens .dados { border-color: #2f2752; }
+.specimens .dados dt { color: #a79fc4; }
+.specimens .principal { background: var(--sp-laranja); color: #1a0e02; }
+.specimens .secundario { border-color: #3a3163; color: var(--texto); }
+.specimens .secundario:hover { border-color: var(--sp-lilas); }
+@media (max-width: 860px) { .specimens .arte { order: 0; } }
+.biomas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: #2a2547; grid-column: 1 / -1; order: 3; }
+.biomas figure { margin: 0; position: relative; min-width: 0; line-height: 0; }
+.biomas img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.biomas figcaption { position: absolute; left: 8px; bottom: 8px; line-height: 1.2; font-family: var(--f-dado); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; background: rgba(11,10,22,.8); color: #e6e0f5; padding: 4px 7px; border-radius: 3px; }
+@media (max-width: 860px) { .biomas { grid-template-columns: repeat(2, 1fr); } }
+
+.sobre .miolo { display: grid; grid-template-columns: .8fr 1.2fr; gap: 48px; }
+.sobre p { color: var(--texto-2); margin: 0 0 14px; max-width: 38em; }
+.sobre p:first-child { color: var(--texto); font-size: 1.125rem; }
+@media (max-width: 760px) { .sobre .miolo { grid-template-columns: 1fr; gap: 16px; } }
+
+.contato .caixa { border: 1px solid var(--linha); border-radius: 10px; background: var(--casco); padding: 30px; display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+.contato .caixa p { margin: 6px 0 0; color: var(--texto-2); }
+.email-linha { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.email { font-family: var(--f-dado); color: var(--texto); user-select: all; overflow-wrap: anywhere; }
+.copiar { text-decoration: none; display: inline-block; background: var(--casco-2); color: var(--texto); border: 1px solid var(--linha); border-radius: 6px; padding: 9px 14px; font: inherit; font-size: .875rem; cursor: pointer; }
+.copiar:hover { border-color: var(--rosa); }
+
+footer { border-top: 1px solid var(--linha); }
+footer .miolo { padding-block: 24px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--texto-2); font-size: .875rem; }
+footer a { color: var(--texto-2); }
+</style>
+
+<canvas id="estrelas" aria-hidden="true"></canvas>
+
+<header class="faixa">
+  <div class="miolo">
+    <div class="esq">
+      <button type="button" id="lang" aria-haspopup="true" aria-expanded="false" aria-label="Idioma"></button>
+      <div id="langlist" hidden></div>
+      <a class="marca" href="#topo" aria-label="AcaliGames"><img class="px" src="img/acaligames.png" alt="AcaliGames" width="172" height="22"></a>
+    </div>
+    <nav aria-label="AcaliGames">
+      <a href="#jogos" data-t="nav_games">Jogos</a>
+      <a href="#sobre" data-t="nav_about">Sobre</a>
+      <a href="#contato" data-t="nav_contact">Contato</a>
+    </nav>
+  </div>
+</header>
+
+<main id="topo">
+  <div class="abertura faixa">
+    <div class="miolo">
+      <img class="logo px" src="img/acaligames-2l.png" alt="AcaliGames" width="368" height="176">
+      <div>
+        <span class="rotulo" data-t="tag">Estúdio independente · Brasil</span>
+        <h1 data-h="h1">Mundos estranhos, <em>criaturas</em> e decisões que importam.</h1>
+        <p data-t="intro">A AcaliGames é um estúdio brasileiro de jogos independentes. Cada jogo tem o seu próprio mundo e o seu próprio traço, e todos saem em vários idiomas.</p>
+      </div>
+    </div>
+  </div>
+
+  <section id="jogos" class="faixa">
+    <div class="miolo">
+      <div class="cabeca-sec">
+        <span class="rotulo" data-t="games_tag">Nossos jogos</span>
+        <h2 data-t="games_h2">Escolha a sua expedição.</h2>
+      </div>
+
+      <div class="jogos-lista">
+        <article class="jogo chapeu" id="chapeuzinho">
+          <div class="arte"><img src="img/chapeuzinho-capa.jpg" data-a="ch_alt" alt="Chapeuzinho na floresta desenhada a traço preto, sob a chuva, com o lobo espreitando entre as árvores" width="630" height="500"></div>
+          <div class="ficha">
+            <span class="selo" data-t="ch_badge">Jogue agora · grátis</span>
+            <h3><span data-t="ch_title">Chapeuzinho</span></h3>
+            <p class="pitch" data-t="ch_pitch">Atravesse a floresta até a casa da vovó. Não olhe para os lados: cada vez que você olha, o lobo chega mais perto.</p>
+            <dl class="dados">
+              <dt data-t="l_genre">Gênero</dt><dd data-t="ch_genre">Terror curto</dd>
+              <dt data-t="l_where">Onde</dt><dd data-t="ch_where">Navegador no PC e no celular · itch.io</dd>
+              <dt data-t="l_langs">Idiomas</dt><dd>8 · Português, English, 简体中文, Español, Deutsch, ไทย, Français, Русский</dd>
+            </dl>
+            <p class="aviso" data-t="ch_warn">Use fones de ouvido. Contém sangue e imagens perturbadoras.</p>
+            <div class="acoes">
+              <a class="botao principal" href="https://acaligames.itch.io/chapeuzinho" target="_blank" rel="noopener" data-t="ch_itch">Jogar grátis no itch.io</a>
+              <a class="botao secundario" href="https://gentsuyama.github.io/chapeuzinho-demo/" target="_blank" rel="noopener" data-t="ch_play">Jogar direto no navegador</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="jogo specimens" id="specimens">
+          <div class="arte"><img src="img/specimens-capsule.png" data-a="sp_alt" alt="Arte de capa de Specimens: a Maré da Colmeia engolindo um planeta e a nave da expedição" width="1232" height="706"></div>
+          <div class="ficha">
+            <span class="selo" data-t="sp_badge">Em breve na Steam</span>
+            <h3>SPECI<span>MENS</span></h3>
+            <p class="pitch" data-h="sp_pitch">Um tower defense onde <strong>as torres são os aliens que você capturou</strong> e recombinou, parte por parte. Fuja da Maré da Colmeia, que engole planetas.</p>
+            <dl class="dados">
+              <dt data-t="l_genre">Gênero</dt><dd data-t="sp_genre">Tower defense, sobrevivência contra hordas, roguelite</dd>
+              <dt data-t="l_genome">Genoma</dt><dd data-t="sp_genome">13 partes por criatura</dd>
+              <dt data-t="l_where">Onde</dt><dd>PC (Steam)</dd>
+              <dt data-t="l_langs">Idiomas</dt><dd>8 · Português, English, Español, Français, Italiano, 简体中文, 日本語, ไทย</dd>
+            </dl>
+            <div class="acoes">
+              <a class="botao principal" aria-disabled="true" href="#specimens" data-t="sp_wish">Wishlist na Steam · em breve</a>
+              <a class="botao secundario" href="https://www.tiktok.com/@acaligames" target="_blank" rel="noopener">TikTok</a>
+            </div>
+          </div>
+          <div class="biomas">
+            <figure><img src="img/canion.jpg" alt="Specimens" width="1280" height="720" loading="lazy"><figcaption data-t="b1">Cânion</figcaption></figure>
+            <figure><img src="img/cristal.jpg" alt="Specimens" width="1280" height="720" loading="lazy"><figcaption data-t="b2">Cristal</figcaption></figure>
+            <figure><img src="img/geleira.jpg" alt="Specimens" width="1280" height="720" loading="lazy"><figcaption data-t="b3">Geleira</figcaption></figure>
+            <figure><img src="img/colmeia.jpg" alt="Specimens" width="1280" height="720" loading="lazy"><figcaption data-t="b4">Colmeia</figcaption></figure>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="sobre" class="sobre faixa">
+    <div class="miolo">
+      <div>
+        <span class="rotulo" data-t="about_tag">Sobre</span>
+        <h2 data-t="about_h2">Feito no Brasil, para jogar no mundo todo.</h2>
+      </div>
+      <div>
+        <p data-t="about_p1">Somos um estúdio pequeno, e isso é uma escolha: cada sistema dos nossos jogos é desenhado, testado e ajustado por quem está perto do código e dos jogadores.</p>
+        <p data-t="about_p2">Nossos jogos saem em vários idiomas desde o primeiro dia, e a comunidade participa do desenvolvimento por playtests e demos.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="contato" class="contato faixa">
+    <div class="miolo">
+      <div class="caixa">
+        <div>
+          <span class="rotulo" data-t="contact_tag">Imprensa, creators e parcerias</span>
+          <p data-t="contact_p">Quer uma chave de teste ou o kit de imprensa? Fale com a gente.</p>
+        </div>
+        <div class="email-linha">
+          <a class="copiar" href="https://www.tiktok.com/@acaligames" target="_blank" rel="noopener">TikTok @acaligames</a>
+          <a class="copiar" href="https://acaligames.itch.io" target="_blank" rel="noopener">itch.io/acaligames</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="faixa">
+  <div class="miolo">
+    <span>© 2026 AcaliGames</span>
+    <span><a href="https://acaligames.itch.io" target="_blank" rel="noopener">itch.io</a> · <a href="https://www.tiktok.com/@acaligames" target="_blank" rel="noopener">TikTok @acaligames</a></span>
+  </div>
+</footer>
+
+<script>
+/* Idiomas: os mesmos 8 do Chapeuzinho, na mesma ordem. data-t = texto puro, data-h = texto com <em>/<strong>, data-a = alt de imagem. */
+var IDIOMAS = {
+  pt: { nome: 'Português (Brasil)', html: 'pt-BR',
+    nav_games: 'Jogos', nav_about: 'Sobre', nav_contact: 'Contato', lang: 'Idioma',
+    tag: 'Estúdio independente · Brasil',
+    h1: 'Mundos estranhos, <em>criaturas</em> e decisões que importam.',
+    intro: 'A AcaliGames é um estúdio brasileiro de jogos independentes. Cada jogo tem o seu próprio mundo e o seu próprio traço, e todos saem em vários idiomas.',
+    games_tag: 'Nossos jogos', games_h2: 'Escolha a sua expedição.',
+    l_genre: 'Gênero', l_where: 'Onde', l_langs: 'Idiomas', l_genome: 'Genoma',
+    ch_badge: 'Jogue agora · grátis', ch_title: 'Chapeuzinho',
+    ch_pitch: 'Atravesse a floresta até a casa da vovó. Não olhe para os lados: cada vez que você olha, o lobo chega mais perto.',
+    ch_genre: 'Terror curto', ch_where: 'Navegador no PC e no celular · itch.io',
+    ch_warn: 'Use fones de ouvido. Contém sangue e imagens perturbadoras.',
+    ch_play: 'Jogar direto no navegador', ch_itch: 'Jogar grátis no itch.io',
+    ch_alt: 'Chapeuzinho na floresta desenhada a traço preto, sob a chuva, com o lobo espreitando entre as árvores',
+    sp_badge: 'Em breve na Steam',
+    sp_pitch: 'Um tower defense onde <strong>as torres são os aliens que você capturou</strong> e recombinou, parte por parte. Fuja da Maré da Colmeia, que engole planetas.',
+    sp_genre: 'Tower defense, sobrevivência contra hordas, roguelite', sp_genome: '13 partes por criatura',
+    sp_wish: 'Wishlist na Steam · em breve',
+    sp_alt: 'Arte de capa de Specimens: a Maré da Colmeia engolindo um planeta e a nave da expedição',
+    b1: 'Cânion', b2: 'Cristal', b3: 'Geleira', b4: 'Colmeia',
+    about_tag: 'Sobre', about_h2: 'Feito no Brasil, para jogar no mundo todo.',
+    about_p1: 'Somos um estúdio pequeno, e isso é uma escolha: cada sistema dos nossos jogos é desenhado, testado e ajustado por quem está perto do código e dos jogadores.',
+    about_p2: 'Nossos jogos saem em vários idiomas desde o primeiro dia, e a comunidade participa do desenvolvimento por playtests e demos.',
+    contact_tag: 'Imprensa, creators e parcerias', contact_p: 'Quer uma chave de teste ou o kit de imprensa? Fale com a gente.',
+    copy: 'Copiar', copied: 'Copiado' },
+  en: { nome: 'English', html: 'en',
+    nav_games: 'Games', nav_about: 'About', nav_contact: 'Contact', lang: 'Language',
+    tag: 'Independent studio · Brazil',
+    h1: 'Strange worlds, <em>creatures</em> and choices that matter.',
+    intro: 'AcaliGames is an independent game studio from Brazil. Each game has its own world and its own art style, and every one ships in several languages.',
+    games_tag: 'Our games', games_h2: 'Pick your expedition.',
+    l_genre: 'Genre', l_where: 'Where', l_langs: 'Languages', l_genome: 'Genome',
+    ch_badge: 'Play now · free', ch_title: 'Little Red Riding Hood',
+    ch_pitch: "Cross the forest to grandma's house. Don't look away from the path: every time you do, the wolf gets closer.",
+    ch_genre: 'Short horror', ch_where: 'Browser on PC and phone · itch.io',
+    ch_warn: 'Headphones recommended. Contains blood and disturbing imagery.',
+    ch_play: 'Play directly in browser', ch_itch: 'Play free on itch.io',
+    ch_alt: 'Little Red Riding Hood in a forest drawn in black ink, in the rain, with the wolf lurking between the trees',
+    sp_badge: 'Coming soon to Steam',
+    sp_pitch: 'A tower defense where <strong>your towers are the aliens you captured</strong> and spliced together, part by part. Outrun the Hive Tide that swallows planets.',
+    sp_genre: 'Tower defense, horde survival, roguelite', sp_genome: '13 parts per creature',
+    sp_wish: 'Wishlist on Steam · soon',
+    sp_alt: 'Specimens key art: the Hive Tide swallowing a planet and the expedition ship',
+    b1: 'Canyon', b2: 'Crystal', b3: 'Glacier', b4: 'Hive',
+    about_tag: 'About', about_h2: 'Made in Brazil, played everywhere.',
+    about_p1: 'We are a small studio by choice: every system in our games is designed, tested and tuned by people close to both the code and the players.',
+    about_p2: 'Our games ship in several languages from day one, and the community takes part in development through playtests and demos.',
+    contact_tag: 'Press, creators and partners', contact_p: 'Want a test key or the press kit? Get in touch.',
+    copy: 'Copy', copied: 'Copied' },
+  zh: { nome: '简体中文', html: 'zh-CN',
+    nav_games: '游戏', nav_about: '关于', nav_contact: '联系', lang: '语言',
+    tag: '独立工作室 · 巴西',
+    h1: '奇异的世界、<em>奇特的生物</em>，以及真正重要的抉择。',
+    intro: 'AcaliGames 是一家来自巴西的独立游戏工作室。每款游戏都有自己的世界和独特的美术风格，并且都支持多种语言。',
+    games_tag: '我们的游戏', games_h2: '选择你的远征。',
+    l_genre: '类型', l_where: '平台', l_langs: '语言', l_genome: '基因组',
+    ch_badge: '立即免费游玩', ch_title: '小红帽',
+    ch_pitch: '穿过森林，前往外婆家。不要东张西望：每次你移开视线，狼就会靠近一步。',
+    ch_genre: '短篇恐怖', ch_where: '电脑和手机浏览器 · itch.io',
+    ch_warn: '建议佩戴耳机。含有血腥和令人不安的画面。',
+    ch_play: '直接在浏览器中游玩', ch_itch: '在 itch.io 免费游玩',
+    ch_alt: '小红帽站在黑色线条绘制的森林中，雨中的树林间潜伏着狼',
+    sp_badge: '即将登陆 Steam',
+    sp_pitch: '一款塔防游戏：<strong>你的防御塔就是你捕获的外星生物</strong>，并可以逐个部位重新组合。逃离吞噬星球的蜂巢之潮。',
+    sp_genre: '塔防、割草生存、Roguelite', sp_genome: '每个生物 13 个部位',
+    sp_wish: '加入 Steam 愿望单 · 即将上线',
+    sp_alt: 'Specimens 主视觉：蜂巢之潮吞噬星球，远征飞船在旁',
+    b1: '峡谷', b2: '水晶', b3: '冰川', b4: '蜂巢',
+    about_tag: '关于', about_h2: '巴西制作，面向全世界的玩家。',
+    about_p1: '我们刻意保持小规模：游戏中的每个系统都由贴近代码、贴近玩家的人亲自设计、测试和调整。',
+    about_p2: '我们的游戏从发售第一天起就支持多种语言，社区也通过测试和试玩版参与开发。',
+    contact_tag: '媒体、内容创作者与合作', contact_p: '需要测试密钥或媒体资料包？欢迎联系我们。',
+    copy: '复制', copied: '已复制' },
+  es: { nome: 'Español', html: 'es',
+    nav_games: 'Juegos', nav_about: 'Acerca de', nav_contact: 'Contacto', lang: 'Idioma',
+    tag: 'Estudio independiente · Brasil',
+    h1: 'Mundos extraños, <em>criaturas</em> y decisiones que importan.',
+    intro: 'AcaliGames es un estudio brasileño de juegos independientes. Cada juego tiene su propio mundo y su propio estilo, y todos salen en varios idiomas.',
+    games_tag: 'Nuestros juegos', games_h2: 'Elige tu expedición.',
+    l_genre: 'Género', l_where: 'Dónde', l_langs: 'Idiomas', l_genome: 'Genoma',
+    ch_badge: 'Juega ahora · gratis', ch_title: 'Caperucita Roja',
+    ch_pitch: 'Cruza el bosque hasta la casa de la abuela. No mires a los lados: cada vez que miras, el lobo se acerca.',
+    ch_genre: 'Terror corto', ch_where: 'Navegador en PC y móvil · itch.io',
+    ch_warn: 'Usa auriculares. Contiene sangre e imágenes perturbadoras.',
+    ch_play: 'Jugar directo en el navegador', ch_itch: 'Juega gratis en itch.io',
+    ch_alt: 'Caperucita Roja en un bosque dibujado con tinta negra, bajo la lluvia, con el lobo acechando entre los árboles',
+    sp_badge: 'Próximamente en Steam',
+    sp_pitch: 'Un tower defense donde <strong>las torres son los alienígenas que capturaste</strong> y recombinaste, pieza por pieza. Huye de la Marea de la Colmena, que devora planetas.',
+    sp_genre: 'Tower defense, supervivencia contra hordas, roguelite', sp_genome: '13 partes por criatura',
+    sp_wish: 'Lista de deseos en Steam · próximamente',
+    sp_alt: 'Arte principal de Specimens: la Marea de la Colmena devorando un planeta y la nave de la expedición',
+    b1: 'Cañón', b2: 'Cristal', b3: 'Glaciar', b4: 'Colmena',
+    about_tag: 'Acerca de', about_h2: 'Hecho en Brasil, para jugar en todo el mundo.',
+    about_p1: 'Somos un estudio pequeño por elección: cada sistema de nuestros juegos lo diseña, prueba y ajusta gente cercana al código y a los jugadores.',
+    about_p2: 'Nuestros juegos salen en varios idiomas desde el primer día, y la comunidad participa en el desarrollo con playtests y demos.',
+    contact_tag: 'Prensa, creadores y alianzas', contact_p: '¿Quieres una clave de prueba o el kit de prensa? Escríbenos.',
+    copy: 'Copiar', copied: 'Copiado' },
+  de: { nome: 'Deutsch', html: 'de',
+    nav_games: 'Spiele', nav_about: 'Über uns', nav_contact: 'Kontakt', lang: 'Sprache',
+    tag: 'Unabhängiges Studio · Brasilien',
+    h1: 'Seltsame Welten, <em>Kreaturen</em> und Entscheidungen, die zählen.',
+    intro: 'AcaliGames ist ein unabhängiges Spielestudio aus Brasilien. Jedes Spiel hat seine eigene Welt und seinen eigenen Stil, und alle erscheinen in mehreren Sprachen.',
+    games_tag: 'Unsere Spiele', games_h2: 'Wähle deine Expedition.',
+    l_genre: 'Genre', l_where: 'Wo', l_langs: 'Sprachen', l_genome: 'Genom',
+    ch_badge: 'Jetzt spielen · kostenlos', ch_title: 'Rotkäppchen',
+    ch_pitch: 'Durchquere den Wald bis zum Haus der Großmutter. Schau nicht zur Seite: Jedes Mal, wenn du es tust, kommt der Wolf näher.',
+    ch_genre: 'Kurzer Horror', ch_where: 'Browser auf PC und Handy · itch.io',
+    ch_warn: 'Kopfhörer empfohlen. Enthält Blut und verstörende Bilder.',
+    ch_play: 'Direkt im Browser spielen', ch_itch: 'Kostenlos auf itch.io spielen',
+    ch_alt: 'Rotkäppchen in einem mit schwarzer Tinte gezeichneten Wald im Regen, der Wolf lauert zwischen den Bäumen',
+    sp_badge: 'Bald auf Steam',
+    sp_pitch: 'Ein Tower Defense, in dem <strong>deine Türme die Aliens sind, die du gefangen hast</strong> und Stück für Stück neu kombinierst. Entkomme der Schwarmflut, die Planeten verschlingt.',
+    sp_genre: 'Tower Defense, Horden-Survival, Roguelite', sp_genome: '13 Teile pro Kreatur',
+    sp_wish: 'Auf die Steam-Wunschliste · bald',
+    sp_alt: 'Specimens-Titelbild: die Schwarmflut verschlingt einen Planeten, daneben das Expeditionsschiff',
+    b1: 'Canyon', b2: 'Kristall', b3: 'Gletscher', b4: 'Schwarm',
+    about_tag: 'Über uns', about_h2: 'Gemacht in Brasilien, gespielt auf der ganzen Welt.',
+    about_p1: 'Wir sind bewusst ein kleines Studio: Jedes System unserer Spiele wird von Menschen entworfen, getestet und abgestimmt, die nah am Code und an den Spielern sind.',
+    about_p2: 'Unsere Spiele erscheinen vom ersten Tag an in mehreren Sprachen, und die Community gestaltet die Entwicklung durch Playtests und Demos mit.',
+    contact_tag: 'Presse, Creator und Partner', contact_p: 'Du möchtest einen Testschlüssel oder das Pressekit? Schreib uns.',
+    copy: 'Kopieren', copied: 'Kopiert' },
+  th: { nome: 'ไทย', html: 'th',
+    nav_games: 'เกม', nav_about: 'เกี่ยวกับเรา', nav_contact: 'ติดต่อ', lang: 'ภาษา',
+    tag: 'สตูดิโออิสระ · บราซิล',
+    h1: 'โลกแปลกประหลาด <em>สิ่งมีชีวิต</em> และการตัดสินใจที่มีความหมาย',
+    intro: 'AcaliGames เป็นสตูดิโอเกมอิสระจากบราซิล แต่ละเกมมีโลกและลายเส้นเป็นของตัวเอง และทุกเกมรองรับหลายภาษา',
+    games_tag: 'เกมของเรา', games_h2: 'เลือกการสำรวจของคุณ',
+    l_genre: 'ประเภท', l_where: 'เล่นที่ไหน', l_langs: 'ภาษา', l_genome: 'จีโนม',
+    ch_badge: 'เล่นเลย · ฟรี', ch_title: 'หนูน้อยหมวกแดง',
+    ch_pitch: 'เดินผ่านป่าไปให้ถึงบ้านคุณยาย อย่ามองไปด้านข้าง ทุกครั้งที่คุณหันไปมอง หมาป่าจะเข้ามาใกล้ขึ้น',
+    ch_genre: 'สยองขวัญสั้น', ch_where: 'เบราว์เซอร์บนคอมพิวเตอร์และมือถือ · itch.io',
+    ch_warn: 'แนะนำให้ใส่หูฟัง มีเลือดและภาพที่น่ากลัว',
+    ch_play: 'เล่นในเบราว์เซอร์โดยตรง', ch_itch: 'เล่นฟรีบน itch.io',
+    ch_alt: 'หนูน้อยหมวกแดงในป่าที่วาดด้วยหมึกสีดำ ท่ามกลางสายฝน มีหมาป่าซุ่มอยู่ระหว่างต้นไม้',
+    sp_badge: 'เร็ว ๆ นี้บน Steam',
+    sp_pitch: 'เกมทาวเวอร์ดีเฟนซ์ที่ <strong>ป้อมของคุณคือเอเลี่ยนที่คุณจับมาได้</strong> แล้วนำมาผสมใหม่ทีละส่วน หนีจากคลื่นรังผึ้งที่กลืนกินดาวเคราะห์',
+    sp_genre: 'ทาวเวอร์ดีเฟนซ์, เอาชีวิตรอดจากฝูงศัตรู, โร้กไลต์', sp_genome: '13 ส่วนต่อสิ่งมีชีวิต',
+    sp_wish: 'เพิ่มในรายการที่อยากได้บน Steam · เร็ว ๆ นี้',
+    sp_alt: 'ภาพหลักของ Specimens: คลื่นรังผึ้งกำลังกลืนดาวเคราะห์ และยานสำรวจ',
+    b1: 'หุบเขา', b2: 'คริสตัล', b3: 'ธารน้ำแข็ง', b4: 'รังผึ้ง',
+    about_tag: 'เกี่ยวกับเรา', about_h2: 'สร้างในบราซิล เพื่อผู้เล่นทั่วโลก',
+    about_p1: 'เราเลือกที่จะเป็นสตูดิโอขนาดเล็ก ทุกระบบในเกมของเราออกแบบ ทดสอบ และปรับแต่งโดยคนที่ใกล้ชิดทั้งโค้ดและผู้เล่น',
+    about_p2: 'เกมของเรารองรับหลายภาษาตั้งแต่วันแรก และชุมชนมีส่วนร่วมในการพัฒนาผ่านการทดสอบเล่นและเดโม',
+    contact_tag: 'สื่อมวลชน ครีเอเตอร์ และพันธมิตร', contact_p: 'ต้องการคีย์ทดสอบหรือชุดข้อมูลสำหรับสื่อ? ติดต่อเราได้เลย',
+    copy: 'คัดลอก', copied: 'คัดลอกแล้ว' },
+  fr: { nome: 'Français', html: 'fr',
+    nav_games: 'Jeux', nav_about: 'À propos', nav_contact: 'Contact', lang: 'Langue',
+    tag: 'Studio indépendant · Brésil',
+    h1: 'Des mondes étranges, des <em>créatures</em> et des choix qui comptent.',
+    intro: 'AcaliGames est un studio brésilien de jeux indépendants. Chaque jeu a son propre univers et son propre style, et tous sortent en plusieurs langues.',
+    games_tag: 'Nos jeux', games_h2: 'Choisissez votre expédition.',
+    l_genre: 'Genre', l_where: 'Où', l_langs: 'Langues', l_genome: 'Génome',
+    ch_badge: 'Jouez maintenant · gratuit', ch_title: 'Le Petit Chaperon rouge',
+    ch_pitch: 'Traversez la forêt jusqu’à la maison de mère-grand. Ne regardez pas sur les côtés : chaque fois que vous le faites, le loup se rapproche.',
+    ch_genre: 'Horreur courte', ch_where: 'Navigateur sur PC et mobile · itch.io',
+    ch_warn: 'Casque recommandé. Contient du sang et des images dérangeantes.',
+    ch_play: 'Jouer directement dans le navigateur', ch_itch: 'Jouer gratuitement sur itch.io',
+    ch_alt: 'Le Petit Chaperon rouge dans une forêt dessinée à l’encre noire, sous la pluie, avec le loup tapi entre les arbres',
+    sp_badge: 'Bientôt sur Steam',
+    sp_pitch: 'Un tower defense où <strong>vos tours sont les aliens que vous avez capturés</strong> et recombinés, pièce par pièce. Fuyez la Marée de la Ruche, qui engloutit des planètes.',
+    sp_genre: 'Tower defense, survie face aux hordes, roguelite', sp_genome: '13 parties par créature',
+    sp_wish: 'Liste de souhaits Steam · bientôt',
+    sp_alt: 'Illustration de Specimens : la Marée de la Ruche engloutit une planète, à côté du vaisseau de l’expédition',
+    b1: 'Canyon', b2: 'Cristal', b3: 'Glacier', b4: 'Ruche',
+    about_tag: 'À propos', about_h2: 'Fait au Brésil, joué partout dans le monde.',
+    about_p1: 'Nous sommes un petit studio, et c’est un choix : chaque système de nos jeux est conçu, testé et ajusté par des gens proches du code et des joueurs.',
+    about_p2: 'Nos jeux sortent en plusieurs langues dès le premier jour, et la communauté participe au développement grâce aux playtests et aux démos.',
+    contact_tag: 'Presse, créateurs et partenaires', contact_p: 'Vous voulez une clé de test ou le kit presse ? Écrivez-nous.',
+    copy: 'Copier', copied: 'Copié' },
+  ru: { nome: 'Русский', html: 'ru',
+    nav_games: 'Игры', nav_about: 'О нас', nav_contact: 'Контакты', lang: 'Язык',
+    tag: 'Независимая студия · Бразилия',
+    h1: 'Странные миры, <em>существа</em> и решения, которые имеют значение.',
+    intro: 'AcaliGames — независимая игровая студия из Бразилии. У каждой игры свой мир и свой художественный стиль, и все они выходят на нескольких языках.',
+    games_tag: 'Наши игры', games_h2: 'Выберите свою экспедицию.',
+    l_genre: 'Жанр', l_where: 'Где', l_langs: 'Языки', l_genome: 'Геном',
+    ch_badge: 'Играть сейчас · бесплатно', ch_title: 'Красная Шапочка',
+    ch_pitch: 'Пройдите через лес к домику бабушки. Не смотрите по сторонам: каждый раз, когда вы оглядываетесь, волк подходит ближе.',
+    ch_genre: 'Короткий хоррор', ch_where: 'Браузер на ПК и телефоне · itch.io',
+    ch_warn: 'Рекомендуем наушники. Содержит кровь и тревожные сцены.',
+    ch_play: 'Играть прямо в браузере', ch_itch: 'Играть бесплатно на itch.io',
+    ch_alt: 'Красная Шапочка в лесу, нарисованном чёрной тушью, под дождём; между деревьями прячется волк',
+    sp_badge: 'Скоро в Steam',
+    sp_pitch: 'Tower defense, в котором <strong>башни — это пойманные вами пришельцы</strong>, собранные заново по частям. Бегите от Прилива Улья, поглощающего планеты.',
+    sp_genre: 'Tower defense, выживание против орд, рогалик', sp_genome: '13 частей у каждого существа',
+    sp_wish: 'В список желаемого Steam · скоро',
+    sp_alt: 'Обложка Specimens: Прилив Улья поглощает планету, рядом корабль экспедиции',
+    b1: 'Каньон', b2: 'Кристалл', b3: 'Ледник', b4: 'Улей',
+    about_tag: 'О нас', about_h2: 'Сделано в Бразилии для игроков всего мира.',
+    about_p1: 'Мы небольшая студия, и это наш выбор: каждую систему в наших играх проектируют, тестируют и настраивают люди, которые близки и к коду, и к игрокам.',
+    about_p2: 'Наши игры с первого дня выходят на нескольких языках, а сообщество участвует в разработке через плейтесты и демоверсии.',
+    contact_tag: 'Пресса, авторы контента и партнёры', contact_p: 'Нужен тестовый ключ или пресс-кит? Напишите нам.',
+    copy: 'Копировать', copied: 'Скопировано' }
+};
+var ORDEM_IDIOMAS = ['pt', 'en', 'zh', 'es', 'de', 'th', 'fr', 'ru'];
+
+/* bandeiras em SVG, as mesmas do Chapeuzinho (emoji de bandeira não aparece no Windows) */
+function estrela(cx, cy, r, rot) { var p = ''; for (var i = 0; i < 10; i++) { var a = (rot || 0) - Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .42 : r; p += (cx + rr * Math.cos(a)).toFixed(2) + ',' + (cy + rr * Math.sin(a)).toFixed(2) + ' '; } return '<polygon fill="#ffde00" points="' + p + '"/>'; }
+function faixas(cores, vert) { var n = cores.length; return cores.map(function (c, i) { return vert ? '<rect x="' + (30 * i / n) + '" y="0" width="' + (30 / n + .05) + '" height="20" fill="' + c + '"/>' : '<rect x="0" y="' + (20 * i / n) + '" width="30" height="' + (20 / n + .05) + '" fill="' + c + '"/>'; }).join(''); }
+var BANDEIRAS = {
+  pt: '<rect width="30" height="20" fill="#009b3a"/><polygon points="15,2.2 27.6,10 15,17.8 2.4,10" fill="#fedf00"/><circle cx="15" cy="10" r="4.7" fill="#002776"/><path d="M10.6 9.2 Q15 8 19.4 10.6" stroke="#fff" stroke-width=".9" fill="none"/>',
+  en: (function () { // cortada na diagonal: EUA em cima à esquerda, Reino Unido embaixo à direita
+    var us = ''; for (var i = 0; i < 13; i++) us += '<rect x="0" y="' + (i * 20 / 13) + '" width="30" height="' + (20 / 13 + .05) + '" fill="' + (i % 2 ? '#fff' : '#b22234') + '"/>';
+    us += '<rect width="12.5" height="10.77" fill="#3c3b6e"/>';
+    for (var r = 0; r < 4; r++) for (var c = 0; c < 5; c++) us += '<circle cx="' + (1.4 + c * 2.45 + (r % 2) * 1.2) + '" cy="' + (1.5 + r * 2.55) + '" r=".55" fill="#fff"/>';
+    var uk = '<rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.3"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="3.6"/>';
+    return '<defs><clipPath id="CLIP_US"><polygon points="0,0 30,0 0,20"/></clipPath><clipPath id="CLIP_UK"><polygon points="30,0 30,20 0,20"/></clipPath></defs><g clip-path="url(#CLIP_US)">' + us + '</g><g clip-path="url(#CLIP_UK)">' + uk + '</g><path d="M30 0L0 20" stroke="#141414" stroke-width=".8"/>';
+  })(),
+  zh: '<rect width="30" height="20" fill="#de2910"/>' + estrela(5, 5, 3) + estrela(10, 2, 1, .4) + estrela(12, 4, 1, .8) + estrela(12, 7, 1, 0) + estrela(10, 9, 1, .4),
+  es: faixas(['#aa151b', '#f1bf00', '#f1bf00', '#aa151b']),
+  de: faixas(['#000', '#dd0000', '#ffce00']),
+  th: faixas(['#a51931', '#f4f5f8', '#2d2a4a', '#2d2a4a', '#f4f5f8', '#a51931']),
+  fr: faixas(['#0055a4', '#fff', '#ef4135'], true),
+  ru: faixas(['#fff', '#0039a6', '#d52b1e'])
+};
+var nBand = 0; // cada SVG da bandeira inglesa precisa de ids de recorte próprios
+function bandeira(k) { var s = BANDEIRAS[k]; if (k === 'en') { nBand++; s = s.replace(/CLIP_(US|UK)/g, function (m) { return m + nBand; }); } return '<svg viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true">' + s + '</svg>'; }
+
+var LANG = (function () {
+  try { var g = localStorage.getItem('acali_lang'); if (g && IDIOMAS[g]) return g; } catch (e) {}
+  var n = (navigator.language || 'pt').toLowerCase().slice(0, 2); return IDIOMAS[n] ? n : 'pt';
+})();
+function TR(k) { return (IDIOMAS[LANG] && IDIOMAS[LANG][k]) || IDIOMAS.pt[k] || k; }
+function setLang(k) {
+  if (!IDIOMAS[k]) return; LANG = k;
+  try { localStorage.setItem('acali_lang', k); } catch (e) {}
+  document.documentElement.lang = IDIOMAS[k].html;
+  document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = TR(el.dataset.t); });
+  document.querySelectorAll('[data-h]').forEach(function (el) { el.innerHTML = TR(el.dataset.h); });
+  document.querySelectorAll('[data-a]').forEach(function (el) { el.alt = TR(el.dataset.a); });
+  var b = document.getElementById('lang');
+  b.innerHTML = bandeira(k) + '<span aria-hidden="true">▾</span>';
+  b.setAttribute('aria-label', TR('lang') + ': ' + IDIOMAS[k].nome); b.title = TR('lang');
+  document.querySelectorAll('#langlist button').forEach(function (x) { x.classList.toggle('on', x.dataset.k === k); });
+}
+
+(function () {
+  var lista = document.getElementById('langlist'), b = document.getElementById('lang');
+  lista.innerHTML = ORDEM_IDIOMAS.map(function (k) { return '<button type="button" data-k="' + k + '" lang="' + IDIOMAS[k].html + '">' + bandeira(k) + '<span>' + IDIOMAS[k].nome + '</span></button>'; }).join('');
+  function abre(sim) { lista.hidden = !sim; b.setAttribute('aria-expanded', sim ? 'true' : 'false'); }
+  b.addEventListener('click', function (e) { e.stopPropagation(); abre(lista.hidden); });
+  lista.addEventListener('click', function (e) { var x = e.target.closest('button'); if (!x) return; e.stopPropagation(); setLang(x.dataset.k); abre(false); b.focus(); });
+  document.addEventListener('click', function (e) { if (!lista.hidden && !lista.contains(e.target) && !b.contains(e.target)) abre(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lista.hidden) { abre(false); b.focus(); } });
+  setLang(LANG);
+
+  var bt = document.getElementById('copiar');
+  if (bt) bt.addEventListener('click', function () {
+    var el = document.getElementById('email'), txt = el.textContent;
+    function ok() { bt.textContent = TR('copied'); setTimeout(function () { bt.textContent = TR('copy'); }, 1600); }
+    function sel() { var r = document.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(ok, sel); else sel();
+  });
+
+  // céu pixel do logo: estrelas brancas, turquesa e lilás
+  var c = document.getElementById('estrelas'), g = c.getContext('2d'), est = [];
+  var calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cores = ['#e9ecff', '#e9ecff', '#3fe0d0', '#8a90c8'];
+  function monta() {
+    c.width = innerWidth; c.height = innerHeight; est = [];
+    var n = Math.round(c.width * c.height / 9000);
+    for (var i = 0; i < n; i++) est.push({ x: Math.random() * c.width | 0, y: Math.random() * c.height | 0, t: Math.random() < .12 ? 4 : 2, cor: cores[Math.random() * cores.length | 0], f: Math.random() * 6.28 });
+  }
+  function desenha(tm) {
+    g.clearRect(0, 0, c.width, c.height);
+    for (var i = 0; i < est.length; i++) {
+      var s = est[i]; g.globalAlpha = calmo ? .7 : .3 + .5 * (0.5 + 0.5 * Math.sin(tm / 1400 + s.f));
+      g.fillStyle = s.cor; g.fillRect(s.x, s.y, s.t, s.t);
+    }
+    if (!calmo) requestAnimationFrame(desenha);
+  }
+  addEventListener('resize', monta); monta(); requestAnimationFrame(desenha);
+})();
+</script>
+</html>
