@@ -62,7 +62,8 @@ header .miolo { display: flex; align-items: center; justify-content: space-betwe
 nav { display: flex; align-items: center; gap: 22px; font-size: .9375rem; }
 nav a { color: var(--texto-2); text-decoration: none; }
 nav a:hover, nav a:focus-visible { color: var(--texto); }
-@media (max-width: 640px) { nav { display: none; } .marca img { width: 129px; height: 16.5px; } }
+@media (max-width: 640px) { nav { gap: 14px; font-size: .85rem; } nav a { padding-block: 8px; } .marca img { width: 129px; height: 16.5px; } }
+@media (max-width: 440px) { .marca { display: none; } }  /* no celular estreito o logo grande da abertura já identifica; o menu fica */
 
 #lang { display: flex; align-items: center; gap: 6px; background: var(--casco); border: 2px solid var(--linha); border-radius: 8px; padding: 5px 8px; color: var(--texto-2); cursor: pointer; font: inherit; font-size: .8rem; }
 #lang:hover, #lang[aria-expanded="true"] { border-color: var(--turquesa); }
@@ -766,14 +767,19 @@ var BANDEIRAS = {
 var nBand = 0; // cada SVG da bandeira inglesa precisa de ids de recorte próprios
 function bandeira(k) { var s = BANDEIRAS[k]; if (k === 'en') { nBand++; s = s.replace(/CLIP_(US|UK)/g, function (m) { return m + nBand; }); } return '<svg viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true">' + s + '</svg>'; }
 
+// idioma: 1) ?lang=xx no link; 2) escolha manual salva (bandeira); 3) lista de idiomas do navegador, na ordem; 4) inglês
 var LANG = (function () {
-  try { var g = localStorage.getItem('acali_lang'); if (g && IDIOMAS[g]) return g; } catch (e) {}
-  var n = (navigator.language || 'pt').toLowerCase().slice(0, 2); return IDIOMAS[n] ? n : 'pt';
+  var q = /[?&]lang=([a-z]{2})/i.exec(location.search);
+  if (q && IDIOMAS[q[1].toLowerCase()]) return q[1].toLowerCase();
+  try { var g = localStorage.getItem('acali_idioma'); if (g && IDIOMAS[g]) return g; } catch (e) {}
+  var lista = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']);
+  for (var i = 0; i < lista.length; i++) { var n = String(lista[i]).toLowerCase().slice(0, 2); if (IDIOMAS[n]) return n; }
+  return 'en';
 })();
 function TR(k) { return (IDIOMAS[LANG] && IDIOMAS[LANG][k]) || IDIOMAS.pt[k] || k; }
-function setLang(k) {
+function setLang(k, escolhido) {
   if (!IDIOMAS[k]) return; LANG = k;
-  try { localStorage.setItem('acali_lang', k); } catch (e) {}
+  if (escolhido) try { localStorage.setItem('acali_idioma', k); } catch (e) {}  // só grava quando a pessoa escolhe na bandeira
   document.documentElement.lang = IDIOMAS[k].html;
   document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = TR(el.dataset.t); });
   document.querySelectorAll('[data-h]').forEach(function (el) { el.innerHTML = TR(el.dataset.h); });
@@ -791,7 +797,7 @@ function setLang(k) {
   lista.innerHTML = ORDEM_IDIOMAS.map(function (k) { return '<button type="button" data-k="' + k + '" lang="' + IDIOMAS[k].html + '">' + bandeira(k) + '<span>' + IDIOMAS[k].nome + '</span></button>'; }).join('');
   function abre(sim) { lista.hidden = !sim; b.setAttribute('aria-expanded', sim ? 'true' : 'false'); }
   b.addEventListener('click', function (e) { e.stopPropagation(); abre(lista.hidden); });
-  lista.addEventListener('click', function (e) { var x = e.target.closest('button'); if (!x) return; e.stopPropagation(); setLang(x.dataset.k); abre(false); b.focus(); });
+  lista.addEventListener('click', function (e) { var x = e.target.closest('button'); if (!x) return; e.stopPropagation(); setLang(x.dataset.k, true); abre(false); b.focus(); });
   document.addEventListener('click', function (e) { if (!lista.hidden && !lista.contains(e.target) && !b.contains(e.target)) abre(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lista.hidden) { abre(false); b.focus(); } });
   setLang(LANG);
@@ -1081,6 +1087,10 @@ function setLang(k) {
   Q('.prox', lupa).addEventListener('click', function () { anda(1); });
   lupa.addEventListener('click', function (ev) { if (ev.target === lupa || ev.target.classList.contains('quadro')) lupa.close(); });
   lupa.addEventListener('keydown', function (ev) { if (ev.key === 'ArrowLeft') anda(-1); if (ev.key === 'ArrowRight') anda(1); });
+  // no celular: arrastar para o lado troca a imagem
+  var tx = null;
+  lupa.addEventListener('touchstart', function (ev) { tx = ev.touches[0].clientX; }, { passive: true });
+  lupa.addEventListener('touchend', function (ev) { if (tx === null) return; var dx = ev.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50 && grupo.length > 1) anda(dx < 0 ? 1 : -1); });
 })();
 </script>
 </html>
