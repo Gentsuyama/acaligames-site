@@ -88,7 +88,20 @@ h2 { font-family: var(--f-pixel); font-weight: 700; font-size: clamp(1.75rem, 3.
 
 /* janela de jogo */
 .jogo { display: grid; grid-template-columns: 1.1fr .9fr; border-radius: 10px; overflow: hidden; }
-.jogo .arte { min-width: 0; line-height: 0; }
+.jogo .arte { min-width: 0; line-height: 0; position: relative; overflow: hidden; }
+/* clima vivo de cada janela (chuva, maré, brasas): canvas por cima da arte, sem capturar clique */
+.clima { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* Chapeuzinho: os olhos do lobo, que chegam mais perto a cada vez que o visitante desvia o olhar do card */
+.olhos { position: absolute; left: 55%; top: 44%; width: 26px; height: 9px; transform: translate(-50%, -50%) scale(var(--s, .5)); opacity: 0; pointer-events: none;
+  transition: left 1.2s steps(8), top 1.2s steps(8), transform 1.2s steps(8), opacity .6s; animation: pisca 5.5s infinite; }
+.olhos::before, .olhos::after { content: ""; position: absolute; top: 2px; width: 6px; height: 4px; border-radius: 60% 60% 45% 45%; background: #ff4a3d; box-shadow: 0 0 4px 1px rgba(255,59,48,.9), 0 0 10px 3px rgba(179,18,28,.45); }
+.olhos::before { left: 4px; transform: rotate(14deg); }
+.olhos::after { right: 4px; transform: rotate(-14deg); }
+.olhos.vistos { opacity: 1; }
+@keyframes pisca { 0%, 94%, 100% { clip-path: inset(0); } 96% { clip-path: inset(45% 0); } }
+/* abertura: o logo liga em degraus, de cima para baixo, como tela antiga acendendo */
+.abertura .logo { animation: liga 1.1s steps(11) .2s both; }
+@keyframes liga { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 .jogo .arte img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .jogo .ficha { min-width: 0; padding: 30px; display: flex; flex-direction: column; gap: 16px; }
 .selo { align-self: flex-start; font-family: var(--f-dado); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; padding: 4px 9px; border-radius: 4px; }
@@ -601,9 +614,109 @@ function setLang(k) {
       var s = est[i]; g.globalAlpha = calmo ? .7 : .3 + .5 * (0.5 + 0.5 * Math.sin(tm / 1400 + s.f));
       g.fillStyle = s.cor; g.fillRect(s.x, s.y, s.t, s.t);
     }
+    cadente(tm);
     if (!calmo) requestAnimationFrame(desenha);
   }
+  // estrela cadente: uma a cada 8-16 s, risco de pixels que some em ~0,8 s
+  var cad = null, proxima = 4000;
+  function cadente(tm) {
+    if (calmo) return;
+    if (!cad && tm > proxima) cad = { x: Math.random() * c.width * .7 + c.width * .2, y: Math.random() * c.height * .35, t0: tm };
+    if (!cad) return;
+    var k = (tm - cad.t0) / 800;
+    if (k > 1) { cad = null; proxima = tm + 8000 + Math.random() * 8000; return; }
+    for (var j = 0; j < 14; j++) {
+      var q = k - j * .018; if (q < 0) break;
+      g.globalAlpha = (1 - j / 14) * (1 - k * .6); g.fillStyle = j < 2 ? '#ffffff' : '#3fe0d0';
+      g.fillRect((cad.x - q * 260) | 0, (cad.y + q * 130) | 0, j < 2 ? 3 : 2, j < 2 ? 3 : 2);
+    }
+  }
   addEventListener('resize', monta); monta(); requestAnimationFrame(desenha);
+
+  // ---- clima vivo das janelas: cada jogo respira o próprio mundo; só anima quando está na tela ----
+  function clima(arte, passo) {
+    var cv = document.createElement('canvas'); cv.className = 'clima'; cv.setAttribute('aria-hidden', 'true');
+    arte.appendChild(cv);
+    var ctx = cv.getContext('2d'), est = { w: 0, h: 0, dpr: 1 }, vivo = false, rodando = false;
+    function medir() { est.dpr = Math.min(devicePixelRatio || 1, 2); est.w = cv.clientWidth; est.h = cv.clientHeight; cv.width = est.w * est.dpr | 0; cv.height = est.h * est.dpr | 0; ctx.setTransform(est.dpr, 0, 0, est.dpr, 0, 0); }
+    function loop(tm) { if (!vivo) { rodando = false; return; } passo(ctx, est, tm, arte); requestAnimationFrame(loop); }
+    new IntersectionObserver(function (es) {
+      vivo = es[0].isIntersecting && !calmo;
+      if (es[0].isIntersecting && !est.w) medir();
+      if (vivo && !rodando) { rodando = true; requestAnimationFrame(loop); }
+    }).observe(arte);
+    addEventListener('resize', medir);
+  }
+
+  // Chapeuzinho: chuva fina de nanquim, a mesma da ilustração
+  var gotas = [];
+  clima(document.querySelector('#chapeuzinho .arte'), function (ctx, e) {
+    var alvo = Math.round(e.w * e.h / 2600);
+    while (gotas.length < alvo) gotas.push({ x: Math.random() * e.w, y: Math.random() * e.h, v: 7 + Math.random() * 6, l: 8 + Math.random() * 12 });
+    ctx.clearRect(0, 0, e.w, e.h); ctx.strokeStyle = 'rgba(25,24,23,.32)'; ctx.lineWidth = 1; ctx.beginPath();
+    for (var i = 0; i < gotas.length; i++) {
+      var d = gotas[i]; d.y += d.v; d.x -= d.v * .18;
+      if (d.y > e.h) { d.y = -d.l; d.x = Math.random() * (e.w + 60); }
+      ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + d.l * .18, d.y - d.l);
+    }
+    ctx.stroke();
+  });
+
+  // Chapeuzinho: o lobo. Cada vez que o visitante desvia o olhar (cursor sai do card, ou o card sai da tela), ele chega mais perto.
+  (function () {
+    var card = document.getElementById('chapeuzinho'), arte = card.querySelector('.arte');
+    var ol = document.createElement('span'); ol.className = 'olhos'; ol.setAttribute('aria-hidden', 'true'); arte.appendChild(ol);
+    var passos = [[55, 44, .5], [57, 48, .9], [60, 53, 1.5], [63, 58, 2.3], [66, 63, 3.4]], n = -1, visto = false;
+    function chega() {
+      n++;
+      if (n >= passos.length) { n = -1; ol.classList.remove('vistos'); return; }
+      var p = passos[n]; ol.style.left = p[0] + '%'; ol.style.top = p[1] + '%'; ol.style.setProperty('--s', p[2]); ol.classList.add('vistos');
+    }
+    card.addEventListener('mouseleave', chega);
+    new IntersectionObserver(function (es) {
+      if (es[0].isIntersecting) visto = true; else if (visto) { visto = false; chega(); }
+    }).observe(card);
+  })();
+
+  // Specimens: a Maré da Colmeia avança pela arte conforme o card atravessa a tela
+  var ruido = [];
+  for (var r = 0; r < 64 * 64; r++) ruido.push(Math.random());
+  function suave(x, y) {  // ruído de valor em grade grossa, interpolado (bordas orgânicas)
+    var xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+    function v(a, b) { return ruido[((b & 63) * 64) + (a & 63)]; }
+    var a = v(xi, yi) + (v(xi + 1, yi) - v(xi, yi)) * fx, b = v(xi, yi + 1) + (v(xi + 1, yi + 1) - v(xi, yi + 1)) * fx;
+    return a + (b - a) * fy;
+  }
+  clima(document.querySelector('#specimens .arte'), function (ctx, e, tm, arte) {
+    var rc = arte.getBoundingClientRect();
+    var p = Math.max(0, Math.min(1, (innerHeight - rc.top) / (innerHeight + rc.height)));
+    var alcance = .06 + p * .4, cel = 8, cols = Math.ceil(e.w / cel), lins = Math.ceil(e.h / cel);
+    ctx.clearRect(0, 0, e.w, e.h);
+    for (var y = 0; y < lins; y++) for (var x = 0; x < cols; x++) {
+      var d = 1 - x / cols + (suave(x / 6, y / 6) - .5) * .32 + Math.sin(tm / 900 + y * .35) * .012;
+      var f = alcance - d; if (f <= 0) continue;
+      ctx.fillStyle = f < .025 ? (suave(x + tm / 400, y) > .8 ? '#b8a2ff' : '#7b3fb0') : f < .07 ? '#4b2378' : '#22102f';
+      ctx.globalAlpha = f < .025 ? .85 : .92;
+      ctx.fillRect(e.w - (cols - x) * cel, y * cel, cel, cel);
+    }
+    ctx.globalAlpha = 1;
+  });
+
+  // Cinzário: brasas subindo da masmorra
+  var brasas = [];
+  clima(document.querySelector('#cinzario .arte'), function (ctx, e) {
+    while (brasas.length < 60) brasas.push({ x: Math.random() * e.w, y: e.h + Math.random() * e.h, v: .35 + Math.random() * 1, t: Math.random() * 6.28, s: 2 + Math.random() * 2.5 });
+    ctx.clearRect(0, 0, e.w, e.h); ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < brasas.length; i++) {
+      var b = brasas[i]; b.y -= b.v; b.t += .03; b.x += Math.sin(b.t) * .35;
+      var h = b.y / e.h; if (b.y < -10) { b.y = e.h + 10; b.x = Math.random() * e.w; }
+      var a = Math.max(0, Math.min(1, h * 1.4)) * (.55 + .45 * Math.sin(b.t * 3));
+      ctx.fillStyle = h > .6 ? '#ffb066' : h > .3 ? '#f28533' : '#b0201a';
+      ctx.globalAlpha = a * .35; ctx.fillRect((b.x - b.s) | 0, (b.y - b.s) | 0, b.s * 3, b.s * 3);  // halo
+      ctx.globalAlpha = a; ctx.fillRect(b.x | 0, b.y | 0, b.s, b.s);
+    }
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  });
 })();
 </script>
 </html>
