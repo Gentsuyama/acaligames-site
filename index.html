@@ -130,17 +130,16 @@ h2 { font-family: var(--f-pixel); font-weight: 700; font-size: clamp(1.75rem, 3.
 .specimens .secundario { border-color: #3a3163; color: var(--texto); }
 .specimens .secundario:hover { border-color: var(--sp-lilas); }
 @media (max-width: 860px) { .specimens .arte { order: 0; } }
-/* vitrine: vídeo vertical à esquerda + 4 biomas (2x2) à direita */
-.vitrine { grid-column: 1 / -1; order: 3; display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: 2px; background: #2a2547; }
+/* vitrine: vídeo do YouTube (16:9) à esquerda + 4 biomas (2x2, também 16:9 no total) à direita */
+.vitrine { grid-column: 1 / -1; order: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: #2a2547; }
 .vitrine .video { margin: 0; min-width: 0; background: #000; line-height: 0; }
-.vitrine video { width: 100%; height: 100%; aspect-ratio: 9 / 16; object-fit: cover; display: block; background: #000; }
+.vitrine iframe { width: 100%; height: 100%; aspect-ratio: 16 / 9; border: 0; display: block; background: #000; }
 .biomas { display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; gap: 2px; min-width: 0; }
 .galeria figure, .biomas figure { margin: 0; position: relative; min-width: 0; line-height: 0; overflow: hidden; }
 .biomas img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .galeria figcaption, .biomas figcaption { position: absolute; left: 8px; bottom: 8px; line-height: 1.2; font-family: var(--f-dado); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; background: rgba(11,10,22,.8); color: #e6e0f5; padding: 4px 7px; border-radius: 3px; }
 @media (max-width: 760px) {
   .vitrine { grid-template-columns: 1fr; }
-  .vitrine .video { justify-self: center; width: min(100%, 340px); }
   .biomas img { aspect-ratio: 16 / 9; height: auto; }
 }
 
@@ -250,9 +249,7 @@ footer a { color: var(--texto-2); }
           </div>
           <div class="vitrine">
             <figure class="video">
-              <video id="sp-video" controls playsinline preload="none" width="720" height="1280" poster="video/specimens-a1-pt.jpg" aria-label="Vídeo de Specimens">
-                <source src="video/specimens-a1-pt.mp4" type="video/mp4">
-              </video>
+              <iframe id="sp-video" src="https://www.youtube-nocookie.com/embed/3fjRPVpQ4Ss?rel=0" title="Specimens - Pouso Vesta 9" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
             </figure>
             <div class="biomas">
               <figure><img src="img/canion.jpg" alt="Specimens" width="1280" height="720" loading="lazy"><figcaption data-t="b1">Cânion</figcaption></figure>
@@ -345,7 +342,7 @@ var IDIOMAS = {
     sp_wish: 'Wishlist na Steam · em breve',
     sp_alt: 'Arte de capa de Specimens: a Maré da Colmeia engolindo um planeta e a nave da expedição',
     b1: 'Cânion', b2: 'Cristal', b3: 'Geleira', b4: 'Pradaria',
-    cz_badge: 'Em breve', cz_pitch: 'Um roguelike de masmorra num tabuleiro no escuro: <strong>suas ações saem de três roletas</strong>, e a dor sai de um dado de sangue.', cz_genre: 'Roguelike tático por turnos', l_mech: 'Mecânica', cz_mech: 'Monte 3 roletas de faces; o dado da dor cobra em sangue', cz_alt: 'Arte de capa de Cinzário: escadaria descendo para uma masmorra entre ruínas em cinzas', g1: 'Oficina das roletas', g2: 'A cidade em chamas', g3: 'Ossuário', sp_video: 'Vídeo de Specimens (25 s)',
+    cz_badge: 'Em breve', cz_pitch: 'Um roguelike de masmorra num tabuleiro no escuro: <strong>suas ações saem de três roletas</strong>, e a dor sai de um dado de sangue.', cz_genre: 'Roguelike tático por turnos', l_mech: 'Mecânica', cz_mech: 'Monte 3 roletas de faces; o dado da dor cobra em sangue', cz_alt: 'Arte de capa de Cinzário: escadaria descendo para uma masmorra entre ruínas em cinzas', g1: 'Oficina das roletas', g2: 'A cidade em chamas', g3: 'Ossuário', sp_video: 'Vídeo de Specimens',
     about_tag: 'Sobre', about_h2: 'Feito no Brasil, para jogar no mundo todo.',
     about_p1: 'Somos um estúdio pequeno, e isso é uma escolha: cada sistema dos nossos jogos é desenhado, testado e ajustado por quem está perto do código e dos jogadores.',
     about_p2: 'Nossos jogos saem em vários idiomas desde o primeiro dia, e a comunidade participa do desenvolvimento por playtests e demos.',
@@ -370,7 +367,7 @@ var IDIOMAS = {
     sp_wish: 'Wishlist on Steam · soon',
     sp_alt: 'Specimens key art: the Hive Tide swallowing a planet and the expedition ship',
     b1: 'Canyon', b2: 'Crystal', b3: 'Glacier', b4: 'Prairie',
-    cz_badge: 'Coming soon', cz_pitch: 'A dungeon roguelike on a board in the dark: <strong>your actions come from three spinning wheels</strong>, and pain comes from a die of blood.', cz_genre: 'Turn-based tactical roguelike', l_mech: 'Mechanics', cz_mech: 'Build 3 wheels of faces; the pain die takes its toll in blood', cz_alt: 'Cinzário key art: a stairway descending into a dungeon among ash-covered ruins', g1: 'Wheel workshop', g2: 'The burning city', g3: 'Ossuary', sp_video: 'Specimens video (25 s)',
+    cz_badge: 'Coming soon', cz_pitch: 'A dungeon roguelike on a board in the dark: <strong>your actions come from three spinning wheels</strong>, and pain comes from a die of blood.', cz_genre: 'Turn-based tactical roguelike', l_mech: 'Mechanics', cz_mech: 'Build 3 wheels of faces; the pain die takes its toll in blood', cz_alt: 'Cinzário key art: a stairway descending into a dungeon among ash-covered ruins', g1: 'Wheel workshop', g2: 'The burning city', g3: 'Ossuary', sp_video: 'Specimens video',
     about_tag: 'About', about_h2: 'Made in Brazil, played everywhere.',
     about_p1: 'We are a small studio by choice: every system in our games is designed, tested and tuned by people close to both the code and the players.',
     about_p2: 'Our games ship in several languages from day one, and the community takes part in development through playtests and demos.',
@@ -395,7 +392,7 @@ var IDIOMAS = {
     sp_wish: '加入 Steam 愿望单 · 即将上线',
     sp_alt: 'Specimens 主视觉：蜂巢之潮吞噬星球，远征飞船在旁',
     b1: '峡谷', b2: '水晶', b3: '冰川', b4: '草原',
-    cz_badge: '即将推出', cz_pitch: '一款在黑暗棋盘上展开的地牢 Roguelike：<strong>你的行动来自三个转轮</strong>，而痛苦来自一颗鲜血骰子。', cz_genre: '回合制战术 Roguelike', l_mech: '玩法', cz_mech: '组装 3 个转轮；痛苦骰子以鲜血索取代价', cz_alt: 'Cinzário 主视觉：灰烬废墟中通往地牢的阶梯', g1: '转轮工坊', g2: '燃烧之城', g3: '骸骨堂', sp_video: 'Specimens 视频（25 秒）',
+    cz_badge: '即将推出', cz_pitch: '一款在黑暗棋盘上展开的地牢 Roguelike：<strong>你的行动来自三个转轮</strong>，而痛苦来自一颗鲜血骰子。', cz_genre: '回合制战术 Roguelike', l_mech: '玩法', cz_mech: '组装 3 个转轮；痛苦骰子以鲜血索取代价', cz_alt: 'Cinzário 主视觉：灰烬废墟中通往地牢的阶梯', g1: '转轮工坊', g2: '燃烧之城', g3: '骸骨堂', sp_video: 'Specimens 视频',
     about_tag: '关于', about_h2: '巴西制作，面向全世界的玩家。',
     about_p1: '我们刻意保持小规模：游戏中的每个系统都由贴近代码、贴近玩家的人亲自设计、测试和调整。',
     about_p2: '我们的游戏从发售第一天起就支持多种语言，社区也通过测试和试玩版参与开发。',
@@ -420,7 +417,7 @@ var IDIOMAS = {
     sp_wish: 'Lista de deseos en Steam · próximamente',
     sp_alt: 'Arte principal de Specimens: la Marea de la Colmena devorando un planeta y la nave de la expedición',
     b1: 'Cañón', b2: 'Cristal', b3: 'Glaciar', b4: 'Pradera',
-    cz_badge: 'Próximamente', cz_pitch: 'Un roguelike de mazmorras en un tablero a oscuras: <strong>tus acciones salen de tres ruletas</strong> y el dolor, de un dado de sangre.', cz_genre: 'Roguelike táctico por turnos', l_mech: 'Mecánica', cz_mech: 'Arma 3 ruletas de caras; el dado del dolor cobra en sangre', cz_alt: 'Arte principal de Cinzário: una escalera que baja a una mazmorra entre ruinas cubiertas de ceniza', g1: 'Taller de ruletas', g2: 'La ciudad en llamas', g3: 'Osario', sp_video: 'Video de Specimens (25 s)',
+    cz_badge: 'Próximamente', cz_pitch: 'Un roguelike de mazmorras en un tablero a oscuras: <strong>tus acciones salen de tres ruletas</strong> y el dolor, de un dado de sangre.', cz_genre: 'Roguelike táctico por turnos', l_mech: 'Mecánica', cz_mech: 'Arma 3 ruletas de caras; el dado del dolor cobra en sangre', cz_alt: 'Arte principal de Cinzário: una escalera que baja a una mazmorra entre ruinas cubiertas de ceniza', g1: 'Taller de ruletas', g2: 'La ciudad en llamas', g3: 'Osario', sp_video: 'Video de Specimens',
     about_tag: 'Acerca de', about_h2: 'Hecho en Brasil, para jugar en todo el mundo.',
     about_p1: 'Somos un estudio pequeño por elección: cada sistema de nuestros juegos lo diseña, prueba y ajusta gente cercana al código y a los jugadores.',
     about_p2: 'Nuestros juegos salen en varios idiomas desde el primer día, y la comunidad participa en el desarrollo con playtests y demos.',
@@ -445,7 +442,7 @@ var IDIOMAS = {
     sp_wish: 'Auf die Steam-Wunschliste · bald',
     sp_alt: 'Specimens-Titelbild: die Schwarmflut verschlingt einen Planeten, daneben das Expeditionsschiff',
     b1: 'Canyon', b2: 'Kristall', b3: 'Gletscher', b4: 'Prärie',
-    cz_badge: 'Demnächst', cz_pitch: 'Ein Dungeon-Roguelike auf einem Spielbrett im Dunkeln: <strong>Deine Aktionen kommen aus drei Drehrädern</strong>, der Schmerz aus einem Blutwürfel.', cz_genre: 'Rundenbasiertes Taktik-Roguelike', l_mech: 'Mechanik', cz_mech: 'Baue 3 Räder aus Seiten; der Schmerzwürfel fordert Blut', cz_alt: 'Cinzário-Titelbild: eine Treppe hinab in einen Kerker zwischen aschebedeckten Ruinen', g1: 'Räderwerkstatt', g2: 'Die brennende Stadt', g3: 'Beinhaus', sp_video: 'Specimens-Video (25 s)',
+    cz_badge: 'Demnächst', cz_pitch: 'Ein Dungeon-Roguelike auf einem Spielbrett im Dunkeln: <strong>Deine Aktionen kommen aus drei Drehrädern</strong>, der Schmerz aus einem Blutwürfel.', cz_genre: 'Rundenbasiertes Taktik-Roguelike', l_mech: 'Mechanik', cz_mech: 'Baue 3 Räder aus Seiten; der Schmerzwürfel fordert Blut', cz_alt: 'Cinzário-Titelbild: eine Treppe hinab in einen Kerker zwischen aschebedeckten Ruinen', g1: 'Räderwerkstatt', g2: 'Die brennende Stadt', g3: 'Beinhaus', sp_video: 'Specimens-Video',
     about_tag: 'Über uns', about_h2: 'Gemacht in Brasilien, gespielt auf der ganzen Welt.',
     about_p1: 'Wir sind bewusst ein kleines Studio: Jedes System unserer Spiele wird von Menschen entworfen, getestet und abgestimmt, die nah am Code und an den Spielern sind.',
     about_p2: 'Unsere Spiele erscheinen vom ersten Tag an in mehreren Sprachen, und die Community gestaltet die Entwicklung durch Playtests und Demos mit.',
@@ -470,7 +467,7 @@ var IDIOMAS = {
     sp_wish: 'เพิ่มในรายการที่อยากได้บน Steam · เร็ว ๆ นี้',
     sp_alt: 'ภาพหลักของ Specimens: คลื่นรังผึ้งกำลังกลืนดาวเคราะห์ และยานสำรวจ',
     b1: 'หุบเขา', b2: 'คริสตัล', b3: 'ธารน้ำแข็ง', b4: 'ทุ่งหญ้า',
-    cz_badge: 'เร็ว ๆ นี้', cz_pitch: 'เกมโร้กไลก์ดันเจี้ยนบนกระดานในความมืด: <strong>การกระทำของคุณมาจากวงล้อสามวง</strong> และความเจ็บปวดมาจากลูกเต๋าเลือด', cz_genre: 'โร้กไลก์วางแผนแบบผลัดตา', l_mech: 'ระบบเกม', cz_mech: 'ประกอบวงล้อ 3 วง ลูกเต๋าแห่งความเจ็บปวดเรียกเก็บด้วยเลือด', cz_alt: 'ภาพหลักของ Cinzário: บันไดทอดลงสู่ดันเจี้ยนท่ามกลางซากปรักหักพังที่ปกคลุมด้วยเถ้า', g1: 'โรงประกอบวงล้อ', g2: 'เมืองที่ลุกเป็นไฟ', g3: 'ห้องเก็บกระดูก', sp_video: 'วิดีโอ Specimens (25 วินาที)',
+    cz_badge: 'เร็ว ๆ นี้', cz_pitch: 'เกมโร้กไลก์ดันเจี้ยนบนกระดานในความมืด: <strong>การกระทำของคุณมาจากวงล้อสามวง</strong> และความเจ็บปวดมาจากลูกเต๋าเลือด', cz_genre: 'โร้กไลก์วางแผนแบบผลัดตา', l_mech: 'ระบบเกม', cz_mech: 'ประกอบวงล้อ 3 วง ลูกเต๋าแห่งความเจ็บปวดเรียกเก็บด้วยเลือด', cz_alt: 'ภาพหลักของ Cinzário: บันไดทอดลงสู่ดันเจี้ยนท่ามกลางซากปรักหักพังที่ปกคลุมด้วยเถ้า', g1: 'โรงประกอบวงล้อ', g2: 'เมืองที่ลุกเป็นไฟ', g3: 'ห้องเก็บกระดูก', sp_video: 'วิดีโอ Specimens',
     about_tag: 'เกี่ยวกับเรา', about_h2: 'สร้างในบราซิล เพื่อผู้เล่นทั่วโลก',
     about_p1: 'เราเลือกที่จะเป็นสตูดิโอขนาดเล็ก ทุกระบบในเกมของเราออกแบบ ทดสอบ และปรับแต่งโดยคนที่ใกล้ชิดทั้งโค้ดและผู้เล่น',
     about_p2: 'เกมของเรารองรับหลายภาษาตั้งแต่วันแรก และชุมชนมีส่วนร่วมในการพัฒนาผ่านการทดสอบเล่นและเดโม',
@@ -495,7 +492,7 @@ var IDIOMAS = {
     sp_wish: 'Liste de souhaits Steam · bientôt',
     sp_alt: 'Illustration de Specimens : la Marée de la Ruche engloutit une planète, à côté du vaisseau de l’expédition',
     b1: 'Canyon', b2: 'Cristal', b3: 'Glacier', b4: 'Prairie',
-    cz_badge: 'Bientôt', cz_pitch: 'Un roguelike de donjon sur un plateau plongé dans le noir : <strong>vos actions sortent de trois roues</strong>, et la douleur d’un dé de sang.', cz_genre: 'Roguelike tactique au tour par tour', l_mech: 'Mécanique', cz_mech: 'Assemblez 3 roues de faces ; le dé de la douleur se paie en sang', cz_alt: 'Illustration de Cinzário : un escalier qui descend vers un donjon parmi des ruines couvertes de cendres', g1: 'Atelier des roues', g2: 'La ville en flammes', g3: 'Ossuaire', sp_video: 'Vidéo de Specimens (25 s)',
+    cz_badge: 'Bientôt', cz_pitch: 'Un roguelike de donjon sur un plateau plongé dans le noir : <strong>vos actions sortent de trois roues</strong>, et la douleur d’un dé de sang.', cz_genre: 'Roguelike tactique au tour par tour', l_mech: 'Mécanique', cz_mech: 'Assemblez 3 roues de faces ; le dé de la douleur se paie en sang', cz_alt: 'Illustration de Cinzário : un escalier qui descend vers un donjon parmi des ruines couvertes de cendres', g1: 'Atelier des roues', g2: 'La ville en flammes', g3: 'Ossuaire', sp_video: 'Vidéo de Specimens',
     about_tag: 'À propos', about_h2: 'Fait au Brésil, joué partout dans le monde.',
     about_p1: 'Nous sommes un petit studio, et c’est un choix : chaque système de nos jeux est conçu, testé et ajusté par des gens proches du code et des joueurs.',
     about_p2: 'Nos jeux sortent en plusieurs langues dès le premier jour, et la communauté participe au développement grâce aux playtests et aux démos.',
@@ -520,7 +517,7 @@ var IDIOMAS = {
     sp_wish: 'В список желаемого Steam · скоро',
     sp_alt: 'Обложка Specimens: Прилив Улья поглощает планету, рядом корабль экспедиции',
     b1: 'Каньон', b2: 'Кристалл', b3: 'Ледник', b4: 'Прерия',
-    cz_badge: 'Скоро', cz_pitch: 'Подземельный рогалик на доске во тьме: <strong>ваши действия выпадают на трёх колёсах</strong>, а боль — на кровавом кубике.', cz_genre: 'Пошаговый тактический рогалик', l_mech: 'Механика', cz_mech: 'Соберите 3 колеса граней; кубик боли берёт плату кровью', cz_alt: 'Обложка Cinzário: лестница, ведущая в подземелье среди руин, засыпанных пеплом', g1: 'Мастерская колёс', g2: 'Горящий город', g3: 'Оссуарий', sp_video: 'Видео Specimens (25 с)',
+    cz_badge: 'Скоро', cz_pitch: 'Подземельный рогалик на доске во тьме: <strong>ваши действия выпадают на трёх колёсах</strong>, а боль — на кровавом кубике.', cz_genre: 'Пошаговый тактический рогалик', l_mech: 'Механика', cz_mech: 'Соберите 3 колеса граней; кубик боли берёт плату кровью', cz_alt: 'Обложка Cinzário: лестница, ведущая в подземелье среди руин, засыпанных пеплом', g1: 'Мастерская колёс', g2: 'Горящий город', g3: 'Оссуарий', sp_video: 'Видео Specimens',
     about_tag: 'О нас', about_h2: 'Сделано в Бразилии для игроков всего мира.',
     about_p1: 'Мы небольшая студия, и это наш выбор: каждую систему в наших играх проектируют, тестируют и настраивают люди, которые близки и к коду, и к игрокам.',
     about_p2: 'Наши игры с первого дня выходят на нескольких языках, а сообщество участвует в разработке через плейтесты и демоверсии.',
@@ -563,16 +560,8 @@ function setLang(k) {
   document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = TR(el.dataset.t); });
   document.querySelectorAll('[data-h]').forEach(function (el) { el.innerHTML = TR(el.dataset.h); });
   document.querySelectorAll('[data-a]').forEach(function (el) { el.alt = TR(el.dataset.a); });
-  // vídeo do Specimens: narração em PT só para português; os outros idiomas veem a versão em inglês
   var v = document.getElementById('sp-video');
-  if (v) {
-    var vl = k === 'pt' ? 'pt' : 'en', src = 'video/specimens-a1-' + vl + '.mp4';
-    v.setAttribute('aria-label', TR('sp_video'));
-    if (v.dataset.vl !== vl) {
-      v.dataset.vl = vl; v.poster = 'video/specimens-a1-' + vl + '.jpg';
-      v.querySelector('source').src = src; v.load();
-    }
-  }
+  if (v) v.title = TR('sp_video');
   var b = document.getElementById('lang');
   b.innerHTML = bandeira(k) + '<span aria-hidden="true">▾</span>';
   b.setAttribute('aria-label', TR('lang') + ': ' + IDIOMAS[k].nome); b.title = TR('lang');
