@@ -72,55 +72,82 @@ nav a:hover, nav a:focus-visible { color: var(--texto); }
 #langlist button:hover, #langlist button.on { background: var(--casco-2); }
 #langlist button.on { box-shadow: inset 3px 0 0 var(--turquesa); }
 
-/* abertura do estúdio */
-.abertura .miolo { display: grid; grid-template-columns: auto 1fr; gap: 56px; align-items: center; padding-block: 72px 48px; }
-.abertura .logo { width: 368px; max-width: 100%; height: auto; }
-.rotulo { font-family: var(--f-dado); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--turquesa); }
-h1 { font-family: var(--f-pixel); font-weight: 700; font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.12; margin: 12px 0 18px; text-wrap: balance; }
-h1 em { font-style: normal; color: var(--rosa); }
-.abertura p { color: var(--texto-2); max-width: 36em; margin: 0; font-size: 1.125rem; }
-@media (max-width: 860px) { .abertura .miolo { grid-template-columns: 1fr; gap: 28px; padding-block: 44px 24px; } .abertura .logo { width: 240px; } }
-
 section { padding-block: 48px; }
 h2 { font-family: var(--f-pixel); font-weight: 700; font-size: clamp(1.75rem, 3.4vw, 2.4rem); line-height: 1.15; margin: 8px 0 0; text-wrap: balance; }
-.cabeca-sec { margin-bottom: 24px; }
-.jogos-lista { display: grid; gap: 32px; }
-
-/* janela de jogo */
-.jogo { display: grid; grid-template-columns: 1.1fr .9fr; border-radius: 10px; overflow: hidden; }
-.jogo .arte { min-width: 0; line-height: 0; position: relative; overflow: hidden; }
-/* clima vivo de cada janela (chuva, maré, brasas): canvas por cima da arte, sem capturar clique */
-.clima { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-/* Chapeuzinho: os olhos do lobo, que chegam mais perto a cada vez que o visitante desvia o olhar do card */
-.olhos { position: absolute; left: 55%; top: 44%; width: 26px; height: 9px; transform: translate(-50%, -50%) scale(var(--s, .5)); opacity: 0; pointer-events: none;
-  transition: left 1.2s steps(8), top 1.2s steps(8), transform 1.2s steps(8), opacity .6s; animation: pisca 5.5s infinite; }
-.olhos::before, .olhos::after { content: ""; position: absolute; top: 2px; width: 6px; height: 4px; border-radius: 60% 60% 45% 45%; background: #ff4a3d; box-shadow: 0 0 4px 1px rgba(255,59,48,.9), 0 0 10px 3px rgba(179,18,28,.45); }
-.olhos::before { left: 4px; transform: rotate(14deg); }
-.olhos::after { right: 4px; transform: rotate(-14deg); }
-.olhos.vistos { opacity: 1; }
-@keyframes pisca { 0%, 94%, 100% { clip-path: inset(0); } 96% { clip-path: inset(45% 0); } }
-/* abertura: o logo liga em degraus, de cima para baixo, como tela antiga acendendo */
-.abertura .logo { animation: liga 1.1s steps(11) .2s both; }
+/* abertura do estúdio: texto à esquerda, os três mundos como portais flutuantes à direita */
+.abertura .miolo { display: grid; grid-template-columns: 1fr 1.05fr; gap: 48px; align-items: center; min-height: calc(100svh - 64px); padding-block: 48px; }
+.abertura .logo { width: 300px; max-width: 100%; height: auto; animation: liga 1.1s steps(11) .2s both; }
 @keyframes liga { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
-.jogo .arte img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.jogo .ficha { min-width: 0; padding: 30px; display: flex; flex-direction: column; gap: 16px; }
+.rotulo { display: block; margin-top: 28px; font-family: var(--f-dado); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--turquesa); }
+h1 { font-family: var(--f-pixel); font-weight: 700; font-size: clamp(2rem, 4.2vw, 3.3rem); line-height: 1.12; margin: 12px 0 18px; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--rosa); }
+.abertura p { color: var(--texto-2); max-width: 34em; margin: 0; font-size: 1.125rem; }
+.desce { display: inline-flex; align-items: center; gap: 12px; margin-top: 30px; font-family: var(--f-pixel); font-size: 1.2rem; color: var(--texto); text-decoration: none; padding-bottom: 6px; border-bottom: 2px solid var(--turquesa); }
+.desce:hover { color: var(--turquesa); }
+.desce i { width: 10px; height: 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: 45deg; animation: desce 1.6s ease-in-out infinite; }
+@keyframes desce { 50% { translate: 0 4px; } }
+.portais { position: relative; height: min(540px, 60vw); }
+.portal { position: absolute; display: block; line-height: 0; text-decoration: none; rotate: var(--r);
+  translate: var(--mx, 0px) var(--my, 0px); transition: translate .6s cubic-bezier(.2,.7,.2,1), scale .3s;
+  animation: chega 1s cubic-bezier(.2,.7,.2,1) both; }
+.portal:hover, .portal:focus-visible { scale: 1.04; z-index: 4; }
+.portal img { width: 100%; height: auto; display: block; }
+.portal span { position: absolute; left: 12px; bottom: 12px; line-height: 1; padding: 7px 11px; font-size: 1rem; }
+@keyframes chega { from { opacity: 0; translate: 0 60px; rotate: 0deg; } }
+.p-ch { width: 50%; left: 0; top: 2%; --r: -6deg; border: 10px solid #fff; background: #fff; box-shadow: 0 20px 44px rgba(0,0,0,.55); animation-delay: .6s; }
+.p-ch span { font-family: var(--f-conto); background: var(--papel); color: var(--tinta); }
+.p-sp { width: 62%; right: 0; top: 26%; --r: 3deg; z-index: 2; border: 4px solid #3a3163; box-shadow: 0 0 0 4px #07061a, 0 0 40px rgba(184,162,255,.25), 0 26px 54px rgba(0,0,0,.6); animation-delay: .8s; }
+.p-sp img { image-rendering: pixelated; }
+.p-sp span { font-family: var(--f-pixel); background: #07061a; color: var(--sp-laranja); }
+.p-cz { width: 52%; left: 8%; bottom: 0; --r: -2deg; z-index: 1; border: 3px solid #5a3a22; box-shadow: 0 0 36px rgba(242,133,51,.3), 0 26px 54px rgba(0,0,0,.65); animation-delay: 1s; }
+.p-cz span { font-family: "IM Fell English SC", Georgia, serif, var(--cjk); background: rgba(26,23,20,.92); color: var(--cz-osso); }
+@media (max-width: 860px) {
+  .abertura .miolo { grid-template-columns: 1fr; min-height: 0; gap: 36px; padding-block: 36px 56px; }
+  .abertura .logo { width: 220px; }
+  .portais { height: 96vw; }
+}
+
+/* mundos: cada jogo ocupa a largura toda, com fundo, clima e passagem próprios */
+.mundo { position: relative; isolation: isolate; overflow: clip; }
+.mundo > .clima { position: sticky; top: 0; display: block; width: 100%; height: 100vh; margin-bottom: -100vh; pointer-events: none; z-index: 0; }
+.mundo .miolo { position: relative; z-index: 1; }
+.passagem { position: absolute; left: 0; width: 100%; height: 48px; z-index: 2; pointer-events: none; display: block; top: -1px; }
+.palco { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: center; padding-block: 128px 72px; }
+.mundo .arte { margin: 0; position: relative; line-height: 0; min-width: 0; translate: 0 calc((var(--p, .5) - .5) * -70px); }
+.mundo .arte img { width: 100%; height: auto; display: block; }
+.ficha { min-width: 0; display: flex; flex-direction: column; gap: 18px; translate: 0 calc((var(--p, .5) - .5) * 34px); }
 .selo { align-self: flex-start; font-family: var(--f-dado); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; padding: 4px 9px; border-radius: 4px; }
-.jogo h3 { margin: 0; line-height: 1.05; text-wrap: balance; }
-.pitch { margin: 0; font-size: 1.125rem; }
+.mundo h3 { margin: 0; line-height: 1.02; text-wrap: balance; }
+.pitch { margin: 0; font-size: 1.15rem; line-height: 1.6; }
 .dados { display: grid; grid-template-columns: auto 1fr; gap: 7px 18px; margin: 0; font-size: .9375rem; padding-top: 14px; border-top: 1px solid; }
 .dados dt { font-family: var(--f-dado); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; padding-top: 3px; }
-.dados dd { margin: 0; font-variant-numeric: tabular-nums; min-width: 0; }
-.acoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
-.botao { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 6px; font-weight: 600; font-size: .9375rem; text-decoration: none; border: 1px solid transparent; }
+.dados dd { margin: 0; min-width: 0; }
+.acoes { display: flex; gap: 10px; flex-wrap: wrap; padding-top: 4px; }
+.botao { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 6px; font-weight: 600; font-size: .9375rem; text-decoration: none; border: 1px solid transparent; transition: background .2s, color .2s, border-color .2s; }
 .botao[aria-disabled="true"] { opacity: .55; cursor: default; pointer-events: none; }
-@media (max-width: 860px) { .jogo { grid-template-columns: 1fr; } .jogo .arte img { height: auto; } }
+[data-lupa] { cursor: zoom-in; }
+@media (max-width: 860px) {
+  .palco { grid-template-columns: 1fr; gap: 32px; padding-block: 84px 48px; }
+  .mundo .arte, .ficha { translate: none; }
+}
 
-.chapeu { background: var(--papel); color: var(--tinta); }
-.chapeu .ficha { border-left: 2px solid var(--tinta); }
+/* Chapeuzinho: papel, névoa, chuva de nanquim; a arte entra como tinta escorrendo */
+.chapeu { color: var(--tinta); background-color: var(--papel);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .08 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.nevoa { position: absolute; inset: -10% -20%; z-index: 0; pointer-events: none; filter: blur(14px);
+  background: radial-gradient(ellipse 34% 26% at 22% 72%, rgba(255,255,255,.85), transparent 70%), radial-gradient(ellipse 30% 22% at 76% 28%, rgba(255,255,255,.7), transparent 70%), radial-gradient(ellipse 40% 20% at 55% 95%, rgba(210,205,196,.6), transparent 70%);
+  animation: nevoa 24s ease-in-out infinite alternate; }
+@keyframes nevoa { to { translate: 8% -2%; } }
+.chapeu .arte { border: 12px solid #fff; rotate: -1.4deg; box-shadow: 0 2px 0 var(--tinta), 0 26px 50px rgba(25,24,23,.28);
+  clip-path: inset(-60px 100% -60px -60px); transition: clip-path 1.3s cubic-bezier(.65,0,.25,1); }
+.chapeu.visto .arte { clip-path: inset(-60px -60px -60px -60px); }
+.chapeu .ficha > * { opacity: 0; filter: blur(6px); transition: opacity .9s, filter .9s; }
+.chapeu.visto .ficha > * { opacity: 1; filter: none; }
+.chapeu.visto .ficha > :nth-child(2) { transition-delay: .15s; } .chapeu.visto .ficha > :nth-child(3) { transition-delay: .3s; } .chapeu.visto .ficha > :nth-child(n+4) { transition-delay: .45s; }
 .chapeu .selo { background: var(--capa); color: #fff; }
-.chapeu h3 { font-family: var(--f-conto); font-weight: 400; font-size: clamp(1.9rem, 3.6vw, 2.6rem); letter-spacing: -.01em; }
+.chapeu h3 { font-family: var(--f-conto); font-weight: 400; font-size: clamp(2.2rem, 4.4vw, 3.4rem); letter-spacing: -.01em; }
 .chapeu h3 span { box-shadow: inset 0 -.14em 0 var(--capa); }
-.chapeu .pitch { font-family: var(--f-conto); font-size: 1.1rem; line-height: 1.55; }
+.chapeu .pitch { font-family: var(--f-conto); font-size: 1.12rem; line-height: 1.6; }
 .chapeu .dados { border-color: color-mix(in srgb, var(--tinta) 25%, transparent); }
 .chapeu .dados dt { color: var(--tinta-2); }
 .chapeu .aviso { margin: 0; font-size: .82rem; color: var(--tinta-2); font-family: var(--f-dado); }
@@ -128,47 +155,126 @@ h2 { font-family: var(--f-pixel); font-weight: 700; font-size: clamp(1.75rem, 3.
 .chapeu .principal:hover { background: #8f0e16; }
 .chapeu .secundario { border-color: var(--tinta); color: var(--tinta); }
 .chapeu .secundario:hover { background: var(--tinta); color: var(--papel); }
-@media (max-width: 860px) { .chapeu .ficha { border-left: 0; border-top: 2px solid var(--tinta); } }
+.chapeu .palco { padding-bottom: 128px; }
+/* os olhos do lobo: chegam mais perto a cada vez que o visitante tira o olhar da ilustração */
+.olhos { position: absolute; left: 55%; top: 44%; width: 26px; height: 9px; transform: translate(-50%, -50%) scale(var(--s, .5)); opacity: 0; pointer-events: none;
+  transition: left 1.2s steps(8), top 1.2s steps(8), transform 1.2s steps(8), opacity .6s; animation: pisca 5.5s infinite; }
+.olhos::before, .olhos::after { content: ""; position: absolute; top: 2px; width: 6px; height: 4px; border-radius: 60% 60% 45% 45%; background: #ff4a3d; box-shadow: 0 0 4px 1px rgba(255,59,48,.9), 0 0 10px 3px rgba(179,18,28,.45); }
+.olhos::before { left: 4px; transform: rotate(14deg); }
+.olhos::after { right: 4px; transform: rotate(-14deg); }
+.olhos.vistos { opacity: 1; }
+@keyframes pisca { 0%, 94%, 100% { clip-path: inset(0); } 96% { clip-path: inset(45% 0); } }
 
-.specimens { background: var(--sp-fundo); border: 1px solid #2a2547; }
-.specimens .arte { order: 2; }
+/* Specimens: espaço profundo com estrelas em camadas e a Maré da Colmeia avançando pelas bordas */
+.specimens { color: var(--texto); background: radial-gradient(ellipse 60% 45% at 75% 35%, rgba(90,42,134,.32), transparent 70%), radial-gradient(ellipse 50% 40% at 10% 90%, rgba(63,224,208,.08), transparent 70%), #07061a; }
+.specimens .palco { grid-template-columns: .85fr 1.15fr; }
+.specimens .arte { order: 2; border: 4px solid #3a3163; box-shadow: 0 0 0 4px #07061a, 0 0 0 8px #241d45, 0 0 60px rgba(184,162,255,.18), 0 30px 60px rgba(0,0,0,.6);
+  clip-path: inset(50% 50% 50% 50%); transition: clip-path 1s steps(10); }
+.specimens.visto .arte { clip-path: inset(-80px); }
 .specimens .arte img { image-rendering: pixelated; }
 .specimens .selo { background: color-mix(in srgb, var(--sp-lilas) 20%, transparent); color: var(--sp-lilas); }
-.specimens h3 { font-family: var(--f-pixel); font-weight: 700; font-size: clamp(2rem, 4vw, 2.75rem); letter-spacing: .03em; color: #f3eee4; }
+.specimens h3 { font-family: var(--f-pixel); font-weight: 700; font-size: clamp(2.4rem, 4.8vw, 3.6rem); letter-spacing: .03em; color: #f3eee4; }
 .specimens h3 span { color: var(--sp-laranja); }
 .specimens .pitch strong { color: var(--sp-laranja); font-weight: 600; }
 .specimens .dados { border-color: #2f2752; }
 .specimens .dados dt { color: #a79fc4; }
 .specimens .principal { background: var(--sp-laranja); color: #1a0e02; }
 .specimens .secundario { border-color: #3a3163; color: var(--texto); }
-.specimens .secundario:hover { border-color: var(--sp-lilas); }
-@media (max-width: 860px) { .specimens .arte { order: 0; } }
-/* vitrine: vídeo do YouTube (16:9) à esquerda + 4 biomas (2x2, também 16:9 no total) à direita */
-.vitrine { grid-column: 1 / -1; order: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: #2a2547; }
-.vitrine .video { margin: 0; min-width: 0; background: #000; line-height: 0; }
-.vitrine iframe { width: 100%; height: 100%; aspect-ratio: 16 / 9; border: 0; display: block; background: #000; }
-.biomas { display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; gap: 2px; min-width: 0; }
-.galeria figure, .biomas figure { margin: 0; position: relative; min-width: 0; line-height: 0; overflow: hidden; }
-.biomas img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.galeria figcaption, .biomas figcaption { position: absolute; left: 8px; bottom: 8px; line-height: 1.2; font-family: var(--f-dado); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; background: rgba(11,10,22,.8); color: #e6e0f5; padding: 4px 7px; border-radius: 3px; }
-@media (max-width: 760px) {
-  .vitrine { grid-template-columns: 1fr; }
-  .biomas img { aspect-ratio: 16 / 9; height: auto; }
-}
+.specimens .secundario:hover { border-color: var(--sp-lilas); background: rgba(184,162,255,.1); }
+.vitrine { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; padding-bottom: 140px; }
+.vitrine .video { margin: 0; min-width: 0; line-height: 0; border: 4px solid #3a3163; background: #000; }
+.vitrine iframe { width: 100%; height: 100%; aspect-ratio: 16 / 9; border: 0; display: block; }
+.biomas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; min-width: 0; }
+.biomas figure, .galeria figure { margin: 0; position: relative; min-width: 0; line-height: 0; overflow: hidden; }
+.biomas figure { border: 3px solid #3a3163; }
+.biomas img, .galeria img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; transition: scale .5s cubic-bezier(.2,.7,.2,1), filter .3s; }
+.biomas figure:hover img, .galeria figure:hover img { scale: 1.06; filter: brightness(1.12); }
+.biomas figcaption, .galeria figcaption { position: absolute; left: 8px; bottom: 8px; line-height: 1.2; font-family: var(--f-dado); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; background: rgba(7,6,26,.85); color: #e6e0f5; padding: 4px 7px; border-radius: 3px; pointer-events: none; }
+@media (max-width: 860px) { .specimens .palco { grid-template-columns: 1fr; } .specimens .arte { order: 0; } .vitrine { grid-template-columns: 1fr; padding-bottom: 96px; } }
 
-.cinzario { background: var(--cz-carvao); border: 1px solid #3a2a20; color: var(--cz-osso); }
-.cinzario .arte { order: 2; }
+/* Cinzário: carvão, brilho de fornalha vindo de baixo, brasas; a arte entra queimando de baixo para cima */
+@property --q { syntax: "<percentage>"; inherits: false; initial-value: -20%; }
+.cinzario { color: var(--cz-osso); background: linear-gradient(to bottom, transparent 70%, var(--cz-carvao)), radial-gradient(ellipse 80% 45% at 50% 108%, rgba(242,133,51,.30), transparent 70%), radial-gradient(ellipse 55% 35% at 50% 104%, rgba(176,32,26,.35), transparent 70%), var(--cz-carvao); }
+.cinzario .arte { box-shadow: 0 0 0 1px #5a3a22, 0 0 70px rgba(242,133,51,.2), 0 30px 60px rgba(0,0,0,.7); }
+.cinzario .arte img { -webkit-mask-image: radial-gradient(circle at 50% 110%, #000 var(--q), transparent calc(var(--q) + 14%)); mask-image: radial-gradient(circle at 50% 110%, #000 var(--q), transparent calc(var(--q) + 14%)); transition: --q 1.6s ease-out; }
+.cinzario.visto .arte img { --q: 160%; }
 .cinzario .selo { background: color-mix(in srgb, var(--cz-brasa) 18%, transparent); color: var(--cz-brasa); }
-.cinzario h3 { font-family: "IM Fell English SC", Georgia, serif, var(--cjk); font-weight: 400; font-size: clamp(2.1rem, 4.2vw, 3rem); letter-spacing: .02em; color: var(--cz-osso); text-shadow: 0 0 18px rgba(242,133,51,.35); }
+.cinzario h3 { font-family: "IM Fell English SC", Georgia, serif, var(--cjk); font-weight: 400; font-size: clamp(2.5rem, 5vw, 3.8rem); letter-spacing: .02em; color: var(--cz-osso); text-shadow: 0 0 22px rgba(242,133,51,.45); }
 .cinzario .pitch strong { color: var(--cz-brasa); font-weight: 600; }
 .cinzario .dados { border-color: #3a322b; }
 .cinzario .dados dt { color: #a8998a; }
 .cinzario .principal { background: var(--cz-sangue); color: var(--cz-osso); }
-@media (max-width: 860px) { .cinzario .arte { order: 0; } }
-.galeria { grid-column: 1 / -1; order: 3; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: #3a2a20; }
-.galeria img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
-.galeria figcaption { background: rgba(26,23,20,.85); color: var(--cz-osso); }
-@media (max-width: 760px) { .galeria { grid-template-columns: 1fr; } }
+.galeria { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding-bottom: 160px; }
+.galeria figure { border: 2px solid #4a3324; }
+.galeria figcaption { background: rgba(26,23,20,.88); color: var(--cz-osso); }
+@media (max-width: 760px) { .galeria { grid-template-columns: 1fr; padding-bottom: 110px; } }
+
+/* ampliação de imagem (tela cheia) */
+#lupa { padding: 0; border: 0; margin: 0; width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh; background: transparent; color: #fff; }
+#lupa::backdrop { background: rgba(5,6,20,.94); }
+#lupa .quadro { width: 100%; height: 100%; display: grid; place-items: center; padding: 60px max(70px, 5vw) 76px; }
+#lupa img { max-width: 100%; max-height: calc(100vh - 150px); width: auto; height: auto; display: block; box-shadow: 0 20px 60px rgba(0,0,0,.6); animation: abre .35s cubic-bezier(.2,.7,.2,1); }
+#lupa img.px { image-rendering: pixelated; }
+@keyframes abre { from { opacity: 0; scale: .94; } }
+#lupa .leg { position: absolute; left: 0; right: 0; bottom: 24px; margin: 0; padding: 0 80px; text-align: center; font-size: .95rem; color: #c9cbe6; }
+#lupa button { position: absolute; width: 48px; height: 48px; border-radius: 50%; background: rgba(21,26,66,.85); border: 1px solid var(--linha); color: #fff; font: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+#lupa button:hover { border-color: var(--turquesa); }
+#lupa .fechar { top: 14px; right: 14px; }
+#lupa .ant { left: 14px; top: 50%; translate: 0 -50%; }
+#lupa .prox { right: 14px; top: 50%; translate: 0 -50%; }
+@media (max-width: 640px) { #lupa .quadro { padding: 64px 8px 80px; } #lupa .ant, #lupa .prox { top: auto; bottom: 14px; translate: none; } }
+
+.sobre { padding-block: 140px 48px; background: linear-gradient(var(--cz-carvao), transparent 260px); }
+
+/* botão de entrar no mundo de cada jogo */
+.botao.entrar { border-color: currentColor; color: inherit; background: transparent; }
+.chapeu .entrar:hover { background: var(--tinta); color: var(--papel); }
+.specimens .entrar:hover { background: rgba(184,162,255,.14); color: #fff; }
+.cinzario .entrar { color: var(--cz-brasa); }
+.cinzario .entrar:hover { background: rgba(242,133,51,.14); }
+
+/* áreas de cada jogo */
+.area { min-height: 100svh; }
+.area .miolo { padding-block: 28px 140px; }
+.voltar { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; color: inherit; opacity: .8; text-decoration: none; padding: 8px 0; }
+.voltar::before { content: ""; width: 8px; height: 8px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: 45deg; }
+.voltar:hover { opacity: 1; }
+.area-topo { display: grid; grid-template-columns: 1.2fr .8fr; gap: 56px; align-items: center; padding-block: 36px 80px; }
+.area .arte, .area .ficha { translate: none; }
+.area-titulo { margin: 0; line-height: 1; font-weight: 400; }
+.chapeu .area-titulo { font-family: var(--f-conto); font-size: clamp(2.6rem, 6vw, 4.6rem); }
+.chapeu .area-titulo span { box-shadow: inset 0 -.12em 0 var(--capa); }
+.specimens .area-titulo { font-family: var(--f-pixel); font-weight: 700; font-size: clamp(2.8rem, 6.4vw, 5rem); color: #f3eee4; letter-spacing: .03em; }
+.specimens .area-titulo span { color: var(--sp-laranja); }
+.cinzario .area-titulo { font-family: "IM Fell English SC", Georgia, serif, var(--cjk); font-size: clamp(3rem, 7vw, 5.4rem); text-shadow: 0 0 26px rgba(242,133,51,.5); }
+.area-sub { margin: 0 0 22px; font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.15; font-weight: 400; }
+.chapeu .area-sub { font-family: var(--f-conto); }
+.specimens .area-sub { font-family: var(--f-pixel); font-weight: 700; color: #f3eee4; }
+.cinzario .area-sub { font-family: "IM Fell English SC", Georgia, serif, var(--cjk); color: var(--cz-osso); }
+.mecs { list-style: none; margin: 0 0 72px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; }
+.mecs li { display: flex; flex-direction: column; gap: 8px; padding: 22px 22px 24px; min-width: 0; }
+.mecs strong { font-size: 1.1rem; line-height: 1.25; }
+.mecs span { font-size: .98rem; line-height: 1.55; }
+.chapeu .mecs li { background: #fff; border: 2px solid var(--tinta); box-shadow: 5px 5px 0 var(--tinta); }
+.chapeu .mecs strong { font-family: var(--f-conto); font-weight: 400; font-size: 1.2rem; }
+.chapeu .mecs li:nth-child(2) strong { color: var(--capa); }
+.specimens .mecs li { background: rgba(21,16,48,.85); border: 3px solid #3a3163; box-shadow: inset 0 0 0 3px #07061a; }
+.specimens .mecs strong { font-family: var(--f-pixel); color: var(--sp-laranja); font-size: 1.2rem; }
+.specimens .mecs span { color: #cfc8ea; }
+.cinzario .mecs li { background: linear-gradient(#231d18, #1a1612); border: 1px solid #4a3324; box-shadow: 0 0 30px rgba(242,133,51,.08); }
+.cinzario .mecs strong { font-family: "IM Fell English SC", Georgia, serif, var(--cjk); font-weight: 400; color: var(--cz-brasa); font-size: 1.3rem; }
+.cinzario .mecs span { color: #d4c6ab; }
+.area .vitrine, .area .galeria { padding-bottom: 56px; }
+.area-dados { max-width: 640px; }
+.mecs li { opacity: 0; translate: 0 18px; transition: opacity .6s, translate .6s cubic-bezier(.2,.7,.2,1); }
+.area.visto .mecs li { opacity: 1; translate: none; }
+.area.visto .mecs li:nth-child(2) { transition-delay: .1s; } .area.visto .mecs li:nth-child(3) { transition-delay: .2s; } .area.visto .mecs li:nth-child(4) { transition-delay: .3s; }
+@media (max-width: 860px) { .area-topo { grid-template-columns: 1fr; gap: 28px; padding-block: 20px 56px; } }
+
+/* cortina de transição entre o estúdio e as áreas (tinta, pixels, fogo) */
+#cortina { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 50; pointer-events: none; display: none; }
+#cortina.on { display: block; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .mecs li, .chapeu .ficha > * { opacity: 1 !important; translate: none !important; filter: none !important; } .mundo .arte { clip-path: none !important; } .cinzario .arte img { -webkit-mask-image: none; mask-image: none; } }
 
 .sobre .miolo { display: grid; grid-template-columns: .8fr 1.2fr; gap: 48px; }
 .sobre p { color: var(--texto-2); margin: 0 0 14px; max-width: 38em; }
@@ -205,97 +311,81 @@ footer a { color: var(--texto-2); }
 </header>
 
 <main id="topo">
+ <div id="inicio">
   <div class="abertura faixa">
     <div class="miolo">
-      <img class="logo px" src="img/acaligames-2l.png" alt="AcaliGames" width="368" height="176">
       <div>
+        <img class="logo px" src="img/acaligames-2l.png" alt="AcaliGames" width="368" height="176">
         <span class="rotulo" data-t="tag">Estúdio independente · Brasil</span>
         <h1 data-h="h1">Mundos estranhos, <em>criaturas</em> e decisões que importam.</h1>
         <p data-t="intro">A AcaliGames é um estúdio brasileiro de jogos independentes. Cada jogo tem o seu próprio mundo e o seu próprio traço, e todos saem em vários idiomas.</p>
+        <a class="desce" href="#jogos"><span data-t="games_h2">Escolha a sua expedição.</span><i aria-hidden="true"></i></a>
+      </div>
+      <div class="portais">
+        <a class="portal p-ch" href="#mundo-chapeuzinho"><img src="img/chapeuzinho-capa.jpg" alt="" width="630" height="500"><span>Chapeuzinho</span></a>
+        <a class="portal p-sp" href="#mundo-specimens"><img src="img/specimens-capsule.png" alt="" width="1232" height="706"><span>SPECIMENS</span></a>
+        <a class="portal p-cz" href="#mundo-cinzario"><img src="img/cinzario-capa.jpg" alt="" width="1280" height="720"><span>Cinzário</span></a>
       </div>
     </div>
   </div>
 
-  <section id="jogos" class="faixa">
-    <div class="miolo">
-      <div class="cabeca-sec">
-        <span class="rotulo" data-t="games_tag">Nossos jogos</span>
-        <h2 data-t="games_h2">Escolha a sua expedição.</h2>
+  <div id="jogos">
+    <article class="mundo chapeu" id="chapeuzinho" data-mundo="ch">
+      <div class="nevoa" aria-hidden="true"></div>
+      <div class="miolo faixa palco">
+        <figure class="arte"><img src="img/chapeuzinho-capa.jpg" data-a="ch_alt" data-lupa="ch" alt="Chapeuzinho na floresta desenhada a traço preto, sob a chuva, com o lobo espreitando entre as árvores" width="630" height="500"></figure>
+        <div class="ficha">
+          <span class="selo" data-t="ch_badge">Jogue agora · grátis</span>
+          <h3><span data-t="ch_title">Chapeuzinho</span></h3>
+          <p class="pitch" data-t="ch_pitch">A vovó está doente.</p>
+          <dl class="dados">
+            <dt data-t="l_genre">Gênero</dt><dd data-t="ch_genre">Terror curto</dd>
+            <dt data-t="l_where">Onde</dt><dd data-t="ch_where">Navegador no PC e no celular · itch.io</dd>
+          </dl>
+          <div class="acoes">
+            <a class="botao principal" href="https://acaligames.itch.io/chapeuzinho" target="_blank" rel="noopener" data-t="ch_itch">Jogar grátis no itch.io</a>
+            <a class="botao entrar" href="#mundo-chapeuzinho" data-t="enter">Explorar o mundo</a>
+          </div>
+        </div>
       </div>
+    </article>
 
-      <div class="jogos-lista">
-        <article class="jogo chapeu" id="chapeuzinho">
-          <div class="arte"><img src="img/chapeuzinho-capa.jpg" data-a="ch_alt" alt="Chapeuzinho na floresta desenhada a traço preto, sob a chuva, com o lobo espreitando entre as árvores" width="630" height="500"></div>
-          <div class="ficha">
-            <span class="selo" data-t="ch_badge">Jogue agora · grátis</span>
-            <h3><span data-t="ch_title">Chapeuzinho</span></h3>
-            <p class="pitch" data-t="ch_pitch">A vovó está esperando do outro lado da floresta. O lobo também. Cada vez que você olha para os lados, ele chega mais perto, e nunca recua. Coloque os fones, apague a luz e tente chegar inteira.</p>
-            <dl class="dados">
-              <dt data-t="l_genre">Gênero</dt><dd data-t="ch_genre">Terror curto</dd>
-              <dt data-t="l_where">Onde</dt><dd data-t="ch_where">Navegador no PC e no celular · itch.io</dd>
-              <dt data-t="l_langs">Idiomas</dt><dd>8 · Português, English, 简体中文, Español, Deutsch, ไทย, Français, Русский</dd>
-            </dl>
-            <p class="aviso" data-t="ch_warn">Use fones de ouvido. Contém sangue e imagens perturbadoras.</p>
-            <div class="acoes">
-              <a class="botao principal" href="https://acaligames.itch.io/chapeuzinho" target="_blank" rel="noopener" data-t="ch_itch">Jogar grátis no itch.io</a>
-              <a class="botao secundario" href="https://gentsuyama.github.io/chapeuzinho-demo/" target="_blank" rel="noopener" data-t="ch_play">Jogar direto no navegador</a>
-            </div>
+    <article class="mundo specimens" id="specimens" data-mundo="sp">
+      <div class="miolo faixa palco">
+        <figure class="arte"><img src="img/specimens-capsule.png" data-a="sp_alt" data-lupa="sp" alt="Arte de capa de Specimens" width="1232" height="706"></figure>
+        <div class="ficha">
+          <span class="selo" data-t="sp_badge">Em breve na Steam</span>
+          <h3>SPECI<span>MENS</span></h3>
+          <p class="pitch" data-h="sp_pitch">Você acorda sozinho.</p>
+          <dl class="dados">
+            <dt data-t="l_genre">Gênero</dt><dd data-t="sp_genre">Roguelike de sobrevivência contra hordas</dd>
+            <dt data-t="l_where">Onde</dt><dd>PC (Steam)</dd>
+          </dl>
+          <div class="acoes">
+            <a class="botao principal" aria-disabled="true" href="#specimens" data-t="sp_wish">Wishlist na Steam · em breve</a>
+            <a class="botao entrar" href="#mundo-specimens" data-t="enter">Explorar o mundo</a>
           </div>
-        </article>
-
-        <article class="jogo specimens" id="specimens">
-          <div class="arte"><img src="img/specimens-capsule.png" data-a="sp_alt" alt="Arte de capa de Specimens: a Maré da Colmeia engolindo um planeta e a nave da expedição" width="1232" height="706"></div>
-          <div class="ficha">
-            <span class="selo" data-t="sp_badge">Em breve na Steam</span>
-            <h3>SPECI<span>MENS</span></h3>
-            <p class="pitch" data-h="sp_pitch">Você pousa sozinho num planeta que quer você morto. As hordas não param, e cada alien que cai deixa um pedaço de DNA que <strong>vira a sua próxima arma</strong>. Morreu? Você acorda de novo, mais forte, e volta a correr da Maré da Colmeia, que engole mundos inteiros.</p>
-            <dl class="dados">
-              <dt data-t="l_genre">Gênero</dt><dd data-t="sp_genre">Roguelike de sobrevivência contra hordas</dd>
-              <dt data-t="l_genome">Poder</dt><dd data-t="sp_genome">O DNA de cada alien que você abate</dd>
-              <dt data-t="l_where">Onde</dt><dd>PC (Steam)</dd>
-              <dt data-t="l_langs">Idiomas</dt><dd>8 · Português, English, Español, Français, Italiano, 简体中文, 日本語, ไทย</dd>
-            </dl>
-            <div class="acoes">
-              <a class="botao principal" aria-disabled="true" href="#specimens" data-t="sp_wish">Wishlist na Steam · em breve</a>
-              <a class="botao secundario" href="https://www.tiktok.com/@acaligames" target="_blank" rel="noopener">TikTok</a>
-            </div>
-          </div>
-          <div class="vitrine">
-            <figure class="video">
-              <iframe id="sp-video" src="https://www.youtube-nocookie.com/embed/3fjRPVpQ4Ss?rel=0" title="Specimens - Pouso Vesta 9" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-            </figure>
-            <div class="biomas">
-              <figure><img src="img/canion.jpg" alt="Specimens" width="1280" height="720" loading="lazy"><figcaption data-t="b1">Cânion</figcaption></figure>
-              <figure><img src="img/cristal.jpg" alt="Specimens" width="1280" height="720" loading="lazy"><figcaption data-t="b2">Cristal</figcaption></figure>
-              <figure><img src="img/geleira.jpg" alt="Specimens" width="1280" height="720" loading="lazy"><figcaption data-t="b3">Geleira</figcaption></figure>
-              <figure><img src="img/pradaria.jpg" alt="Specimens" width="1280" height="720" loading="lazy"><figcaption data-t="b4">Pradaria</figcaption></figure>
-            </div>
-          </div>
-        </article>
-
-        <article class="jogo cinzario" id="cinzario">
-          <div class="arte"><img src="img/cinzario-capa.jpg" data-a="cz_alt" alt="Arte de capa de Cinzário: escadaria descendo para uma masmorra entre ruínas em cinzas" width="1280" height="720" loading="lazy"></div>
-          <div class="ficha">
-            <span class="selo" data-t="cz_badge">Em breve</span>
-            <h3>Cinzário</h3>
-            <p class="pitch" data-h="cz_pitch">A cidade queimou numa noite só, e o fogo subiu do poço. Desça atrás dele por um tabuleiro onde a luz mal alcança, <strong>girando três roletas que decidem cada passo</strong>. Toda caveira cobra em sangue no dado da dor. Morrer te traz de volta, mas o dado volta mais faminto.</p>
-            <dl class="dados">
-              <dt data-t="l_genre">Gênero</dt><dd data-t="cz_genre">Roguelike tático por turnos</dd>
-              <dt data-t="l_mech">Mecânica</dt><dd data-t="cz_mech">Monte 3 roletas de faces; o dado da dor cobra em sangue</dd>
-            </dl>
-            <div class="acoes">
-              <a class="botao principal" aria-disabled="true" href="#cinzario" data-t="cz_badge">Em breve</a>
-            </div>
-          </div>
-          <div class="galeria">
-            <figure><img src="img/cz-oficina.jpg" alt="Cinzário" width="960" height="540" loading="lazy"><figcaption data-t="g1">Oficina das roletas</figcaption></figure>
-            <figure><img src="img/cz-cidade.jpg" alt="Cinzário" width="960" height="540" loading="lazy"><figcaption data-t="g2">A cidade em chamas</figcaption></figure>
-            <figure><img src="img/cz-ossuario.jpg" alt="Cinzário" width="960" height="540" loading="lazy"><figcaption data-t="g3">Ossuário</figcaption></figure>
-          </div>
-        </article>
+        </div>
       </div>
-    </div>
-  </section>
+    </article>
+
+    <article class="mundo cinzario" id="cinzario" data-mundo="cz">
+      <div class="miolo faixa palco">
+        <figure class="arte"><img src="img/cinzario-capa.jpg" data-a="cz_alt" data-lupa="cz" alt="Arte de capa de Cinzário" width="1280" height="720" loading="lazy"></figure>
+        <div class="ficha">
+          <span class="selo" data-t="cz_badge">Em breve</span>
+          <h3>Cinzário</h3>
+          <p class="pitch" data-h="cz_pitch">Cinzária queimou.</p>
+          <dl class="dados">
+            <dt data-t="l_genre">Gênero</dt><dd data-t="cz_genre">Roguelike tático por turnos</dd>
+          </dl>
+          <div class="acoes">
+            <a class="botao entrar" href="#mundo-cinzario" data-t="enter">Explorar o mundo</a>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
 
   <section id="sobre" class="sobre faixa">
     <div class="miolo">
@@ -304,12 +394,11 @@ footer a { color: var(--texto-2); }
         <h2 data-t="about_h2">Feito no Brasil, para jogar no mundo todo.</h2>
       </div>
       <div>
-        <p data-t="about_p1">Somos um estúdio pequeno, e isso é uma escolha: cada sistema dos nossos jogos é desenhado, testado e ajustado por quem está perto do código e dos jogadores.</p>
-        <p data-t="about_p2">Nossos jogos saem em vários idiomas desde o primeiro dia, e a comunidade participa do desenvolvimento por playtests e demos.</p>
+        <p data-t="about_p1">Somos um estúdio pequeno.</p>
+        <p data-t="about_p2">Nossos jogos saem em vários idiomas.</p>
       </div>
     </div>
   </section>
-
   <section id="contato" class="contato faixa">
     <div class="miolo">
       <div class="caixa">
@@ -324,7 +413,115 @@ footer a { color: var(--texto-2); }
       </div>
     </div>
   </section>
+
+ </div>
+
+ <!-- áreas de cada jogo: abertas pelo endereço #mundo-<jogo>, com transição própria -->
+ <section class="area mundo chapeu" id="mundo-chapeuzinho" data-mundo="ch" hidden>
+   <div class="nevoa" aria-hidden="true"></div>
+   <div class="miolo faixa">
+     <a class="voltar" href="#chapeuzinho" data-t="back">Voltar ao estúdio</a>
+     <div class="area-topo">
+       <figure class="arte"><img src="img/chapeuzinho-capa.jpg" data-lupa="ch" data-a="ch_alt" alt="" width="630" height="500"></figure>
+       <div class="ficha">
+         <h2 class="area-titulo"><span data-t="ch_title">Chapeuzinho</span></h2>
+         <p class="pitch" data-t="ch_pitch"></p>
+         <p class="aviso" data-t="ch_warn">Use fones de ouvido. Contém sangue e imagens perturbadoras.</p>
+         <div class="acoes">
+           <a class="botao principal" href="https://acaligames.itch.io/chapeuzinho" target="_blank" rel="noopener" data-t="ch_itch">Jogar grátis no itch.io</a>
+           <a class="botao secundario" href="https://gentsuyama.github.io/chapeuzinho-demo/" target="_blank" rel="noopener" data-t="ch_play">Jogar direto no navegador</a>
+         </div>
+       </div>
+     </div>
+     <h3 class="area-sub" data-t="a_ch_h">Como é atravessar a floresta</h3>
+     <ul class="mecs">
+       <li><strong data-t="a_ch_1t">Siga em frente</strong><span data-t="a_ch_1d"></span></li>
+       <li><strong data-t="a_ch_2t">Olhar tem preço</strong><span data-t="a_ch_2d"></span></li>
+       <li><strong data-t="a_ch_3t">Uma noite, uma partida</strong><span data-t="a_ch_3d"></span></li>
+     </ul>
+     <dl class="dados area-dados">
+       <dt data-t="l_genre">Gênero</dt><dd data-t="ch_genre">Terror curto</dd>
+       <dt data-t="l_where">Onde</dt><dd data-t="ch_where">Navegador no PC e no celular · itch.io</dd>
+       <dt data-t="l_langs">Idiomas</dt><dd>8 · Português, English, 简体中文, Español, Deutsch, ไทย, Français, Русский</dd>
+     </dl>
+   </div>
+ </section>
+
+ <section class="area mundo specimens" id="mundo-specimens" data-mundo="sp" hidden>
+   <div class="miolo faixa">
+     <a class="voltar" href="#specimens" data-t="back">Voltar ao estúdio</a>
+     <div class="area-topo">
+       <figure class="arte"><img src="img/specimens-capsule.png" data-lupa="sp" data-a="sp_alt" alt="" width="1232" height="706"></figure>
+       <div class="ficha">
+         <h2 class="area-titulo">SPECI<span>MENS</span></h2>
+         <p class="pitch" data-h="sp_pitch"></p>
+         <div class="acoes">
+           <a class="botao principal" aria-disabled="true" href="#mundo-specimens" data-t="sp_wish">Wishlist na Steam · em breve</a>
+           <a class="botao secundario" href="https://www.tiktok.com/@acaligames" target="_blank" rel="noopener">TikTok</a>
+         </div>
+       </div>
+     </div>
+     <h3 class="area-sub" data-t="a_sp_h">Como você sobrevive</h3>
+     <ul class="mecs">
+       <li><strong data-t="a_sp_1t">Hordas sem fim</strong><span data-t="a_sp_1d"></span></li>
+       <li><strong data-t="a_sp_2t">O DNA vira poder</strong><span data-t="a_sp_2d"></span></li>
+       <li><strong data-t="a_sp_3t">Morrer não é o fim</strong><span data-t="a_sp_3d"></span></li>
+       <li><strong data-t="a_sp_4t">Fuja da Maré</strong><span data-t="a_sp_4d"></span></li>
+     </ul>
+     <div class="vitrine">
+       <figure class="video"><iframe id="sp-video" data-src="https://www.youtube-nocookie.com/embed/3fjRPVpQ4Ss?rel=0" title="Specimens" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></figure>
+       <div class="biomas">
+         <figure><img src="img/canion.jpg" data-lupa="sp-b" alt="Specimens" width="1280" height="720" loading="lazy"><figcaption data-t="b1">Cânion</figcaption></figure>
+         <figure><img src="img/cristal.jpg" data-lupa="sp-b" alt="Specimens" width="1280" height="720" loading="lazy"><figcaption data-t="b2">Cristal</figcaption></figure>
+         <figure><img src="img/geleira.jpg" data-lupa="sp-b" alt="Specimens" width="1280" height="720" loading="lazy"><figcaption data-t="b3">Geleira</figcaption></figure>
+         <figure><img src="img/pradaria.jpg" data-lupa="sp-b" alt="Specimens" width="1280" height="720" loading="lazy"><figcaption data-t="b4">Pradaria</figcaption></figure>
+       </div>
+     </div>
+     <dl class="dados area-dados">
+       <dt data-t="l_genre">Gênero</dt><dd data-t="sp_genre">Roguelike de sobrevivência contra hordas</dd>
+       <dt data-t="l_where">Onde</dt><dd>PC (Steam)</dd>
+       <dt data-t="l_langs">Idiomas</dt><dd>8 · Português, English, Español, Français, Italiano, 简体中文, 日本語, ไทย</dd>
+     </dl>
+   </div>
+ </section>
+
+ <section class="area mundo cinzario" id="mundo-cinzario" data-mundo="cz" hidden>
+   <div class="miolo faixa">
+     <a class="voltar" href="#cinzario" data-t="back">Voltar ao estúdio</a>
+     <div class="area-topo">
+       <figure class="arte"><img src="img/cinzario-capa.jpg" data-lupa="cz" data-a="cz_alt" alt="" width="1280" height="720"></figure>
+       <div class="ficha">
+         <h2 class="area-titulo">Cinzário</h2>
+         <p class="pitch" data-h="cz_pitch"></p>
+         <div class="acoes"><a class="botao principal" aria-disabled="true" href="#mundo-cinzario" data-t="cz_badge">Em breve</a></div>
+       </div>
+     </div>
+     <h3 class="area-sub" data-t="a_cz_h">Como é descer</h3>
+     <ul class="mecs">
+       <li><strong data-t="a_cz_1t">Três roletas</strong><span data-t="a_cz_1d"></span></li>
+       <li><strong data-t="a_cz_2t">O dado da dor</strong><span data-t="a_cz_2d"></span></li>
+       <li><strong data-t="a_cz_3t">Magias e elementos</strong><span data-t="a_cz_3d"></span></li>
+       <li><strong data-t="a_cz_4t">Até a Fornalha</strong><span data-t="a_cz_4d"></span></li>
+     </ul>
+     <div class="galeria">
+       <figure><img src="img/cz-oficina.jpg" data-lupa="cz-g" alt="Cinzário" width="960" height="540" loading="lazy"><figcaption data-t="g1">Oficina das roletas</figcaption></figure>
+       <figure><img src="img/cz-cidade.jpg" data-lupa="cz-g" alt="Cinzário" width="960" height="540" loading="lazy"><figcaption data-t="g2">A cidade em chamas</figcaption></figure>
+       <figure><img src="img/cz-ossuario.jpg" data-lupa="cz-g" alt="Cinzário" width="960" height="540" loading="lazy"><figcaption data-t="g3">Ossuário</figcaption></figure>
+     </div>
+     <dl class="dados area-dados">
+       <dt data-t="l_genre">Gênero</dt><dd data-t="cz_genre">Roguelike tático por turnos</dd>
+     </dl>
+   </div>
+ </section>
 </main>
+
+<canvas id="cortina" aria-hidden="true"></canvas>
+<dialog id="lupa">
+  <div class="quadro"><img alt=""><p class="leg"></p></div>
+  <button type="button" class="ant">&#8249;</button>
+  <button type="button" class="prox">&#8250;</button>
+  <button type="button" class="fechar">&#215;</button>
+</dialog>
 
 <footer class="faixa">
   <div class="miolo">
@@ -344,18 +541,19 @@ var IDIOMAS = {
     games_tag: 'Nossos jogos', games_h2: 'Escolha a sua expedição.',
     l_genre: 'Gênero', l_where: 'Onde', l_langs: 'Idiomas', l_genome: 'Poder',
     ch_badge: 'Jogue agora · grátis', ch_title: 'Chapeuzinho',
-    ch_pitch: 'A vovó está esperando do outro lado da floresta. O lobo também. Cada vez que você olha para os lados, ele chega mais perto, e nunca recua. Coloque os fones, apague a luz e tente chegar inteira.',
+    ch_pitch: 'A vovó está doente, e a única estrada até a casa dela atravessa a floresta. Dizem que alguma coisa anda entre as árvores, sempre um pouco mais perto de quem tem medo. Ninguém que entrou depois do anoitecer voltou para contar como termina.',
     ch_genre: 'Terror curto', ch_where: 'Navegador no PC e no celular · itch.io',
     ch_warn: 'Use fones de ouvido. Contém sangue e imagens perturbadoras.',
     ch_play: 'Jogar direto no navegador', ch_itch: 'Jogar grátis no itch.io',
     ch_alt: 'Chapeuzinho na floresta desenhada a traço preto, sob a chuva, com o lobo espreitando entre as árvores',
     sp_badge: 'Em breve na Steam',
-    sp_pitch: 'Você pousa sozinho num planeta que quer você morto. As hordas não param, e cada alien que cai deixa um pedaço de DNA que <strong>vira a sua próxima arma</strong>. Morreu? Você acorda de novo, mais forte, e volta a correr da Maré da Colmeia, que engole mundos inteiros.',
+    sp_pitch: 'Você acorda sozinho num planeta estranho, com o módulo avariado e o rádio mudo. No céu, mundos inteiros estão sumindo um a um, engolidos pela Maré da Colmeia. <strong>E ela já sabe onde você está.</strong>',
     sp_genre: 'Roguelike de sobrevivência contra hordas', sp_genome: 'O DNA de cada alien que você abate',
     sp_wish: 'Wishlist na Steam · em breve',
     sp_alt: 'Arte de capa de Specimens: a Maré da Colmeia engolindo um planeta e a nave da expedição',
     b1: 'Cânion', b2: 'Cristal', b3: 'Geleira', b4: 'Pradaria',
-    cz_badge: 'Em breve', cz_pitch: 'A cidade queimou numa noite só, e o fogo subiu do poço. Desça atrás dele por um tabuleiro onde a luz mal alcança, <strong>girando três roletas que decidem cada passo</strong>. Toda caveira cobra em sangue no dado da dor. Morrer te traz de volta, mas o dado volta mais faminto.', cz_genre: 'Roguelike tático por turnos', l_mech: 'Mecânica', cz_mech: 'Monte 3 roletas de faces; o dado da dor cobra em sangue', cz_alt: 'Arte de capa de Cinzário: escadaria descendo para uma masmorra entre ruínas em cinzas', g1: 'Oficina das roletas', g2: 'A cidade em chamas', g3: 'Ossuário', sp_video: 'Vídeo de Specimens',
+    cz_badge: 'Em breve', cz_pitch: 'Cinzária queimou numa noite só, e o fogo não caiu do céu: subiu do poço. Lá no fundo, uma coisa que os sobreviventes chamam de Fornalha continua acesa, e respira. <strong>Alguém precisa descer.</strong>', cz_genre: 'Roguelike tático por turnos', l_mech: 'Mecânica', cz_mech: 'Monte 3 roletas de faces; o dado da dor cobra em sangue', cz_alt: 'Arte de capa de Cinzário: escadaria descendo para uma masmorra entre ruínas em cinzas', g1: 'Oficina das roletas', g2: 'A cidade em chamas', g3: 'Ossuário', sp_video: 'Vídeo de Specimens',
+    enter: 'Explorar o mundo', back: 'Voltar ao estúdio', lb_open: 'Ampliar imagem', lb_close: 'Fechar', lb_prev: 'Anterior', lb_next: 'Próxima', a_ch_h: 'Como é atravessar a floresta', a_ch_1t: 'Siga em frente', a_ch_1d: 'A trilha é uma só. Chegue à casa da vovó antes que a floresta termine de escurecer.', a_ch_2t: 'Olhar tem preço', a_ch_2d: 'Cada vez que você olha para os lados, o lobo dá um passo na sua direção. E ele nunca recua.', a_ch_3t: 'Uma noite, uma partida', a_ch_3d: 'É curto e feito para ser jogado de uma vez, com fones e a luz apagada.', a_sp_h: 'Como você sobrevive', a_sp_1t: 'Hordas sem fim', a_sp_1d: 'Os aliens chegam em ondas cada vez maiores. Fique em movimento, mire e não deixe o módulo cair.', a_sp_2t: 'O DNA vira poder', a_sp_2d: 'Cada linhagem de alien que você abate enche uma cápsula de DNA. Entre as ondas, escolha como ela evolui: munição, golpes especiais ou drones.', a_sp_3t: 'Morrer não é o fim', a_sp_3d: 'Quando você cai, acorda de novo levando parte do que conquistou. Cada volta chega um pouco mais longe.', a_sp_4t: 'Fuja da Maré', a_sp_4d: 'Salte de planeta em planeta, por biomas que tentam te matar de jeitos diferentes, antes que a Maré da Colmeia engula tudo.', a_cz_h: 'Como é descer', a_cz_1t: 'Três roletas', a_cz_1d: 'Suas ações saem de três roletas que você mesmo monta, face por face: passos, ataques, guarda e magias.', a_cz_2t: 'O dado da dor', a_cz_2d: 'Cada caveira que sai cobra em sangue. Morrer te traz de volta, mas o dado fica mais faminto.', a_cz_3t: 'Magias e elementos', a_cz_3d: 'Fogo, gelo, raio e sombra, guardados num Livro de Magias que cresce a cada descida.', a_cz_4t: 'Até a Fornalha', a_cz_4d: 'Andares cada vez mais fundos, monstros com manias próprias e chefes no caminho até o fundo do poço.',
     about_tag: 'Sobre', about_h2: 'Feito no Brasil, para jogar no mundo todo.',
     about_p1: 'Somos um estúdio pequeno, e isso é uma escolha: cada sistema dos nossos jogos é desenhado, testado e ajustado por quem está perto do código e dos jogadores.',
     about_p2: 'Nossos jogos saem em vários idiomas desde o primeiro dia, e a comunidade participa do desenvolvimento por playtests e demos.',
@@ -369,18 +567,19 @@ var IDIOMAS = {
     games_tag: 'Our games', games_h2: 'Pick your expedition.',
     l_genre: 'Genre', l_where: 'Where', l_langs: 'Languages', l_genome: 'Power',
     ch_badge: 'Play now · free', ch_title: 'Little Red Riding Hood',
-    ch_pitch: 'Grandma is waiting on the other side of the forest. So is the wolf. Every time you look around, he gets closer, and he never backs away. Put on your headphones, turn off the lights and try to make it there in one piece.',
+    ch_pitch: 'Grandma is sick, and the only road to her house runs through the forest. They say something walks among the trees, always a little closer to whoever is afraid. No one who went in after dark ever came back to tell how it ends.',
     ch_genre: 'Short horror', ch_where: 'Browser on PC and phone · itch.io',
     ch_warn: 'Headphones recommended. Contains blood and disturbing imagery.',
     ch_play: 'Play directly in browser', ch_itch: 'Play free on itch.io',
     ch_alt: 'Little Red Riding Hood in a forest drawn in black ink, in the rain, with the wolf lurking between the trees',
     sp_badge: 'Coming soon to Steam',
-    sp_pitch: 'You land alone on a planet that wants you dead. The hordes never stop, and every alien that falls leaves behind a strand of DNA that <strong>becomes your next weapon</strong>. Died? You wake up again, stronger, still running from the Hive Tide that swallows whole worlds.',
+    sp_pitch: 'You wake up alone on a strange planet, your module wrecked and your radio silent. Up in the sky, whole worlds are vanishing one by one, swallowed by the Hive Tide. <strong>And it already knows where you are.</strong>',
     sp_genre: 'Horde survival roguelike', sp_genome: 'The DNA of every alien you kill',
     sp_wish: 'Wishlist on Steam · soon',
     sp_alt: 'Specimens key art: the Hive Tide swallowing a planet and the expedition ship',
     b1: 'Canyon', b2: 'Crystal', b3: 'Glacier', b4: 'Prairie',
-    cz_badge: 'Coming soon', cz_pitch: 'The city burned in a single night, and the fire rose from the well. Follow it down across a board the light barely reaches, <strong>spinning three wheels that decide every move</strong>. Every skull is paid in blood on the die of pain. Death brings you back, but the die comes back hungrier.', cz_genre: 'Turn-based tactical roguelike', l_mech: 'Mechanics', cz_mech: 'Build 3 wheels of faces; the pain die takes its toll in blood', cz_alt: 'Cinzário key art: a stairway descending into a dungeon among ash-covered ruins', g1: 'Wheel workshop', g2: 'The burning city', g3: 'Ossuary', sp_video: 'Specimens video',
+    cz_badge: 'Coming soon', cz_pitch: 'Cinzária burned in a single night, and the fire didn’t fall from the sky: it rose from the well. Deep below, something the survivors call the Furnace is still burning, and breathing. <strong>Someone has to go down.</strong>', cz_genre: 'Turn-based tactical roguelike', l_mech: 'Mechanics', cz_mech: 'Build 3 wheels of faces; the pain die takes its toll in blood', cz_alt: 'Cinzário key art: a stairway descending into a dungeon among ash-covered ruins', g1: 'Wheel workshop', g2: 'The burning city', g3: 'Ossuary', sp_video: 'Specimens video',
+    enter: 'Explore the world', back: 'Back to the studio', lb_open: 'Enlarge image', lb_close: 'Close', lb_prev: 'Previous', lb_next: 'Next', a_ch_h: 'Crossing the forest', a_ch_1t: 'Keep going', a_ch_1d: 'There is only one path. Reach grandma’s house before the forest goes fully dark.', a_ch_2t: 'Looking has a price', a_ch_2d: 'Every time you look around, the wolf takes a step toward you. And he never backs away.', a_ch_3t: 'One night, one run', a_ch_3d: 'It is short and made to be played in one sitting, with headphones on and the lights off.', a_sp_h: 'How you survive', a_sp_1t: 'Endless hordes', a_sp_1d: 'Aliens come in ever bigger waves. Keep moving, aim, and don’t let the module fall.', a_sp_2t: 'DNA becomes power', a_sp_2d: 'Every alien lineage you kill fills a DNA capsule. Between waves, choose how it evolves: ammo, special attacks or drones.', a_sp_3t: 'Death is not the end', a_sp_3d: 'When you fall, you wake up again carrying part of what you earned. Every run gets a little further.', a_sp_4t: 'Outrun the Tide', a_sp_4d: 'Jump from planet to planet, through biomes that try to kill you in different ways, before the Hive Tide swallows everything.', a_cz_h: 'Going down', a_cz_1t: 'Three wheels', a_cz_1d: 'Your actions come from three wheels you build yourself, face by face: steps, attacks, guard and spells.', a_cz_2t: 'The die of pain', a_cz_2d: 'Every skull that comes up is paid in blood. Death brings you back, but the die gets hungrier.', a_cz_3t: 'Spells and elements', a_cz_3d: 'Fire, ice, lightning and shadow, kept in a Spellbook that grows with every descent.', a_cz_4t: 'Down to the Furnace', a_cz_4d: 'Ever deeper floors, monsters with habits of their own and bosses on the way to the bottom of the well.',
     about_tag: 'About', about_h2: 'Made in Brazil, played everywhere.',
     about_p1: 'We are a small studio by choice: every system in our games is designed, tested and tuned by people close to both the code and the players.',
     about_p2: 'Our games ship in several languages from day one, and the community takes part in development through playtests and demos.',
@@ -394,18 +593,19 @@ var IDIOMAS = {
     games_tag: '我们的游戏', games_h2: '选择你的远征。',
     l_genre: '类型', l_where: '平台', l_langs: '语言', l_genome: '力量',
     ch_badge: '立即免费游玩', ch_title: '小红帽',
-    ch_pitch: '外婆在森林的另一头等你。狼也在等。你每往旁边看一眼，它就离你更近一步，而且从不后退。戴上耳机，关掉灯，试着完好无损地走到终点。',
+    ch_pitch: '外婆病了，而通往她家的唯一一条路要穿过森林。听说有什么东西在树林间游荡，总是离害怕的人更近一点。天黑后走进去的人，没有一个回来讲述结局。',
     ch_genre: '短篇恐怖', ch_where: '电脑和手机浏览器 · itch.io',
     ch_warn: '建议佩戴耳机。含有血腥和令人不安的画面。',
     ch_play: '直接在浏览器中游玩', ch_itch: '在 itch.io 免费游玩',
     ch_alt: '小红帽站在黑色线条绘制的森林中，雨中的树林间潜伏着狼',
     sp_badge: '即将登陆 Steam',
-    sp_pitch: '你独自降落在一颗想要你死的星球上。兽潮永不停歇，每倒下一只外星生物，都会留下一段 DNA，<strong>化作你的下一件武器</strong>。死了？你会再次醒来，变得更强，继续逃离吞噬整个世界的蜂巢之潮。',
+    sp_pitch: '你在一颗陌生的星球上独自醒来，着陆舱损毁，无线电一片死寂。天空中，一个又一个世界正在消失，被蜂巢之潮吞没。<strong>而它已经知道你在哪里。</strong>',
     sp_genre: '割草生存 Roguelike', sp_genome: '你击杀的每只外星生物的 DNA',
     sp_wish: '加入 Steam 愿望单 · 即将上线',
     sp_alt: 'Specimens 主视觉：蜂巢之潮吞噬星球，远征飞船在旁',
     b1: '峡谷', b2: '水晶', b3: '冰川', b4: '草原',
-    cz_badge: '即将推出', cz_pitch: '整座城市在一夜之间化为灰烬，火焰是从井底升起的。追着它往下走，在光几乎照不到的棋盘上<strong>转动决定每一步的三个转轮</strong>。每一个骷髅都要用痛苦骰子上的鲜血偿还。死亡会让你回来，但骰子会变得更加饥渴。', cz_genre: '回合制战术 Roguelike', l_mech: '玩法', cz_mech: '组装 3 个转轮；痛苦骰子以鲜血索取代价', cz_alt: 'Cinzário 主视觉：灰烬废墟中通往地牢的阶梯', g1: '转轮工坊', g2: '燃烧之城', g3: '骸骨堂', sp_video: 'Specimens 视频',
+    cz_badge: '即将推出', cz_pitch: 'Cinzária 在一夜之间烧毁，大火不是从天而降，而是从井底升起。在深处，幸存者称之为“熔炉”的东西仍在燃烧，并且在呼吸。<strong>总得有人下去。</strong>', cz_genre: '回合制战术 Roguelike', l_mech: '玩法', cz_mech: '组装 3 个转轮；痛苦骰子以鲜血索取代价', cz_alt: 'Cinzário 主视觉：灰烬废墟中通往地牢的阶梯', g1: '转轮工坊', g2: '燃烧之城', g3: '骸骨堂', sp_video: 'Specimens 视频',
+    enter: '探索这个世界', back: '返回工作室', lb_open: '放大图片', lb_close: '关闭', lb_prev: '上一张', lb_next: '下一张', a_ch_h: '穿越森林', a_ch_1t: '一直往前走', a_ch_1d: '路只有一条。在森林完全暗下来之前，赶到外婆家。', a_ch_2t: '看一眼是有代价的', a_ch_2d: '你每往旁边看一眼，狼就朝你迈近一步。而且它从不后退。', a_ch_3t: '一夜，一局', a_ch_3d: '流程很短，适合一口气玩完。戴上耳机，关掉灯。', a_sp_h: '如何活下去', a_sp_1t: '无尽的兽潮', a_sp_1d: '外星生物一波比一波多。保持移动，瞄准，别让着陆舱倒下。', a_sp_2t: 'DNA 化为力量', a_sp_2d: '你击杀的每一个外星族系都会填充一颗 DNA 胶囊。在波次之间选择它的进化方向：弹药、特殊攻击或无人机。', a_sp_3t: '死亡不是终点', a_sp_3d: '倒下后你会再次醒来，并保留部分收获。每一轮都能走得更远一点。', a_sp_4t: '逃离蜂巢之潮', a_sp_4d: '在一颗颗星球之间跳跃，穿越用各种方式想杀死你的生态区，赶在蜂巢之潮吞没一切之前。', a_cz_h: '向下深入', a_cz_1t: '三个转轮', a_cz_1d: '你的行动来自三个亲手组装的转轮，一面一面地拼：移动、攻击、防御和法术。', a_cz_2t: '痛苦骰子', a_cz_2d: '每出现一个骷髅，就要用鲜血偿还。死亡会让你回来，但骰子会变得更饥渴。', a_cz_3t: '法术与元素', a_cz_3d: '火、冰、雷与暗影，收录在一本随每次深入而增厚的法术书中。', a_cz_4t: '直抵熔炉', a_cz_4d: '越来越深的楼层、各有怪癖的怪物，以及通往井底途中的首领。',
     about_tag: '关于', about_h2: '巴西制作，面向全世界的玩家。',
     about_p1: '我们刻意保持小规模：游戏中的每个系统都由贴近代码、贴近玩家的人亲自设计、测试和调整。',
     about_p2: '我们的游戏从发售第一天起就支持多种语言，社区也通过测试和试玩版参与开发。',
@@ -419,18 +619,19 @@ var IDIOMAS = {
     games_tag: 'Nuestros juegos', games_h2: 'Elige tu expedición.',
     l_genre: 'Género', l_where: 'Dónde', l_langs: 'Idiomas', l_genome: 'Poder',
     ch_badge: 'Juega ahora · gratis', ch_title: 'Caperucita Roja',
-    ch_pitch: 'La abuela te espera al otro lado del bosque. El lobo también. Cada vez que miras a los lados, se acerca un poco más, y nunca retrocede. Ponte los auriculares, apaga la luz e intenta llegar entera.',
+    ch_pitch: 'La abuela está enferma, y el único camino hasta su casa atraviesa el bosque. Dicen que algo anda entre los árboles, siempre un poco más cerca de quien tiene miedo. Nadie que entró después del anochecer volvió para contar cómo termina.',
     ch_genre: 'Terror corto', ch_where: 'Navegador en PC y móvil · itch.io',
     ch_warn: 'Usa auriculares. Contiene sangre e imágenes perturbadoras.',
     ch_play: 'Jugar directo en el navegador', ch_itch: 'Juega gratis en itch.io',
     ch_alt: 'Caperucita Roja en un bosque dibujado con tinta negra, bajo la lluvia, con el lobo acechando entre los árboles',
     sp_badge: 'Próximamente en Steam',
-    sp_pitch: 'Aterrizas solo en un planeta que te quiere muerto. Las hordas no paran, y cada alienígena que cae deja un pedazo de ADN que <strong>se convierte en tu próxima arma</strong>. ¿Moriste? Despiertas otra vez, más fuerte, y sigues huyendo de la Marea de la Colmena, que devora mundos enteros.',
+    sp_pitch: 'Despiertas solo en un planeta extraño, con el módulo averiado y la radio en silencio. En el cielo, mundos enteros desaparecen uno a uno, devorados por la Marea de la Colmena. <strong>Y ya sabe dónde estás.</strong>',
     sp_genre: 'Roguelike de supervivencia contra hordas', sp_genome: 'El ADN de cada alienígena que abates',
     sp_wish: 'Lista de deseos en Steam · próximamente',
     sp_alt: 'Arte principal de Specimens: la Marea de la Colmena devorando un planeta y la nave de la expedición',
     b1: 'Cañón', b2: 'Cristal', b3: 'Glaciar', b4: 'Pradera',
-    cz_badge: 'Próximamente', cz_pitch: 'La ciudad ardió en una sola noche, y el fuego subió del pozo. Síguelo hacia abajo por un tablero al que la luz apenas llega, <strong>girando tres ruletas que deciden cada paso</strong>. Cada calavera se paga con sangre en el dado del dolor. Morir te trae de vuelta, pero el dado vuelve más hambriento.', cz_genre: 'Roguelike táctico por turnos', l_mech: 'Mecánica', cz_mech: 'Arma 3 ruletas de caras; el dado del dolor cobra en sangre', cz_alt: 'Arte principal de Cinzário: una escalera que baja a una mazmorra entre ruinas cubiertas de ceniza', g1: 'Taller de ruletas', g2: 'La ciudad en llamas', g3: 'Osario', sp_video: 'Video de Specimens',
+    cz_badge: 'Próximamente', cz_pitch: 'Cinzária ardió en una sola noche, y el fuego no cayó del cielo: subió del pozo. Allá abajo, algo que los sobrevivientes llaman la Fragua sigue encendido, y respira. <strong>Alguien tiene que bajar.</strong>', cz_genre: 'Roguelike táctico por turnos', l_mech: 'Mecánica', cz_mech: 'Arma 3 ruletas de caras; el dado del dolor cobra en sangre', cz_alt: 'Arte principal de Cinzário: una escalera que baja a una mazmorra entre ruinas cubiertas de ceniza', g1: 'Taller de ruletas', g2: 'La ciudad en llamas', g3: 'Osario', sp_video: 'Video de Specimens',
+    enter: 'Explorar el mundo', back: 'Volver al estudio', lb_open: 'Ampliar imagen', lb_close: 'Cerrar', lb_prev: 'Anterior', lb_next: 'Siguiente', a_ch_h: 'Cómo es cruzar el bosque', a_ch_1t: 'Sigue adelante', a_ch_1d: 'Solo hay un sendero. Llega a la casa de la abuela antes de que el bosque termine de oscurecer.', a_ch_2t: 'Mirar tiene un precio', a_ch_2d: 'Cada vez que miras a los lados, el lobo da un paso hacia ti. Y nunca retrocede.', a_ch_3t: 'Una noche, una partida', a_ch_3d: 'Es corto y está hecho para jugarse de una vez, con auriculares y la luz apagada.', a_sp_h: 'Cómo sobrevives', a_sp_1t: 'Hordas sin fin', a_sp_1d: 'Los alienígenas llegan en oleadas cada vez mayores. Muévete, apunta y no dejes que caiga el módulo.', a_sp_2t: 'El ADN se vuelve poder', a_sp_2d: 'Cada linaje alienígena que abates llena una cápsula de ADN. Entre oleadas, elige cómo evoluciona: munición, ataques especiales o drones.', a_sp_3t: 'Morir no es el final', a_sp_3d: 'Cuando caes, despiertas otra vez con parte de lo que conseguiste. Cada intento llega un poco más lejos.', a_sp_4t: 'Huye de la Marea', a_sp_4d: 'Salta de planeta en planeta, por biomas que intentan matarte de formas distintas, antes de que la Marea de la Colmena lo devore todo.', a_cz_h: 'Cómo es bajar', a_cz_1t: 'Tres ruletas', a_cz_1d: 'Tus acciones salen de tres ruletas que armas tú mismo, cara por cara: pasos, ataques, guardia y magias.', a_cz_2t: 'El dado del dolor', a_cz_2d: 'Cada calavera que sale se paga con sangre. Morir te trae de vuelta, pero el dado se vuelve más hambriento.', a_cz_3t: 'Magias y elementos', a_cz_3d: 'Fuego, hielo, rayo y sombra, guardados en un Libro de Magias que crece en cada descenso.', a_cz_4t: 'Hasta la Fragua', a_cz_4d: 'Pisos cada vez más profundos, monstruos con manías propias y jefes en el camino hasta el fondo del pozo.',
     about_tag: 'Acerca de', about_h2: 'Hecho en Brasil, para jugar en todo el mundo.',
     about_p1: 'Somos un estudio pequeño por elección: cada sistema de nuestros juegos lo diseña, prueba y ajusta gente cercana al código y a los jugadores.',
     about_p2: 'Nuestros juegos salen en varios idiomas desde el primer día, y la comunidad participa en el desarrollo con playtests y demos.',
@@ -444,18 +645,19 @@ var IDIOMAS = {
     games_tag: 'Unsere Spiele', games_h2: 'Wähle deine Expedition.',
     l_genre: 'Genre', l_where: 'Wo', l_langs: 'Sprachen', l_genome: 'Kraft',
     ch_badge: 'Jetzt spielen · kostenlos', ch_title: 'Rotkäppchen',
-    ch_pitch: 'Die Großmutter wartet auf der anderen Seite des Waldes. Der Wolf auch. Jedes Mal, wenn du zur Seite schaust, kommt er näher, und er weicht nie zurück. Setz die Kopfhörer auf, mach das Licht aus und versuch, heil anzukommen.',
+    ch_pitch: 'Die Großmutter ist krank, und der einzige Weg zu ihrem Haus führt durch den Wald. Man sagt, zwischen den Bäumen geht etwas umher, immer ein Stück näher bei dem, der Angst hat. Niemand, der nach Einbruch der Dunkelheit hineinging, kam zurück, um zu erzählen, wie es endet.',
     ch_genre: 'Kurzer Horror', ch_where: 'Browser auf PC und Handy · itch.io',
     ch_warn: 'Kopfhörer empfohlen. Enthält Blut und verstörende Bilder.',
     ch_play: 'Direkt im Browser spielen', ch_itch: 'Kostenlos auf itch.io spielen',
     ch_alt: 'Rotkäppchen in einem mit schwarzer Tinte gezeichneten Wald im Regen, der Wolf lauert zwischen den Bäumen',
     sp_badge: 'Bald auf Steam',
-    sp_pitch: 'Du landest allein auf einem Planeten, der dich tot sehen will. Die Horden hören nie auf, und jedes Alien, das fällt, hinterlässt ein Stück DNA, das <strong>zu deiner nächsten Waffe wird</strong>. Gestorben? Du wachst wieder auf, stärker, und fliehst weiter vor der Schwarmflut, die ganze Welten verschlingt.',
+    sp_pitch: 'Du wachst allein auf einem fremden Planeten auf, dein Modul ist zerstört, dein Funkgerät stumm. Am Himmel verschwinden ganze Welten, eine nach der anderen, verschlungen von der Schwarmflut. <strong>Und sie weiß schon, wo du bist.</strong>',
     sp_genre: 'Horden-Survival-Roguelike', sp_genome: 'Die DNA jedes Aliens, das du erlegst',
     sp_wish: 'Auf die Steam-Wunschliste · bald',
     sp_alt: 'Specimens-Titelbild: die Schwarmflut verschlingt einen Planeten, daneben das Expeditionsschiff',
     b1: 'Canyon', b2: 'Kristall', b3: 'Gletscher', b4: 'Prärie',
-    cz_badge: 'Demnächst', cz_pitch: 'Die Stadt brannte in einer einzigen Nacht, und das Feuer stieg aus dem Brunnen. Folge ihm hinab über ein Spielbrett, das kaum ein Licht erreicht, und <strong>dreh drei Räder, die jeden Zug bestimmen</strong>. Jeder Totenkopf wird mit Blut auf dem Schmerzwürfel bezahlt. Der Tod bringt dich zurück, doch der Würfel kehrt hungriger zurück.', cz_genre: 'Rundenbasiertes Taktik-Roguelike', l_mech: 'Mechanik', cz_mech: 'Baue 3 Räder aus Seiten; der Schmerzwürfel fordert Blut', cz_alt: 'Cinzário-Titelbild: eine Treppe hinab in einen Kerker zwischen aschebedeckten Ruinen', g1: 'Räderwerkstatt', g2: 'Die brennende Stadt', g3: 'Beinhaus', sp_video: 'Specimens-Video',
+    cz_badge: 'Demnächst', cz_pitch: 'Cinzária brannte in einer einzigen Nacht, und das Feuer fiel nicht vom Himmel: Es stieg aus dem Brunnen. Tief unten brennt noch etwas, das die Überlebenden den Schmelzofen nennen, und es atmet. <strong>Jemand muss hinabsteigen.</strong>', cz_genre: 'Rundenbasiertes Taktik-Roguelike', l_mech: 'Mechanik', cz_mech: 'Baue 3 Räder aus Seiten; der Schmerzwürfel fordert Blut', cz_alt: 'Cinzário-Titelbild: eine Treppe hinab in einen Kerker zwischen aschebedeckten Ruinen', g1: 'Räderwerkstatt', g2: 'Die brennende Stadt', g3: 'Beinhaus', sp_video: 'Specimens-Video',
+    enter: 'Die Welt erkunden', back: 'Zurück zum Studio', lb_open: 'Bild vergrößern', lb_close: 'Schließen', lb_prev: 'Zurück', lb_next: 'Weiter', a_ch_h: 'Durch den Wald', a_ch_1t: 'Geh weiter', a_ch_1d: 'Es gibt nur einen Pfad. Erreiche Großmutters Haus, bevor der Wald ganz dunkel wird.', a_ch_2t: 'Hinsehen hat seinen Preis', a_ch_2d: 'Jedes Mal, wenn du zur Seite schaust, kommt der Wolf einen Schritt näher. Und er weicht nie zurück.', a_ch_3t: 'Eine Nacht, ein Durchgang', a_ch_3d: 'Kurz und gemacht, um es am Stück zu spielen, mit Kopfhörern und ausgeschaltetem Licht.', a_sp_h: 'Wie du überlebst', a_sp_1t: 'Endlose Horden', a_sp_1d: 'Die Aliens kommen in immer größeren Wellen. Bleib in Bewegung, ziele und lass das Modul nicht fallen.', a_sp_2t: 'DNA wird zu Kraft', a_sp_2d: 'Jede Alien-Linie, die du erlegst, füllt eine DNA-Kapsel. Zwischen den Wellen wählst du, wie sie sich entwickelt: Munition, Spezialangriffe oder Drohnen.', a_sp_3t: 'Der Tod ist nicht das Ende', a_sp_3d: 'Wenn du fällst, wachst du wieder auf und behältst einen Teil deiner Beute. Jeder Lauf kommt ein Stück weiter.', a_sp_4t: 'Entkomme der Flut', a_sp_4d: 'Spring von Planet zu Planet, durch Biome, die dich auf verschiedene Weise töten wollen, bevor die Schwarmflut alles verschlingt.', a_cz_h: 'Der Abstieg', a_cz_1t: 'Drei Räder', a_cz_1d: 'Deine Aktionen kommen aus drei Rädern, die du selbst baust, Seite für Seite: Schritte, Angriffe, Deckung und Zauber.', a_cz_2t: 'Der Schmerzwürfel', a_cz_2d: 'Jeder Totenkopf wird mit Blut bezahlt. Der Tod bringt dich zurück, doch der Würfel wird hungriger.', a_cz_3t: 'Zauber und Elemente', a_cz_3d: 'Feuer, Eis, Blitz und Schatten, aufbewahrt in einem Zauberbuch, das mit jedem Abstieg wächst.', a_cz_4t: 'Bis zum Schmelzofen', a_cz_4d: 'Immer tiefere Ebenen, Monster mit eigenen Macken und Bosse auf dem Weg zum Grund des Brunnens.',
     about_tag: 'Über uns', about_h2: 'Gemacht in Brasilien, gespielt auf der ganzen Welt.',
     about_p1: 'Wir sind bewusst ein kleines Studio: Jedes System unserer Spiele wird von Menschen entworfen, getestet und abgestimmt, die nah am Code und an den Spielern sind.',
     about_p2: 'Unsere Spiele erscheinen vom ersten Tag an in mehreren Sprachen, und die Community gestaltet die Entwicklung durch Playtests und Demos mit.',
@@ -469,18 +671,19 @@ var IDIOMAS = {
     games_tag: 'เกมของเรา', games_h2: 'เลือกการสำรวจของคุณ',
     l_genre: 'ประเภท', l_where: 'เล่นที่ไหน', l_langs: 'ภาษา', l_genome: 'พลัง',
     ch_badge: 'เล่นเลย · ฟรี', ch_title: 'หนูน้อยหมวกแดง',
-    ch_pitch: 'คุณยายรออยู่อีกฟากของป่า หมาป่าก็เช่นกัน ทุกครั้งที่คุณหันมองไปด้านข้าง มันจะเข้ามาใกล้ขึ้น และไม่เคยถอยกลับ สวมหูฟัง ปิดไฟ แล้วลองไปให้ถึงอย่างปลอดภัย',
+    ch_pitch: 'คุณยายป่วย และถนนสายเดียวที่ไปถึงบ้านของเธอต้องผ่านป่า ว่ากันว่ามีบางอย่างเดินอยู่ระหว่างต้นไม้ และมักเข้าใกล้คนที่หวาดกลัวมากขึ้นเรื่อย ๆ ไม่มีใครที่เข้าไปหลังค่ำได้กลับมาเล่าว่ามันจบลงอย่างไร',
     ch_genre: 'สยองขวัญสั้น', ch_where: 'เบราว์เซอร์บนคอมพิวเตอร์และมือถือ · itch.io',
     ch_warn: 'แนะนำให้ใส่หูฟัง มีเลือดและภาพที่น่ากลัว',
     ch_play: 'เล่นในเบราว์เซอร์โดยตรง', ch_itch: 'เล่นฟรีบน itch.io',
     ch_alt: 'หนูน้อยหมวกแดงในป่าที่วาดด้วยหมึกสีดำ ท่ามกลางสายฝน มีหมาป่าซุ่มอยู่ระหว่างต้นไม้',
     sp_badge: 'เร็ว ๆ นี้บน Steam',
-    sp_pitch: 'คุณลงจอดเพียงลำพังบนดาวที่ต้องการให้คุณตาย ฝูงศัตรูไม่มีวันหยุด และเอเลี่ยนทุกตัวที่ล้มลงจะทิ้ง DNA ไว้ซึ่ง<strong>กลายเป็นอาวุธชิ้นต่อไปของคุณ</strong> ตายแล้วเหรอ? คุณจะตื่นขึ้นอีกครั้งที่แข็งแกร่งกว่าเดิม และหนีต่อไปจากคลื่นรังผึ้งที่กลืนกินทั้งโลก',
+    sp_pitch: 'คุณตื่นขึ้นมาเพียงลำพังบนดาวประหลาด ยานลงจอดพัง วิทยุเงียบสนิท บนท้องฟ้า โลกทั้งใบกำลังหายไปทีละดวง ถูกคลื่นรังผึ้งกลืนกิน <strong>และมันรู้แล้วว่าคุณอยู่ที่ไหน</strong>',
     sp_genre: 'โร้กไลก์เอาชีวิตรอดจากฝูงศัตรู', sp_genome: 'DNA ของเอเลี่ยนทุกตัวที่คุณสังหาร',
     sp_wish: 'เพิ่มในรายการที่อยากได้บน Steam · เร็ว ๆ นี้',
     sp_alt: 'ภาพหลักของ Specimens: คลื่นรังผึ้งกำลังกลืนดาวเคราะห์ และยานสำรวจ',
     b1: 'หุบเขา', b2: 'คริสตัล', b3: 'ธารน้ำแข็ง', b4: 'ทุ่งหญ้า',
-    cz_badge: 'เร็ว ๆ นี้', cz_pitch: 'เมืองทั้งเมืองมอดไหม้ในคืนเดียว และไฟนั้นลุกขึ้นมาจากบ่อน้ำ ตามมันลงไปบนกระดานที่แสงแทบส่องไม่ถึง <strong>หมุนวงล้อสามวงที่ตัดสินทุกการเคลื่อนไหว</strong> หัวกะโหลกทุกอันต้องจ่ายด้วยเลือดบนลูกเต๋าแห่งความเจ็บปวด ความตายจะพาคุณกลับมา แต่ลูกเต๋าจะกลับมาหิวกระหายยิ่งกว่าเดิม', cz_genre: 'โร้กไลก์วางแผนแบบผลัดตา', l_mech: 'ระบบเกม', cz_mech: 'ประกอบวงล้อ 3 วง ลูกเต๋าแห่งความเจ็บปวดเรียกเก็บด้วยเลือด', cz_alt: 'ภาพหลักของ Cinzário: บันไดทอดลงสู่ดันเจี้ยนท่ามกลางซากปรักหักพังที่ปกคลุมด้วยเถ้า', g1: 'โรงประกอบวงล้อ', g2: 'เมืองที่ลุกเป็นไฟ', g3: 'ห้องเก็บกระดูก', sp_video: 'วิดีโอ Specimens',
+    cz_badge: 'เร็ว ๆ นี้', cz_pitch: 'Cinzária มอดไหม้ในคืนเดียว และไฟนั้นไม่ได้ตกลงมาจากฟ้า แต่ลุกขึ้นมาจากบ่อน้ำ ลึกลงไปข้างล่าง สิ่งที่ผู้รอดชีวิตเรียกว่าเตาหลอมยังคงลุกโชนและหายใจอยู่ <strong>ต้องมีใครสักคนลงไป</strong>', cz_genre: 'โร้กไลก์วางแผนแบบผลัดตา', l_mech: 'ระบบเกม', cz_mech: 'ประกอบวงล้อ 3 วง ลูกเต๋าแห่งความเจ็บปวดเรียกเก็บด้วยเลือด', cz_alt: 'ภาพหลักของ Cinzário: บันไดทอดลงสู่ดันเจี้ยนท่ามกลางซากปรักหักพังที่ปกคลุมด้วยเถ้า', g1: 'โรงประกอบวงล้อ', g2: 'เมืองที่ลุกเป็นไฟ', g3: 'ห้องเก็บกระดูก', sp_video: 'วิดีโอ Specimens',
+    enter: 'สำรวจโลกนี้', back: 'กลับไปที่สตูดิโอ', lb_open: 'ขยายภาพ', lb_close: 'ปิด', lb_prev: 'ก่อนหน้า', lb_next: 'ถัดไป', a_ch_h: 'การข้ามผ่านป่า', a_ch_1t: 'เดินต่อไป', a_ch_1d: 'มีทางเดียวเท่านั้น ไปให้ถึงบ้านคุณยายก่อนที่ป่าจะมืดสนิท', a_ch_2t: 'การมองมีราคา', a_ch_2d: 'ทุกครั้งที่คุณหันมองไปด้านข้าง หมาป่าจะก้าวเข้ามาใกล้คุณอีกหนึ่งก้าว และมันไม่เคยถอยกลับ', a_ch_3t: 'หนึ่งคืน หนึ่งรอบ', a_ch_3d: 'เกมสั้น ๆ ที่ทำมาให้เล่นจบในครั้งเดียว สวมหูฟังและปิดไฟ', a_sp_h: 'คุณจะรอดได้อย่างไร', a_sp_1t: 'ฝูงศัตรูไม่สิ้นสุด', a_sp_1d: 'เอเลี่ยนบุกมาเป็นระลอกที่ใหญ่ขึ้นเรื่อย ๆ เคลื่อนที่ไว้ เล็งให้ดี และอย่าปล่อยให้ยานลงจอดล้ม', a_sp_2t: 'DNA กลายเป็นพลัง', a_sp_2d: 'เอเลี่ยนแต่ละสายพันธุ์ที่คุณสังหารจะเติมแคปซูล DNA ระหว่างระลอก เลือกว่ามันจะพัฒนาไปทางไหน: กระสุน ท่าพิเศษ หรือโดรน', a_sp_3t: 'ความตายไม่ใช่จุดจบ', a_sp_3d: 'เมื่อคุณล้มลง คุณจะตื่นขึ้นอีกครั้งพร้อมสิ่งที่ได้มาบางส่วน ทุกรอบจะไปได้ไกลขึ้นอีกนิด', a_sp_4t: 'หนีจากคลื่น', a_sp_4d: 'กระโดดจากดาวสู่ดาว ผ่านไบโอมที่พยายามฆ่าคุณด้วยวิธีต่าง ๆ ก่อนที่คลื่นรังผึ้งจะกลืนทุกสิ่ง', a_cz_h: 'การลงสู่เบื้องล่าง', a_cz_1t: 'วงล้อสามวง', a_cz_1d: 'การกระทำของคุณมาจากวงล้อสามวงที่คุณประกอบเองทีละหน้า: ก้าวเดิน โจมตี ป้องกัน และเวทมนตร์', a_cz_2t: 'ลูกเต๋าแห่งความเจ็บปวด', a_cz_2d: 'หัวกะโหลกทุกอันที่ออกมาต้องจ่ายด้วยเลือด ความตายพาคุณกลับมา แต่ลูกเต๋าจะหิวกระหายยิ่งขึ้น', a_cz_3t: 'เวทมนตร์และธาตุ', a_cz_3d: 'ไฟ น้ำแข็ง สายฟ้า และเงา เก็บไว้ในตำราเวทที่หนาขึ้นทุกครั้งที่ลงไป', a_cz_4t: 'สู่เตาหลอม', a_cz_4d: 'ชั้นที่ลึกลงเรื่อย ๆ มอนสเตอร์ที่มีนิสัยเฉพาะตัว และบอสระหว่างทางสู่ก้นบ่อ',
     about_tag: 'เกี่ยวกับเรา', about_h2: 'สร้างในบราซิล เพื่อผู้เล่นทั่วโลก',
     about_p1: 'เราเลือกที่จะเป็นสตูดิโอขนาดเล็ก ทุกระบบในเกมของเราออกแบบ ทดสอบ และปรับแต่งโดยคนที่ใกล้ชิดทั้งโค้ดและผู้เล่น',
     about_p2: 'เกมของเรารองรับหลายภาษาตั้งแต่วันแรก และชุมชนมีส่วนร่วมในการพัฒนาผ่านการทดสอบเล่นและเดโม',
@@ -494,18 +697,19 @@ var IDIOMAS = {
     games_tag: 'Nos jeux', games_h2: 'Choisissez votre expédition.',
     l_genre: 'Genre', l_where: 'Où', l_langs: 'Langues', l_genome: 'Pouvoir',
     ch_badge: 'Jouez maintenant · gratuit', ch_title: 'Le Petit Chaperon rouge',
-    ch_pitch: 'Mère-grand vous attend de l’autre côté de la forêt. Le loup aussi. Chaque fois que vous regardez sur les côtés, il se rapproche, et il ne recule jamais. Mettez votre casque, éteignez la lumière et essayez d’arriver entière.',
+    ch_pitch: 'Mère-grand est malade, et la seule route jusqu’à sa maison traverse la forêt. On dit que quelque chose rôde entre les arbres, toujours un peu plus près de ceux qui ont peur. Personne entré après la tombée de la nuit n’est revenu raconter comment ça finit.',
     ch_genre: 'Horreur courte', ch_where: 'Navigateur sur PC et mobile · itch.io',
     ch_warn: 'Casque recommandé. Contient du sang et des images dérangeantes.',
     ch_play: 'Jouer directement dans le navigateur', ch_itch: 'Jouer gratuitement sur itch.io',
     ch_alt: 'Le Petit Chaperon rouge dans une forêt dessinée à l’encre noire, sous la pluie, avec le loup tapi entre les arbres',
     sp_badge: 'Bientôt sur Steam',
-    sp_pitch: 'Vous atterrissez seul sur une planète qui veut votre mort. Les hordes ne s’arrêtent jamais, et chaque alien qui tombe laisse un fragment d’ADN qui <strong>devient votre prochaine arme</strong>. Mort ? Vous vous réveillez, plus fort, et continuez de fuir la Marée de la Ruche, qui engloutit des mondes entiers.',
+    sp_pitch: 'Vous vous réveillez seul sur une planète inconnue, le module en miettes et la radio muette. Dans le ciel, des mondes entiers disparaissent un à un, engloutis par la Marée de la Ruche. <strong>Et elle sait déjà où vous êtes.</strong>',
     sp_genre: 'Roguelike de survie face aux hordes', sp_genome: 'L’ADN de chaque alien que vous abattez',
     sp_wish: 'Liste de souhaits Steam · bientôt',
     sp_alt: 'Illustration de Specimens : la Marée de la Ruche engloutit une planète, à côté du vaisseau de l’expédition',
     b1: 'Canyon', b2: 'Cristal', b3: 'Glacier', b4: 'Prairie',
-    cz_badge: 'Bientôt', cz_pitch: 'La ville a brûlé en une seule nuit, et le feu est monté du puits. Suivez-le dans les profondeurs, sur un plateau que la lumière atteint à peine, <strong>en faisant tourner trois roues qui décident de chaque pas</strong>. Chaque crâne se paie en sang sur le dé de la douleur. La mort vous ramène, mais le dé revient plus affamé.', cz_genre: 'Roguelike tactique au tour par tour', l_mech: 'Mécanique', cz_mech: 'Assemblez 3 roues de faces ; le dé de la douleur se paie en sang', cz_alt: 'Illustration de Cinzário : un escalier qui descend vers un donjon parmi des ruines couvertes de cendres', g1: 'Atelier des roues', g2: 'La ville en flammes', g3: 'Ossuaire', sp_video: 'Vidéo de Specimens',
+    cz_badge: 'Bientôt', cz_pitch: 'Cinzária a brûlé en une seule nuit, et le feu n’est pas tombé du ciel : il est monté du puits. Tout au fond, quelque chose que les survivants appellent la Fournaise brûle encore, et respire. <strong>Quelqu’un doit descendre.</strong>', cz_genre: 'Roguelike tactique au tour par tour', l_mech: 'Mécanique', cz_mech: 'Assemblez 3 roues de faces ; le dé de la douleur se paie en sang', cz_alt: 'Illustration de Cinzário : un escalier qui descend vers un donjon parmi des ruines couvertes de cendres', g1: 'Atelier des roues', g2: 'La ville en flammes', g3: 'Ossuaire', sp_video: 'Vidéo de Specimens',
+    enter: 'Explorer le monde', back: 'Retour au studio', lb_open: 'Agrandir l’image', lb_close: 'Fermer', lb_prev: 'Précédente', lb_next: 'Suivante', a_ch_h: 'Traverser la forêt', a_ch_1t: 'Avancez', a_ch_1d: 'Il n’y a qu’un seul sentier. Atteignez la maison de mère-grand avant que la forêt soit tout à fait noire.', a_ch_2t: 'Regarder a un prix', a_ch_2d: 'Chaque fois que vous regardez sur les côtés, le loup fait un pas vers vous. Et il ne recule jamais.', a_ch_3t: 'Une nuit, une partie', a_ch_3d: 'C’est court et fait pour être joué d’une traite, avec un casque et la lumière éteinte.', a_sp_h: 'Comment survivre', a_sp_1t: 'Des hordes sans fin', a_sp_1d: 'Les aliens arrivent en vagues toujours plus grandes. Restez en mouvement, visez et ne laissez pas tomber le module.', a_sp_2t: 'L’ADN devient pouvoir', a_sp_2d: 'Chaque lignée d’aliens que vous abattez remplit une capsule d’ADN. Entre les vagues, choisissez son évolution : munitions, attaques spéciales ou drones.', a_sp_3t: 'La mort n’est pas la fin', a_sp_3d: 'Quand vous tombez, vous vous réveillez en gardant une partie de vos gains. Chaque tentative va un peu plus loin.', a_sp_4t: 'Fuyez la Marée', a_sp_4d: 'Sautez de planète en planète, à travers des biomes qui veulent vous tuer de mille façons, avant que la Marée de la Ruche n’engloutisse tout.', a_cz_h: 'La descente', a_cz_1t: 'Trois roues', a_cz_1d: 'Vos actions sortent de trois roues que vous assemblez vous-même, face par face : pas, attaques, garde et sorts.', a_cz_2t: 'Le dé de la douleur', a_cz_2d: 'Chaque crâne qui sort se paie en sang. La mort vous ramène, mais le dé devient plus affamé.', a_cz_3t: 'Sorts et éléments', a_cz_3d: 'Feu, glace, foudre et ombre, rangés dans un Grimoire qui s’épaissit à chaque descente.', a_cz_4t: 'Jusqu’à la Fournaise', a_cz_4d: 'Des étages toujours plus profonds, des monstres aux manies bien à eux et des boss sur le chemin du fond du puits.',
     about_tag: 'À propos', about_h2: 'Fait au Brésil, joué partout dans le monde.',
     about_p1: 'Nous sommes un petit studio, et c’est un choix : chaque système de nos jeux est conçu, testé et ajusté par des gens proches du code et des joueurs.',
     about_p2: 'Nos jeux sortent en plusieurs langues dès le premier jour, et la communauté participe au développement grâce aux playtests et aux démos.',
@@ -519,18 +723,19 @@ var IDIOMAS = {
     games_tag: 'Наши игры', games_h2: 'Выберите свою экспедицию.',
     l_genre: 'Жанр', l_where: 'Где', l_langs: 'Языки', l_genome: 'Сила',
     ch_badge: 'Играть сейчас · бесплатно', ch_title: 'Красная Шапочка',
-    ch_pitch: 'Бабушка ждёт на другом краю леса. Волк тоже. Каждый раз, когда вы смотрите по сторонам, он подходит ближе и никогда не отступает. Наденьте наушники, выключите свет и попробуйте дойти целой.',
+    ch_pitch: 'Бабушка больна, а единственная дорога к её дому идёт через лес. Говорят, между деревьями что-то бродит — и всегда чуть ближе к тому, кто боится. Никто из тех, кто вошёл туда после заката, не вернулся рассказать, чем всё кончается.',
     ch_genre: 'Короткий хоррор', ch_where: 'Браузер на ПК и телефоне · itch.io',
     ch_warn: 'Рекомендуем наушники. Содержит кровь и тревожные сцены.',
     ch_play: 'Играть прямо в браузере', ch_itch: 'Играть бесплатно на itch.io',
     ch_alt: 'Красная Шапочка в лесу, нарисованном чёрной тушью, под дождём; между деревьями прячется волк',
     sp_badge: 'Скоро в Steam',
-    sp_pitch: 'Вы в одиночку садитесь на планету, которая хочет вашей смерти. Орды не кончаются, и каждый павший пришелец оставляет частицу ДНК, которая <strong>становится вашим следующим оружием</strong>. Погибли? Вы снова просыпаетесь — сильнее — и бежите дальше от Прилива Улья, поглощающего целые миры.',
+    sp_pitch: 'Вы просыпаетесь в одиночестве на чужой планете: модуль разбит, рация молчит. В небе один за другим исчезают целые миры, поглощённые Приливом Улья. <strong>И он уже знает, где вы.</strong>',
     sp_genre: 'Рогалик на выживание против орд', sp_genome: 'ДНК каждого убитого пришельца',
     sp_wish: 'В список желаемого Steam · скоро',
     sp_alt: 'Обложка Specimens: Прилив Улья поглощает планету, рядом корабль экспедиции',
     b1: 'Каньон', b2: 'Кристалл', b3: 'Ледник', b4: 'Прерия',
-    cz_badge: 'Скоро', cz_pitch: 'Город сгорел за одну ночь, и огонь поднялся из колодца. Спускайтесь за ним по доске, куда едва достаёт свет, <strong>вращая три колеса, которые решают каждый шаг</strong>. Каждый череп оплачивается кровью на кубике боли. Смерть вернёт вас назад, но кубик вернётся ещё голоднее.', cz_genre: 'Пошаговый тактический рогалик', l_mech: 'Механика', cz_mech: 'Соберите 3 колеса граней; кубик боли берёт плату кровью', cz_alt: 'Обложка Cinzário: лестница, ведущая в подземелье среди руин, засыпанных пеплом', g1: 'Мастерская колёс', g2: 'Горящий город', g3: 'Оссуарий', sp_video: 'Видео Specimens',
+    cz_badge: 'Скоро', cz_pitch: 'Cinzária сгорела за одну ночь, и огонь не упал с неба — он поднялся из колодца. Глубоко внизу всё ещё горит то, что выжившие зовут Горнилом, — и оно дышит. <strong>Кто-то должен спуститься.</strong>', cz_genre: 'Пошаговый тактический рогалик', l_mech: 'Механика', cz_mech: 'Соберите 3 колеса граней; кубик боли берёт плату кровью', cz_alt: 'Обложка Cinzário: лестница, ведущая в подземелье среди руин, засыпанных пеплом', g1: 'Мастерская колёс', g2: 'Горящий город', g3: 'Оссуарий', sp_video: 'Видео Specimens',
+    enter: 'Исследовать мир', back: 'Вернуться в студию', lb_open: 'Увеличить изображение', lb_close: 'Закрыть', lb_prev: 'Назад', lb_next: 'Далее', a_ch_h: 'Как пройти через лес', a_ch_1t: 'Идите вперёд', a_ch_1d: 'Тропа только одна. Доберитесь до бабушкиного дома, пока лес не потемнел окончательно.', a_ch_2t: 'За взгляд придётся платить', a_ch_2d: 'Каждый раз, когда вы смотрите по сторонам, волк делает шаг к вам. И никогда не отступает.', a_ch_3t: 'Одна ночь, одна попытка', a_ch_3d: 'Игра короткая и рассчитана на одно прохождение — в наушниках и с выключенным светом.', a_sp_h: 'Как выжить', a_sp_1t: 'Бесконечные орды', a_sp_1d: 'Пришельцы идут всё более крупными волнами. Двигайтесь, цельтесь и не дайте модулю пасть.', a_sp_2t: 'ДНК становится силой', a_sp_2d: 'Каждый убитый род пришельцев наполняет капсулу ДНК. Между волнами выбирайте, как она развивается: патроны, особые удары или дроны.', a_sp_3t: 'Смерть — не конец', a_sp_3d: 'Погибнув, вы снова просыпаетесь и сохраняете часть добытого. Каждая попытка заходит чуть дальше.', a_sp_4t: 'Бегите от Прилива', a_sp_4d: 'Прыгайте с планеты на планету через биомы, которые пытаются убить вас по-разному, пока Прилив Улья не поглотил всё.', a_cz_h: 'Как спуститься', a_cz_1t: 'Три колеса', a_cz_1d: 'Ваши действия выпадают на трёх колёсах, которые вы собираете сами, грань за гранью: шаги, удары, защита и заклинания.', a_cz_2t: 'Кубик боли', a_cz_2d: 'Каждый выпавший череп оплачивается кровью. Смерть вернёт вас назад, но кубик станет голоднее.', a_cz_3t: 'Магия и стихии', a_cz_3d: 'Огонь, лёд, молния и тень хранятся в Книге заклинаний, которая растёт с каждым спуском.', a_cz_4t: 'До самого Горнила', a_cz_4d: 'Всё более глубокие этажи, монстры со своими повадками и боссы на пути ко дну колодца.',
     about_tag: 'О нас', about_h2: 'Сделано в Бразилии для игроков всего мира.',
     about_p1: 'Мы небольшая студия, и это наш выбор: каждую систему в наших играх проектируют, тестируют и настраивают люди, которые близки и к коду, и к игрокам.',
     about_p2: 'Наши игры с первого дня выходят на нескольких языках, а сообщество участвует в разработке через плейтесты и демоверсии.',
@@ -633,38 +838,128 @@ function setLang(k) {
   }
   addEventListener('resize', monta); monta(); requestAnimationFrame(desenha);
 
-  // ---- clima vivo das janelas: cada jogo respira o próprio mundo; só anima quando está na tela ----
-  function clima(arte, passo) {
-    var cv = document.createElement('canvas'); cv.className = 'clima'; cv.setAttribute('aria-hidden', 'true');
-    arte.appendChild(cv);
-    var ctx = cv.getContext('2d'), est = { w: 0, h: 0, dpr: 1 }, vivo = false, rodando = false;
-    function medir() { est.dpr = Math.min(devicePixelRatio || 1, 2); est.w = cv.clientWidth; est.h = cv.clientHeight; cv.width = est.w * est.dpr | 0; cv.height = est.h * est.dpr | 0; ctx.setTransform(est.dpr, 0, 0, est.dpr, 0, 0); }
-    function loop(tm) { if (!vivo) { rodando = false; return; } passo(ctx, est, tm, arte); requestAnimationFrame(loop); }
-    new IntersectionObserver(function (es) {
-      vivo = es[0].isIntersecting && !calmo;
-      if (es[0].isIntersecting && !est.w) medir();
-      if (vivo && !rodando) { rodando = true; requestAnimationFrame(loop); }
-    }).observe(arte);
-    addEventListener('resize', medir);
-  }
+  // ================= mundos vivos =================
+  function Q(s, r) { return (r || document).querySelector(s); }
+  function QA(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function lim(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
-  // Chapeuzinho: chuva fina de nanquim, a mesma da ilustração
-  var gotas = [];
-  clima(document.querySelector('#chapeuzinho .arte'), function (ctx, e) {
-    var alvo = Math.round(e.w * e.h / 2600);
-    while (gotas.length < alvo) gotas.push({ x: Math.random() * e.w, y: Math.random() * e.h, v: 7 + Math.random() * 6, l: 8 + Math.random() * 12 });
-    ctx.clearRect(0, 0, e.w, e.h); ctx.strokeStyle = 'rgba(25,24,23,.32)'; ctx.lineWidth = 1; ctx.beginPath();
-    for (var i = 0; i < gotas.length; i++) {
-      var d = gotas[i]; d.y += d.v; d.x -= d.v * .18;
-      if (d.y > e.h) { d.y = -d.l; d.x = Math.random() * (e.w + 60); }
-      ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + d.l * .18, d.y - d.l);
+  // clima: canvas "grudado" na tela enquanto a seção passa (sticky); só anima quando a seção está visível
+  function clima(sec, passo) {
+    var cv = document.createElement('canvas'); cv.className = 'clima'; cv.setAttribute('aria-hidden', 'true');
+    sec.insertBefore(cv, sec.firstChild);
+    var ctx = cv.getContext('2d'), e = { w: 0, h: 0, sec: sec }, vivo = false, rodando = false;
+    function medir() { var d = Math.min(devicePixelRatio || 1, 2); e.w = innerWidth; e.h = innerHeight; cv.width = e.w * d | 0; cv.height = e.h * d | 0; ctx.setTransform(d, 0, 0, d, 0, 0); }
+    function loop(tm) {
+      if (!vivo) { rodando = false; return; }
+      if (e.w !== innerWidth || e.h !== innerHeight) medir();
+      passo(ctx, e, tm); requestAnimationFrame(loop);
     }
-    ctx.stroke();
+    new IntersectionObserver(function (es) { vivo = es[0].isIntersecting && !calmo; if (vivo && !rodando) { rodando = true; requestAnimationFrame(loop); } }).observe(sec);
+  }
+  function chuva() {
+    var gotas = [];
+    return function (ctx, e) {
+      var alvo = Math.round(e.w * e.h / 3000);
+      while (gotas.length < alvo) gotas.push({ x: Math.random() * e.w, y: Math.random() * e.h, v: 7 + Math.random() * 6, l: 8 + Math.random() * 13 });
+      gotas.length = alvo;
+      ctx.clearRect(0, 0, e.w, e.h); ctx.strokeStyle = 'rgba(25,24,23,.26)'; ctx.lineWidth = 1; ctx.beginPath();
+      for (var i = 0; i < gotas.length; i++) {
+        var d = gotas[i]; d.y += d.v; d.x -= d.v * .18;
+        if (d.y > e.h) { d.y = -d.l; d.x = Math.random() * (e.w + 80); }
+        ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + d.l * .18, d.y - d.l);
+      }
+      ctx.stroke();
+    };
+  }
+  var ruido = []; for (var r0 = 0; r0 < 64 * 64; r0++) ruido.push(Math.random());
+  function suave(x, y) {
+    var xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+    function v(a, b) { return ruido[((b & 63) * 64) + (a & 63)]; }
+    var a = v(xi, yi) + (v(xi + 1, yi) - v(xi, yi)) * fx, b = v(xi, yi + 1) + (v(xi + 1, yi + 1) - v(xi, yi + 1)) * fx;
+    return a + (b - a) * fy;
+  }
+  // Specimens: estrelas em 3 profundidades (paralaxe com o scroll) + a Maré da Colmeia nas margens
+  function espaco() {
+    var est = null;
+    return function (ctx, e, tm) {
+      if (!est || est.w !== e.w) { est = []; est.w = e.w; for (var i = 0; i < e.w * e.h / 2600; i++) est.push({ x: Math.random() * e.w, y: Math.random() * e.h * 3, z: [.15, .35, .7][i % 3], c: ['#e9ecff', '#b8a2ff', '#3fe0d0', '#e9ecff'][i % 4] }); }
+      var rc = e.sec.getBoundingClientRect(), p = lim((innerHeight - rc.top) / (innerHeight + rc.height), 0, 1);
+      ctx.clearRect(0, 0, e.w, e.h);
+      for (var j = 0; j < est.length; j++) {
+        var s = est[j], y = ((s.y - scrollY * s.z) % (e.h * 3) + e.h * 3) % (e.h * 3);
+        if (y > e.h) continue;
+        ctx.globalAlpha = .35 + s.z * .8 * (.6 + .4 * Math.sin(tm / 900 + j)); ctx.fillStyle = s.c;
+        var t = s.z > .5 ? 3 : 2; ctx.fillRect(s.x | 0, y | 0, t, t);
+      }
+      var miolo = Math.min(e.w - 32, 1120), marg = (e.w - miolo) / 2 - 20;
+      if (marg > 50) {
+        var cel = 10, alc = marg * (.25 + p * .75), lins = Math.ceil(e.h / cel);
+        for (var lado = 0; lado < 2; lado++) for (var yy = 0; yy < lins; yy++) for (var xx = 0; xx * cel < alc + 40; xx++) {
+          var d = xx * cel + (suave(xx / 5 + lado * 30, (yy + scrollY / cel * .5) / 5) - .5) * 70 + Math.sin(tm / 800 + yy * .4) * 4;
+          var f = alc - d; if (f <= 0) continue;
+          ctx.globalAlpha = f < 10 ? .9 : .95;
+          ctx.fillStyle = f < 10 ? (suave(xx + tm / 300, yy) > .78 ? '#b8a2ff' : '#7b3fb0') : f < 30 ? '#4b2378' : '#1c0d2a';
+          ctx.fillRect(lado ? e.w - (xx + 1) * cel : xx * cel, yy * cel, cel, cel);
+        }
+      }
+      ctx.globalAlpha = 1;
+    };
+  }
+  function fogo() {
+    var bs = [];
+    return function (ctx, e) {
+      var alvo = Math.round(e.w / 22);
+      while (bs.length < alvo) bs.push({ x: Math.random() * e.w, y: e.h + Math.random() * e.h, v: .4 + Math.random() * 1.1, t: Math.random() * 6.28, s: 2 + Math.random() * 2.5 });
+      ctx.clearRect(0, 0, e.w, e.h); ctx.globalCompositeOperation = 'lighter';
+      for (var i = 0; i < bs.length; i++) {
+        var b = bs[i]; b.y -= b.v; b.t += .03; b.x += Math.sin(b.t) * .4;
+        if (b.y < -10) { b.y = e.h + 10; b.x = Math.random() * e.w; }
+        var h = b.y / e.h, a = lim(h * 1.3, 0, 1) * (.55 + .45 * Math.sin(b.t * 3));
+        ctx.fillStyle = h > .6 ? '#ffb066' : h > .3 ? '#f28533' : '#b0201a';
+        ctx.globalAlpha = a * .3; ctx.fillRect((b.x - b.s) | 0, (b.y - b.s) | 0, b.s * 3, b.s * 3);
+        ctx.globalAlpha = a; ctx.fillRect(b.x | 0, b.y | 0, b.s, b.s);
+      }
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    };
+  }
+  QA('.mundo.chapeu').forEach(function (s) { clima(s, chuva()); });
+  QA('.mundo.specimens').forEach(function (s) { clima(s, espaco()); });
+  QA('.mundo.cinzario').forEach(function (s) { clima(s, fogo()); });
+
+  // passagens entre os mundos da página inicial: papel rasgado, papel rasgando para o espaço, degraus de pixel
+  function passagem(sec, cor, pixel) {
+    var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), d = 'M0 0H1200V';
+    svg.setAttribute('class', 'passagem'); svg.setAttribute('viewBox', '0 0 1200 48'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+    if (pixel) { var y = 24; d += y; for (var x = 1200; x > 0; x -= 40) { y = 8 + (Math.random() * 5 | 0) * 8; d += 'V' + y + 'H' + (x - 40); } d += 'V0Z'; }
+    else { d += (10 + Math.random() * 30 | 0); for (var x2 = 1200; x2 > 0; x2 -= 10 + Math.random() * 22) d += 'L' + (x2 | 0) + ' ' + (6 + Math.random() * 34 | 0); d += 'L0 20Z'; }
+    var p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); p.setAttribute('fill', cor); svg.appendChild(p);
+    sec.appendChild(svg);
+  }
+  passagem(Q('#chapeuzinho'), '#0d1130');
+  passagem(Q('#specimens'), '#f1ede4');
+  passagem(Q('#cinzario'), '#07061a', true);
+
+  // paralaxe da arte/texto conforme o mundo atravessa a tela (só na página inicial)
+  var mundosInicio = QA('#inicio .mundo'), pedido = false;
+  function rolar() {
+    pedido = false;
+    mundosInicio.forEach(function (m) { var rc = m.getBoundingClientRect(); m.style.setProperty('--p', lim((innerHeight - rc.top) / (innerHeight + rc.height), 0, 1).toFixed(3)); });
+  }
+  if (!calmo) { addEventListener('scroll', function () { if (!pedido) { pedido = true; requestAnimationFrame(rolar); } }, { passive: true }); rolar(); }
+
+  // revelação de cada mundo (tinta, pixels, queimadura), uma vez
+  var revela = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) x.target.classList.add('visto'); }); }, { threshold: .18 });
+  QA('.mundo').forEach(function (m) { if (calmo) m.classList.add('visto'); else revela.observe(m); });
+
+  // portais da abertura acompanham o mouse
+  var ab = Q('.abertura');
+  if (!calmo && matchMedia('(pointer: fine)').matches) ab.addEventListener('mousemove', function (ev) {
+    var rc = ab.getBoundingClientRect(), dx = (ev.clientX - rc.left) / rc.width - .5, dy = (ev.clientY - rc.top) / rc.height - .5;
+    QA('.portal', ab).forEach(function (p, i) { var z = [22, 34, 14][i]; p.style.setProperty('--mx', (dx * z).toFixed(1) + 'px'); p.style.setProperty('--my', (dy * z).toFixed(1) + 'px'); });
   });
 
-  // Chapeuzinho: o lobo. Cada vez que o visitante desvia o olhar (cursor sai do card, ou o card sai da tela), ele chega mais perto.
-  (function () {
-    var card = document.getElementById('chapeuzinho'), arte = card.querySelector('.arte');
+  // Chapeuzinho: o lobo chega mais perto a cada vez que o visitante tira o olhar da ilustração
+  QA('.chapeu .arte').forEach(function (arte) {
     var ol = document.createElement('span'); ol.className = 'olhos'; ol.setAttribute('aria-hidden', 'true'); arte.appendChild(ol);
     var passos = [[55, 44, .5], [57, 48, .9], [60, 53, 1.5], [63, 58, 2.3], [66, 63, 3.4]], n = -1, visto = false;
     function chega() {
@@ -672,51 +967,108 @@ function setLang(k) {
       if (n >= passos.length) { n = -1; ol.classList.remove('vistos'); return; }
       var p = passos[n]; ol.style.left = p[0] + '%'; ol.style.top = p[1] + '%'; ol.style.setProperty('--s', p[2]); ol.classList.add('vistos');
     }
-    card.addEventListener('mouseleave', chega);
-    new IntersectionObserver(function (es) {
-      if (es[0].isIntersecting) visto = true; else if (visto) { visto = false; chega(); }
-    }).observe(card);
-  })();
+    arte.addEventListener('mouseleave', chega);
+    new IntersectionObserver(function (es) { if (es[0].isIntersecting) visto = true; else if (visto) { visto = false; chega(); } }).observe(arte);
+  });
 
-  // Specimens: a Maré da Colmeia avança pela arte conforme o card atravessa a tela
-  var ruido = [];
-  for (var r = 0; r < 64 * 64; r++) ruido.push(Math.random());
-  function suave(x, y) {  // ruído de valor em grade grossa, interpolado (bordas orgânicas)
-    var xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
-    function v(a, b) { return ruido[((b & 63) * 64) + (a & 63)]; }
-    var a = v(xi, yi) + (v(xi + 1, yi) - v(xi, yi)) * fx, b = v(xi, yi + 1) + (v(xi + 1, yi + 1) - v(xi, yi + 1)) * fx;
-    return a + (b - a) * fy;
+  // ---- cortina de transição: tinta (Chapeuzinho), pixels (Specimens), fogo (Cinzário) ----
+  var cort = Q('#cortina'), cg = cort.getContext('2d');
+  function cortina(tipo, meio) {
+    if (calmo) { meio(); return; }
+    var W = cort.width = innerWidth, H = cort.height = innerHeight, t0 = performance.now(), D = 1600, trocou = false, k0 = {};
+    cort.classList.add('on');
+    if (tipo === 'ch') { k0.b = []; for (var i = 0; i < 30; i++) k0.b.push({ x: Math.random() * W, y: Math.random() * H, r: (.18 + Math.random() * .3) * Math.hypot(W, H), d: Math.random() * .45 }); k0.b.push({ x: W / 2, y: H / 2, r: Math.hypot(W, H) * .62, d: .35 }); }
+    if (tipo === 'sp') { k0.cel = Math.max(28, Math.round(W / 40)); k0.t = []; for (var j = 0; j < Math.ceil(W / k0.cel) * Math.ceil(H / k0.cel); j++) k0.t.push(Math.random()); }
+    if (tipo === 'cz') { k0.n = []; for (var c = 0; c <= W / 8 + 1; c++) k0.n.push(Math.random()); }
+    function ease(x) { return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+    function quadro(tm) {
+      var k = Math.min(1, (tm - t0) / D), ida = k < .5, cob = k < .42 ? ease(k / .42) : k < .58 ? 1 : ease(1 - (k - .58) / .42);
+      cg.clearRect(0, 0, W, H);
+      if (tipo === 'ch') {
+        cg.fillStyle = '#191817';
+        k0.b.forEach(function (b) { var q = lim((cob - b.d * (1 - cob)) , 0, 1); if (q <= 0) return; cg.beginPath(); cg.arc(b.x, b.y, b.r * q, 0, 6.283); cg.fill(); });
+        cg.strokeStyle = 'rgba(241,237,228,.35)'; cg.beginPath();
+        for (var g = 0; g < 70; g++) { var gx = (g * 97 + tm * .9) % (W + 80), gy = (g * 173 + tm * 1.6) % H; cg.moveTo(gx, gy); cg.lineTo(gx + 3, gy - 16); }
+        cg.stroke();
+      } else if (tipo === 'sp') {
+        var cel = k0.cel, cols = Math.ceil(W / cel);
+        for (var i2 = 0; i2 < k0.t.length; i2++) {
+          var t = k0.t[i2]; if (t >= cob) continue;
+          cg.fillStyle = cob - t < .07 ? (t * 10 % 1 > .7 ? '#b8a2ff' : '#7b3fb0') : cob - t < .16 ? '#2a1645' : '#07061a';
+          cg.fillRect((i2 % cols) * cel, (i2 / cols | 0) * cel, cel, cel);
+        }
+      } else {
+        // fogo: na ida o carvão sobe de baixo; na volta ele se retira para cima, sempre com a borda em brasa
+        var base = ida ? H * (1 - cob * 1.12) : H * cob * 1.12 - H * .12;
+        cg.fillStyle = '#1a1714'; cg.beginPath(); cg.moveTo(0, ida ? H : 0);
+        for (var x = 0; x <= W; x += 8) { var y = base + (k0.n[x / 8 | 0] - .5) * 50 + Math.sin(x * .02 + tm * .01) * 14; cg.lineTo(x, y); }
+        cg.lineTo(W, ida ? H : 0); cg.closePath(); cg.fill();
+        for (var x3 = 0; x3 <= W; x3 += 8) {
+          var y3 = base + (k0.n[x3 / 8 | 0] - .5) * 50 + Math.sin(x3 * .02 + tm * .01) * 14;
+          cg.fillStyle = '#f28533'; cg.globalAlpha = .9; cg.fillRect(x3, ida ? y3 - 3 : y3 - 3, 8, 6);
+          cg.fillStyle = '#ffd08a'; cg.globalAlpha = .6; cg.fillRect(x3 + 2, y3 - 1, 4, 2);
+          if (k0.n[x3 / 8 | 0] > .8) { cg.fillStyle = '#ffb066'; cg.globalAlpha = .7; cg.fillRect(x3 + 3, y3 - 14 - (tm / 6 + x3) % 40, 3, 3); }
+        }
+        cg.globalAlpha = 1;
+      }
+      if (k >= .5 && !trocou) { trocou = true; meio(); }
+      if (k < 1) requestAnimationFrame(quadro); else { cort.classList.remove('on'); cg.clearRect(0, 0, W, H); }
+    }
+    requestAnimationFrame(quadro);
   }
-  clima(document.querySelector('#specimens .arte'), function (ctx, e, tm, arte) {
-    var rc = arte.getBoundingClientRect();
-    var p = Math.max(0, Math.min(1, (innerHeight - rc.top) / (innerHeight + rc.height)));
-    var alcance = .06 + p * .4, cel = 8, cols = Math.ceil(e.w / cel), lins = Math.ceil(e.h / cel);
-    ctx.clearRect(0, 0, e.w, e.h);
-    for (var y = 0; y < lins; y++) for (var x = 0; x < cols; x++) {
-      var d = 1 - x / cols + (suave(x / 6, y / 6) - .5) * .32 + Math.sin(tm / 900 + y * .35) * .012;
-      var f = alcance - d; if (f <= 0) continue;
-      ctx.fillStyle = f < .025 ? (suave(x + tm / 400, y) > .8 ? '#b8a2ff' : '#7b3fb0') : f < .07 ? '#4b2378' : '#22102f';
-      ctx.globalAlpha = f < .025 ? .85 : .92;
-      ctx.fillRect(e.w - (cols - x) * cel, y * cel, cel, cel);
-    }
-    ctx.globalAlpha = 1;
-  });
 
-  // Cinzário: brasas subindo da masmorra
-  var brasas = [];
-  clima(document.querySelector('#cinzario .arte'), function (ctx, e) {
-    while (brasas.length < 60) brasas.push({ x: Math.random() * e.w, y: e.h + Math.random() * e.h, v: .35 + Math.random() * 1, t: Math.random() * 6.28, s: 2 + Math.random() * 2.5 });
-    ctx.clearRect(0, 0, e.w, e.h); ctx.globalCompositeOperation = 'lighter';
-    for (var i = 0; i < brasas.length; i++) {
-      var b = brasas[i]; b.y -= b.v; b.t += .03; b.x += Math.sin(b.t) * .35;
-      var h = b.y / e.h; if (b.y < -10) { b.y = e.h + 10; b.x = Math.random() * e.w; }
-      var a = Math.max(0, Math.min(1, h * 1.4)) * (.55 + .45 * Math.sin(b.t * 3));
-      ctx.fillStyle = h > .6 ? '#ffb066' : h > .3 ? '#f28533' : '#b0201a';
-      ctx.globalAlpha = a * .35; ctx.fillRect((b.x - b.s) | 0, (b.y - b.s) | 0, b.s * 3, b.s * 3);  // halo
-      ctx.globalAlpha = a; ctx.fillRect(b.x | 0, b.y | 0, b.s, b.s);
+  // ---- rotas: #mundo-<jogo> abre a área do jogo; qualquer outro endereço volta ao estúdio ----
+  var AREAS = { 'mundo-chapeuzinho': 'ch', 'mundo-specimens': 'sp', 'mundo-cinzario': 'cz' };
+  var NOMES = { ch: 'Chapeuzinho', sp: 'Specimens', cz: 'Cinzário' };
+  var inicio = Q('#inicio'), aberta = null;
+  function mostrar(id, alvo) {
+    QA('.area').forEach(function (a) { a.hidden = a.id !== id; a.classList.remove('visto'); });
+    inicio.hidden = !!id; aberta = id;
+    if (id) {
+      var a = Q('#' + id); scrollTo(0, 0);
+      var v = Q('iframe[data-src]', a); if (v && !v.getAttribute('src')) v.src = v.dataset.src;
+      document.title = NOMES[AREAS[id]] + ' · AcaliGames';
+      requestAnimationFrame(function () { a.classList.add('visto'); });
+    } else {
+      document.title = 'AcaliGames';
+      var t = alvo && document.getElementById(alvo);
+      if (t) t.scrollIntoView({ behavior: 'instant', block: 'start' }); else scrollTo(0, 0);
+      rolar();
     }
-    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-  });
+  }
+  function rota(primeira) {
+    var h = decodeURIComponent(location.hash.slice(1)), id = AREAS[h] ? h : null;
+    if (id) { if (id !== aberta) { if (primeira) mostrar(id); else cortina(AREAS[id], function () { mostrar(id); }); } }
+    else if (aberta) { var tipo = AREAS[aberta]; cortina(tipo, function () { mostrar(null, h); }); }
+  }
+  addEventListener('hashchange', function () { rota(false); });
+  rota(true);
+
+  // ---- ampliar imagens em tela cheia ----
+  var lupa = Q('#lupa'), limg = Q('img', lupa), lleg = Q('.leg', lupa), grupo = [], gi = 0;
+  function legenda(im) { var f = im.closest('figure'), c = f && Q('figcaption', f); return c ? c.textContent : (im.alt || ''); }
+  function exibir() {
+    var im = grupo[gi]; limg.src = im.currentSrc || im.src; limg.alt = im.alt;
+    limg.classList.toggle('px', /^sp/.test(im.dataset.lupa)); lleg.textContent = legenda(im);
+    limg.style.animation = 'none'; void limg.offsetWidth; limg.style.animation = '';
+    Q('.ant', lupa).hidden = Q('.prox', lupa).hidden = grupo.length < 2;
+  }
+  function abrirLupa(im) {
+    var g = im.dataset.lupa, vistos = {};
+    grupo = QA('[data-lupa]').filter(function (x) { if (x.dataset.lupa !== g || x.closest('[hidden]') || vistos[x.src]) return false; vistos[x.src] = 1; return true; });
+    gi = Math.max(0, grupo.indexOf(im));
+    Q('.fechar', lupa).setAttribute('aria-label', TR('lb_close')); Q('.ant', lupa).setAttribute('aria-label', TR('lb_prev')); Q('.prox', lupa).setAttribute('aria-label', TR('lb_next'));
+    exibir(); lupa.showModal();
+  }
+  function anda(d) { gi = (gi + d + grupo.length) % grupo.length; exibir(); }
+  QA('[data-lupa]').forEach(function (im) { im.tabIndex = 0; im.setAttribute('role', 'button'); });
+  document.addEventListener('click', function (ev) { var im = ev.target.closest && ev.target.closest('[data-lupa]'); if (im) abrirLupa(im); });
+  document.addEventListener('keydown', function (ev) { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.dataset && ev.target.dataset.lupa) { ev.preventDefault(); abrirLupa(ev.target); } });
+  Q('.fechar', lupa).addEventListener('click', function () { lupa.close(); });
+  Q('.ant', lupa).addEventListener('click', function () { anda(-1); });
+  Q('.prox', lupa).addEventListener('click', function () { anda(1); });
+  lupa.addEventListener('click', function (ev) { if (ev.target === lupa || ev.target.classList.contains('quadro')) lupa.close(); });
+  lupa.addEventListener('keydown', function (ev) { if (ev.key === 'ArrowLeft') anda(-1); if (ev.key === 'ArrowRight') anda(1); });
 })();
 </script>
 </html>
