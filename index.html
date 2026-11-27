@@ -806,7 +806,7 @@ function setLang(k) {
 
   // céu pixel do logo: estrelas brancas, turquesa e lilás
   var c = document.getElementById('estrelas'), g = c.getContext('2d'), est = [];
-  var calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var calmo = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]calmo\b/.test(location.search);  // ?calmo simula "menos movimento" para teste
   var cores = ['#e9ecff', '#e9ecff', '#3fe0d0', '#8a90c8'];
   function monta() {
     c.width = innerWidth; c.height = innerHeight; est = [];
@@ -974,7 +974,19 @@ function setLang(k) {
   // ---- cortina de transição: tinta (Chapeuzinho), pixels (Specimens), fogo (Cinzário) ----
   var cort = Q('#cortina'), cg = cort.getContext('2d');
   function cortina(tipo, meio) {
-    if (calmo) { meio(); return; }
+    if (calmo) {
+      // quem pediu menos movimento no sistema ganha só um escurecimento suave na cor do mundo (sem deslocamento)
+      var Wc = cort.width = innerWidth, Hc = cort.height = innerHeight, tc = performance.now(), feito = false;
+      var cor = { ch: '#191817', sp: '#07061a', cz: '#1a1714' }[tipo] || '#0d1130';
+      cort.classList.add('on');
+      (function esmaece(tm) {
+        var k = (tm - tc) / 600, a = k < .4 ? k / .4 : k < .55 ? 1 : Math.max(0, 1 - (k - .55) / .45);
+        cg.clearRect(0, 0, Wc, Hc); cg.globalAlpha = a; cg.fillStyle = cor; cg.fillRect(0, 0, Wc, Hc); cg.globalAlpha = 1;
+        if (k >= .45 && !feito) { feito = true; meio(); }
+        if (k < 1) requestAnimationFrame(esmaece); else { cort.classList.remove('on'); cg.clearRect(0, 0, Wc, Hc); }
+      })(tc);
+      return;
+    }
     var W = cort.width = innerWidth, H = cort.height = innerHeight, t0 = performance.now(), D = 1600, trocou = false, k0 = {};
     cort.classList.add('on');
     if (tipo === 'ch') { k0.b = []; for (var i = 0; i < 30; i++) k0.b.push({ x: Math.random() * W, y: Math.random() * H, r: (.18 + Math.random() * .3) * Math.hypot(W, H), d: Math.random() * .45 }); k0.b.push({ x: W / 2, y: H / 2, r: Math.hypot(W, H) * .62, d: .35 }); }
