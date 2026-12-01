@@ -13,6 +13,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d1130">
 <style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="11bcb3eb-f8f2-432b-81d6-6ccbcc86ffad" data-domains="acaligames.com.br"></script>
 <title>AcaliGames</title>
 <meta name="description" content="AcaliGames: estúdio independente brasileiro de jogos. Chapeuzinho (terror, jogue grátis no navegador), Specimens (roguelike de hordas, em breve na Steam), Cinzário (roguelike, em breve) e Cidade de Nanquim (RPG de cartas noir num gibi, em breve).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -133,7 +134,7 @@ h1 em { font-style: normal; color: var(--rosa); }
 .dados dd { margin: 0; min-width: 0; }
 .acoes { display: flex; gap: 10px; flex-wrap: wrap; padding-top: 4px; }
 .botao { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 6px; font-weight: 600; font-size: .9375rem; text-decoration: none; border: 1px solid transparent; transition: background .2s, color .2s, border-color .2s; }
-.botao[aria-disabled="true"] { opacity: .55; cursor: default; pointer-events: none; }
+.botao[aria-disabled="true"] { opacity: .55; cursor: default; }  /* clicável só para medir o interesse; o clique não faz nada */
 [data-lupa] { cursor: zoom-in; }
 @media (max-width: 860px) {
   .palco { grid-template-columns: 1fr; gap: 32px; padding-block: 84px 48px; }
@@ -1353,6 +1354,70 @@ function setLang(k, escolhido) {
   var tx = null;
   lupa.addEventListener('touchstart', function (ev) { tx = ev.touches[0].clientX; }, { passive: true });
   lupa.addEventListener('touchend', function (ev) { if (tx === null) return; var dx = ev.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50 && grupo.length > 1) anda(dx < 0 ? 1 : -1); });
+})();
+</script>
+<script>
+/* Medição (Umami, sem cookies). O script do Umami só entra pelo publicar.sh, no domínio oficial.
+   Para ver os eventos no navegador durante testes: localStorage.acali_mede_log = 1 */
+(function () {
+  var JOGO = { ch: 'chapeuzinho', sp: 'specimens', cz: 'cinzario', nq: 'nanquim' };
+  var ITCH = { chapeuzinho: 'chapeuzinho', cinzario: 'cinzario', 'cidade-de-nanquim': 'nanquim' };
+  var log = false; try { log = !!localStorage.getItem('acali_mede_log'); } catch (e) {}
+  function envia(nome, dados, tentativas) {
+    if (window.umami && typeof umami.track === 'function') { try { umami.track(nome, dados); } catch (e) {} return; }
+    if (tentativas > 0) setTimeout(function () { envia(nome, dados, tentativas - 1); }, 500);  // o script do Umami carrega depois (defer)
+  }
+  function mede(nome, dados) {
+    dados = dados || {}; dados.idioma = LANG;
+    if (log) console.log('[mede]', nome, JSON.stringify(dados));
+    envia(nome, dados, 20);
+  }
+  window.acaliMede = mede;
+  function jogoDe(el) { var m = el.closest('[data-mundo]'); return m ? JOGO[m.dataset.mundo] : ''; }
+  function lugarDe(el) {
+    if (el.closest('.area')) return 'pagina-do-jogo';
+    if (el.closest('article.mundo')) return 'cartao';
+    if (el.closest('.portais')) return 'vitrine';
+    if (el.closest('footer')) return 'rodape';
+    if (el.closest('#contato')) return 'contato';
+    if (el.closest('header')) return 'menu';
+    return 'outro';
+  }
+  // captura: roda antes dos outros cliques (o menu de idiomas para a propagação e muda o idioma)
+  document.addEventListener('click', function (ev) {
+    var t = ev.target; if (!t.closest) return;
+    var im = t.closest('[data-lupa]');
+    if (im) return mede('imagem', { jogo: jogoDe(im) || JOGO[String(im.dataset.lupa).slice(0, 2)] || '' });
+    var lb = t.closest('#langlist button');
+    if (lb) { if (lb.dataset.k !== LANG) mede('idioma', { de: LANG, para: lb.dataset.k }); return; }
+    var a = t.closest('a, button'); if (!a) return;
+    var h = a.getAttribute('href') || '', l = lugarDe(a), m;
+    if ((m = /itch\.io\/(chapeuzinho|cinzario|cidade-de-nanquim)/.exec(h))) return mede('itch-jogo', { jogo: ITCH[m[1]], lugar: l });
+    if (/chapeuzinho-demo/.test(h)) return mede('jogar-navegador', { jogo: 'chapeuzinho', lugar: l });
+    if (/tiktok\.com/.test(h)) return mede('tiktok', { lugar: l });
+    if (/acaligames\.itch\.io\/?$/.test(h)) return mede('itch-perfil', { lugar: l });
+    if (/privacidade/.test(h)) return mede('privacidade');
+    if (a.getAttribute('aria-disabled') === 'true') { ev.preventDefault(); if (a.dataset.t === 'sp_wish') mede('wishlist-specimens', { lugar: l }); return; }
+    if ((m = /^#mundo-(\w+)/.exec(h))) return mede('entrar-no-mundo', { jogo: m[1] === 'nanquim' ? 'nanquim' : m[1], lugar: l });
+    if (/^#(jogos|sobre|contato)$/.test(h)) return mede('menu', { item: h.slice(1), lugar: l });
+  }, true);
+  // páginas de jogo abertas (por clique ou por link direto)
+  var ultima = '';
+  function mundo() { var m = /^#mundo-(\w+)/.exec(location.hash); var j = m ? m[1] : ''; if (j && j !== ultima) mede('pagina-do-jogo', { jogo: j }); ultima = j; }
+  addEventListener('hashchange', mundo); mundo();
+  // até onde a pessoa rolou: cada parte conta uma vez por visita
+  if ('IntersectionObserver' in window) {
+    var visto = {}, io = new IntersectionObserver(function (es) {
+      es.forEach(function (x) {
+        // metade da parte na tela, ou metade da tela ocupada por ela (blocos altos)
+        if (!x.isIntersecting || (x.intersectionRatio < .5 && x.intersectionRect.height < innerHeight * .5)) return;
+        var el = x.target, parte = el.dataset.mundo ? JOGO[el.dataset.mundo] : el.id;
+        if (!visto[parte]) { visto[parte] = 1; mede('viu', { parte: parte }); }
+        io.unobserve(el);
+      });
+    }, { threshold: [0, .25, .5, .75, 1] });
+    document.querySelectorAll('article.mundo, #sobre, #contato').forEach(function (el) { io.observe(el); });
+  }
 })();
 </script>
 </html>
