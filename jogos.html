@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jogos · AcaliGames</title>
+<link rel="icon" type="image/png" href="img/favicon-64.png">
+<link rel="apple-touch-icon" href="img/icone-180.png">
+<link rel="canonical" href="https://acaligames.com.br/jogos.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://acaligames.com.br/jogos.html">
+<meta property="og:title" content="Jogos · AcaliGames">
+<meta property="og:description" content="A locadora da AcaliGames: ande pelas prateleiras e escolha um jogo.">
+<meta property="og:image" content="https://acaligames.com.br/img/compartilhar-1200x630.png">
+<meta name="theme-color" content="#0d1130">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=Special+Elite&family=IM+Fell+English+SC&family=Anton&family=Pirata+One&family=Lilita+One&family=Fredoka:wght@500;600&family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+Thai:wght@400;600&family=Noto+Sans+JP:wght@500;700&display=swap">
+<style>
+:root { --noite: #0d1130; --tinta: #15122b; --papel: #f4f1ea; --amarelo: #ffd23f; --rosa: #ff4f9a; --ciano: #4be3d0;
+  --cjk: "Noto Sans SC", "Noto Sans Thai", "Noto Sans JP", "Microsoft YaHei", "Leelawadee UI", "Yu Gothic UI", sans-serif;
+  --f-texto: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif, var(--cjk);
+  --f-pixel: "Pixelify Sans", "Courier New", monospace, var(--cjk);
+  --f-placa: "Anton", Impact, "Arial Black", sans-serif, var(--cjk); }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: #07061a; color: var(--papel); font-family: var(--f-texto); overflow: hidden; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--ciano); outline-offset: 3px; }
+
+/* ----- barra de cima ----- */
+.topo { position: fixed; z-index: 20; inset: 0 0 auto 0; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: max(10px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+  background: linear-gradient(rgba(7,6,26,.85), rgba(7,6,26,0)); pointer-events: none; }
+.topo > * { pointer-events: auto; }
+.topo a.casa { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-size: .95rem; padding: 8px 4px; }
+.topo a.casa::before { content: ""; width: 8px; height: 8px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: 45deg; }
+.topo button { font: 600 .9rem var(--f-texto); color: var(--tinta); background: var(--amarelo); border: 0; border-radius: 6px; padding: 9px 14px; cursor: pointer; box-shadow: 0 3px 0 #a67f00; }
+.topo button:active { translate: 0 2px; box-shadow: 0 1px 0 #a67f00; }
+
+/* ----- a loja em primeira pessoa ----- */
+.cena { position: fixed; inset: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.cena.arrastando { cursor: grabbing; }
+.cena::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(4,3,16,.6)); }
+#m3d { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
+#m3d > * { position: absolute; left: 0; top: 0; }
+.deco { pointer-events: none; }
+.parede { background: linear-gradient(#231e55 0 60%, var(--rosa) 60% 61.6%, #16123c 61.6%); }
+.piso { background: conic-gradient(#2c2663 25%, #1e1947 0 50%, #2c2663 0 75%, #1e1947 0) 0 0 / 150px 150px; }
+.teto { background: #0b0920; }
+.teto.luz { background: radial-gradient(ellipse 22% 40% at 50% 50%, #fff 0 40%, rgba(190,200,255,.45) 62%, transparent 100%), #0b0920; }
+.entrada { pointer-events: auto; display: grid; place-items: end center; }
+.entrada a { display: grid; place-items: center; width: 190px; height: 330px; text-decoration: none; border: 8px solid #0b0920; border-bottom: 0;
+  background: linear-gradient(115deg, rgba(75,227,208,.16), rgba(75,227,208,.03) 45%, rgba(75,227,208,.2)); }
+.entrada a span { font: 400 22px var(--f-placa); letter-spacing: .06em; text-transform: uppercase; background: #1c8a4c; color: #fff; padding: 6px 12px; text-align: center; }
+.neon { display: grid; place-items: center; gap: 6px; pointer-events: none; text-align: center; }
+.neon img { width: 260px; image-rendering: pixelated; filter: drop-shadow(0 0 10px rgba(75,227,208,.7)) drop-shadow(0 0 26px rgba(255,79,154,.5)); }
+.neon b { font: 700 24px var(--f-pixel); letter-spacing: .3em; color: #fff; text-shadow: 0 0 8px var(--rosa), 0 0 22px var(--rosa), 0 0 44px var(--rosa); }
+
+/* ----- uma seção de prateleira (igual no modo de andar e no modo prateleira) ----- */
+.secao { width: 620px; height: 440px; margin: 0; display: flex; flex-direction: column; transform-style: preserve-3d; }
+.placa { margin: 0; align-self: center; font: 400 30px/1 var(--f-placa); letter-spacing: .04em; text-transform: uppercase; color: var(--tinta); background: var(--amarelo);
+  border: 4px solid var(--tinta); border-left: 16px solid var(--rosa); padding: 10px 22px 9px; margin-block: 12px 10px; box-shadow: 0 6px 0 rgba(0,0,0,.4); }
+.fundo { flex: 1; display: flex; align-items: flex-end; justify-content: center; padding: 0 20px 16px; transform-style: preserve-3d;
+  background: repeating-linear-gradient(#2b2545 0 22px, #19152d 22px 24px); border: 6px solid #0b0920; }
+.fila { position: relative; display: flex; gap: 34px; justify-content: center; transform-style: preserve-3d; width: 100%; }
+.fila::before { content: ""; position: absolute; left: -14px; right: -14px; bottom: 58px; height: 18px; background: linear-gradient(#e2c08a 0 5px, #b98d55 5px 13px, var(--papel) 13px); box-shadow: 0 10px 14px rgba(0,0,0,.5); }
+.vaga { display: flex; flex-direction: column; align-items: center; transform-style: preserve-3d; }
+.etq { width: 150px; height: 46px; margin-top: 30px; padding: 5px 6px; background: var(--papel); color: var(--tinta); border-radius: 3px; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.etq b { font: 600 13px/1.1 var(--f-texto); }
+.etq span { font: 500 11px/1.1 var(--f-texto); display: inline-flex; gap: 5px; align-items: center; justify-content: center; }
+.etq span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #8a8799; flex: none; }
+.etq .s-now::before { background: #1c9c55; } .etq .s-steam::before { background: #2f7de1; }
+
+/* ----- o case de DVD ----- */
+.case { --bg: #222; --fg: #fff; --ff: var(--f-texto); position: relative; font-size: 10px; width: 14em; height: 20em; padding: 0; border: 0; background: none; cursor: pointer;
+  transform-style: preserve-3d; transform: translateZ(16px); transition: transform .12s; }
+.case:hover, .case:focus-visible { transform: translate3d(3px, 6px, 44px); }
+.case.saindo { transform: translate3d(20px, 26px, 110px); transition: transform .3s cubic-bezier(.2,.7,.3,1); }
+.case.fora { visibility: hidden; }
+.lado { position: absolute; top: 0; width: 16px; height: 100%; background: linear-gradient(90deg, #d1c9bd, #999187); border: 1px solid var(--tinta); }
+.lado.d { left: 100%; transform-origin: 0 50%; transform: rotateY(90deg); }
+.lado.e { right: 100%; transform-origin: 100% 50%; transform: rotateY(-90deg); }
+.frente { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--fg);
+  border: .15em solid var(--tinta); border-radius: .35em; box-shadow: inset .5em 0 .4em -.4em rgba(255,255,255,.35), inset -.3em 0 .4em -.3em rgba(0,0,0,.5); text-align: center; }
+.frente i { flex: none; height: 1.55em; display: grid; place-items: center; background: var(--fg); color: var(--bg); font: 700 .82em/1 var(--f-pixel); letter-spacing: .22em; font-style: normal; }
+.frente img { flex: none; width: 100%; height: 9.4em; object-fit: cover; object-position: var(--pos, 50% 50%); display: block; }
+.frente img.cabe { object-fit: contain; background: var(--bg); }
+.frente b { flex: 1; display: grid; place-items: center; padding: .2em .5em; font-family: var(--ff); font-weight: var(--fw, 400); font-size: var(--ts, 1.9em); line-height: 1; text-wrap: balance; }
+
+/* ----- modo prateleira (sem andar) ----- */
+body.plano { overflow: auto; }
+body.plano .cena { position: static; overflow: visible; touch-action: auto; cursor: auto; padding: 84px max(16px, env(safe-area-inset-right, 0px)) 60px max(16px, env(safe-area-inset-left, 0px));
+  min-height: 100%; background: linear-gradient(#231e55, #16123c); }
+body.plano .cena::after, body.plano .deco, body.plano .comando, body.plano .dica { display: none; }
+body.plano #m3d { position: static; width: auto; height: auto; transform: none !important; display: grid; gap: 36px; justify-content: center; }
+body.plano #m3d > * { position: static; }
+body.plano .secao { width: min(620px, 100%); height: auto; }
+body.plano .fundo { padding-top: 26px; }
+body.plano .fila { flex-wrap: wrap; row-gap: 26px; }
+body.plano .fila::before { display: none; }
+body.plano .vaga { border-bottom: 14px solid #b98d55; padding-bottom: 0; }
+body.plano .etq { margin: 10px 0 8px; }
+body.plano .lado { display: none; }
+body.plano .case { transform: none; box-shadow: 8px 8px 0 rgba(0,0,0,.45); border-radius: 4px; }
+body.plano .case:hover, body.plano .case:focus-visible { transform: translate(3px, 6px); }
+body.plano .case.saindo { transform: translate(14px, 22px) scale(1.06); }
+
+/* ----- comando de andar ----- */
+.comando { position: fixed; z-index: 15; left: 50%; translate: -50% 0; bottom: max(12px, env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: 62px 1fr 62px; grid-template-rows: 28px 28px; gap: 6px; width: min(calc(100% - 32px), 416px); }
+.comando button { border: 2px solid rgba(244,241,234,.55); background: rgba(13,17,48,.6); color: var(--papel); border-radius: 10px; cursor: pointer; display: grid; place-items: center; padding: 0; touch-action: none; -webkit-tap-highlight-color: transparent; backdrop-filter: blur(4px); }
+.comando button:active, .comando button.on { background: var(--amarelo); color: var(--tinta); border-color: var(--amarelo); }
+.comando svg { width: 20px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.c-e { grid-row: 1 / 3; grid-column: 1; } .c-d { grid-row: 1 / 3; grid-column: 3; } .c-f { grid-column: 2; grid-row: 1; } .c-t { grid-column: 2; grid-row: 2; }
+.c-e svg, .c-d svg { width: 16px; height: 22px; }
+.dica { position: fixed; z-index: 14; left: 50%; translate: -50% 0; bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 78px); margin: 0; padding: 8px 14px; max-width: calc(100% - 32px); text-align: center;
+  background: rgba(7,6,26,.8); border-radius: 999px; font-size: .9rem; transition: opacity .6s; pointer-events: none; }
+.dica.some { opacity: 0; }
+
+/* ----- pegar e abrir o case ----- */
+.pegar { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,0); perspective: 1400px; overflow: hidden; cursor: pointer; }
+.grupo { --ch: min(60vh, 60vw); position: absolute; left: 50%; top: 47%; width: calc(var(--ch) * .7); height: var(--ch); margin: calc(var(--ch) * -.5) 0 0 calc(var(--ch) * -.35); transform-style: preserve-3d; font-size: calc(var(--ch) / 20); }
+.estojo { position: absolute; inset: 0; transform-style: preserve-3d; }
+.bandeja { position: absolute; inset: 0; background: #17151f; border: .15em solid #000; border-radius: .35em; display: grid; place-items: center; }
+.disco { width: 78%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #17151f 0 9%, #cfd3e6 9.5% 13%, transparent 13.5%), conic-gradient(from 20deg, #dfe3f5, #9aa6ff, #ffd9f0, #dfe3f5, #b8ffe9, #dfe3f5); border: .12em solid #000; }
+.tampa { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 0 50%; }
+.tampa > * { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.t-verso { transform: rotateY(180deg); background: #201d2b; border: .15em solid #000; border-radius: .35em; display: grid; place-items: center; }
+.folha { width: 84%; height: 88%; background: var(--bg); color: var(--fg); border: .12em solid #000; display: grid; place-items: center; text-align: center; padding: 1em; font-family: var(--ff); font-size: 1.7em; line-height: 1.05; box-shadow: 0 .2em .5em rgba(0,0,0,.5); }
+.mao { position: absolute; overflow: visible; pointer-events: none; }
+.mao * { fill: var(--papel); stroke: var(--tinta); stroke-width: 7; stroke-linejoin: round; }
+.mao .punho { fill: var(--rosa); }
+.mao-e { left: -38%; bottom: -46%; width: 80%; }
+.dedao-e { left: -6%; bottom: 3%; width: 30%; }
+.mao-d { right: -62%; top: 30%; width: 86%; }
+.pagina { position: fixed; z-index: 41; display: grid; place-items: center; text-align: center; padding: 16px; overflow: hidden; }
+.pagina b { font-size: clamp(2.4rem, 9vw, 6rem); line-height: 1; font-weight: 400; }
+@media (prefers-reduced-motion: reduce) { .case, .dica { transition: none; } }
+</style>
+
+<div class="topo">
+  <a class="casa" href="index.html" data-t="home">Voltar ao estúdio</a>
+  <button type="button" id="modo" data-t="flat">Ver prateleira</button>
+</div>
+
+<main class="cena" id="cena">
+  <h1 hidden>AcaliGames</h1>
+  <div id="m3d"></div>
+</main>
+
+<p class="dica" id="dica" data-t="hint">Ande pela loja e escolha um jogo.</p>
+<div class="comando" id="comando">
+  <button type="button" class="c-e" data-k="e" data-a="left" aria-label="Virar à esquerda"><svg viewBox="0 0 16 22"><path d="M12 3 4 11l8 8"/></svg></button>
+  <button type="button" class="c-f" data-k="f" data-a="fwd" aria-label="Andar para frente"><svg viewBox="0 0 20 14"><path d="M3 11l7-8 7 8"/></svg></button>
+  <button type="button" class="c-t" data-k="t" data-a="back" aria-label="Andar para trás"><svg viewBox="0 0 20 14"><path d="M3 3l7 8 7-8"/></svg></button>
+  <button type="button" class="c-d" data-k="d" data-a="right" aria-label="Virar à direita"><svg viewBox="0 0 16 22"><path d="M4 3l8 8-8 8"/></svg></button>
+</div>
+
+<script>
+(function () {
+'use strict';
+var T = {
+ pt: { title: 'Jogos · AcaliGames', shop: 'LOCADORA', home: 'Voltar ao estúdio', exit: 'Saída', flat: 'Ver prateleira', walk: 'Andar pela loja', hint: 'Ande pela loja e escolha um jogo.', g_tm: 'Terror e mistério', g_ar: 'Ação e roguelike', g_er: 'Estratégia e RPG', s_now: 'Jogue agora', s_steam: 'Em breve na Steam', s_dev: 'Em desenvolvimento', fwd: 'Andar para frente', back: 'Andar para trás', left: 'Virar à esquerda', right: 'Virar à direita', ch: 'Chapeuzinho' },
+ en: { title: 'Games · AcaliGames', shop: 'GAME RENTAL', home: 'Back to the studio', exit: 'Exit', flat: 'See the shelf', walk: 'Walk the shop', hint: 'Walk around the shop and pick a game.', g_tm: 'Horror and mystery', g_ar: 'Action and roguelike', g_er: 'Strategy and RPG', s_now: 'Play now', s_steam: 'Coming soon to Steam', s_dev: 'In development', fwd: 'Walk forward', back: 'Walk back', left: 'Turn left', right: 'Turn right', ch: 'Little Red Riding Hood' },
+ zh: { title: '游戏 · AcaliGames', shop: '游戏租赁店', home: '返回工作室', exit: '出口', flat: '查看货架', walk: '逛逛店里', hint: '在店里走走，挑一款游戏。', g_tm: '恐怖与悬疑', g_ar: '动作与 Roguelike', g_er: '策略与 RPG', s_now: '立即游玩', s_steam: '即将登陆 Steam', s_dev: '开发中', fwd: '向前走', back: '向后走', left: '向左转', right: '向右转', ch: '小红帽' },
+ es: { title: 'Juegos · AcaliGames', shop: 'VIDEOCLUB', home: 'Volver al estudio', exit: 'Salida', flat: 'Ver el estante', walk: 'Recorrer la tienda', hint: 'Recorre la tienda y elige un juego.', g_tm: 'Terror y misterio', g_ar: 'Acción y roguelike', g_er: 'Estrategia y RPG', s_now: 'Juega ahora', s_steam: 'Próximamente en Steam', s_dev: 'En desarrollo', fwd: 'Avanzar', back: 'Retroceder', left: 'Girar a la izquierda', right: 'Girar a la derecha', ch: 'Caperucita Roja' },
+ de: { title: 'Spiele · AcaliGames', shop: 'VIDEOTHEK', home: 'Zurück zum Studio', exit: 'Ausgang', flat: 'Regal ansehen', walk: 'Durch den Laden gehen', hint: 'Geh durch den Laden und such dir ein Spiel aus.', g_tm: 'Horror und Mystery', g_ar: 'Action und Roguelike', g_er: 'Strategie und RPG', s_now: 'Jetzt spielen', s_steam: 'Bald auf Steam', s_dev: 'In Entwicklung', fwd: 'Vorwärts gehen', back: 'Rückwärts gehen', left: 'Nach links drehen', right: 'Nach rechts drehen', ch: 'Rotkäppchen' },
+ th: { title: 'เกม · AcaliGames', shop: 'ร้านเช่าเกม', home: 'กลับไปที่สตูดิโอ', exit: 'ทางออก', flat: 'ดูชั้นวาง', walk: 'เดินดูในร้าน', hint: 'เดินดูรอบร้านแล้วเลือกเกม', g_tm: 'สยองขวัญและปริศนา', g_ar: 'แอ็กชันและโร้กไลก์', g_er: 'กลยุทธ์และ RPG', s_now: 'เล่นเลย', s_steam: 'เร็ว ๆ นี้บน Steam', s_dev: 'กำลังพัฒนา', fwd: 'เดินหน้า', back: 'ถอยหลัง', left: 'หันซ้าย', right: 'หันขวา', ch: 'หนูน้อยหมวกแดง' },
+ fr: { title: 'Jeux · AcaliGames', shop: 'VIDÉOCLUB', home: 'Retour au studio', exit: 'Sortie', flat: 'Voir l’étagère', walk: 'Visiter la boutique', hint: 'Promenez-vous dans la boutique et choisissez un jeu.', g_tm: 'Horreur et mystère', g_ar: 'Action et roguelike', g_er: 'Stratégie et RPG', s_now: 'Jouer maintenant', s_steam: 'Bientôt sur Steam', s_dev: 'En développement', fwd: 'Avancer', back: 'Reculer', left: 'Tourner à gauche', right: 'Tourner à droite', ch: 'Le Petit Chaperon rouge' },
+ ru: { title: 'Игры · AcaliGames', shop: 'ВИДЕОПРОКАТ', home: 'Назад в студию', exit: 'Выход', flat: 'Показать полку', walk: 'Пройтись по магазину', hint: 'Пройдись по магазину и выбери игру.', g_tm: 'Хоррор и детектив', g_ar: 'Экшен и рогалик', g_er: 'Стратегия и RPG', s_now: 'Играть сейчас', s_steam: 'Скоро в Steam', s_dev: 'В разработке', fwd: 'Идти вперёд', back: 'Идти назад', left: 'Повернуть налево', right: 'Повернуть направо', ch: 'Красная Шапочка' },
+ it: { title: 'Giochi · AcaliGames', shop: 'VIDEOTECA', home: 'Torna allo studio', exit: 'Uscita', flat: 'Vedi lo scaffale', walk: 'Gira per il negozio', hint: 'Gira per il negozio e scegli un gioco.', g_tm: 'Horror e mistero', g_ar: 'Azione e roguelike', g_er: 'Strategia e GDR', s_now: 'Gioca ora', s_steam: 'Presto su Steam', s_dev: 'In sviluppo', fwd: 'Avanti', back: 'Indietro', left: 'Gira a sinistra', right: 'Gira a destra', ch: 'Cappuccetto Rosso' },
+ ja: { title: 'ゲーム · AcaliGames', shop: 'レンタルゲーム店', home: 'スタジオに戻る', exit: '出口', flat: '棚を見る', walk: '店内を歩く', hint: '店内を歩いてゲームを選ぼう。', g_tm: 'ホラーとミステリー', g_ar: 'アクションとローグライク', g_er: 'ストラテジーとRPG', s_now: '今すぐプレイ', s_steam: 'Steamで近日配信', s_dev: '開発中', fwd: '前に進む', back: '後ろに下がる', left: '左を向く', right: '右を向く', ch: '赤ずきん' }
+};
+var lg = 'pt';
+try { var g0 = localStorage.getItem('acali_idioma'); if (g0 && T[g0]) lg = g0; else { var ns = navigator.languages || [navigator.language || 'pt']; for (var i0 = 0; i0 < ns.length; i0++) { var p0 = String(ns[i0]).slice(0, 2).toLowerCase(); if (T[p0]) { lg = p0; break; } } } } catch (e) {}
+var t = T[lg];
+document.documentElement.lang = lg === 'pt' ? 'pt-BR' : lg;
+document.title = t.title;
+
+var JOGOS = [
+ { k: 'ch', h: 'chapeuzinho', n: t.ch, img: 'chapeuzinho-capa.jpg', pos: '15% 50%', bg: '#f3efe6', fg: '#1a1a1a', ff: '"Special Elite", "Courier New", monospace', ts: lg === 'pt' ? '1.7em' : '1.25em', g: 'tm', s: 'now' },
+ { k: 'nq', h: 'nanquim', n: 'Cidade de Nanquim', img: 'nq-capa.jpg', pos: '50% 22%', bg: '#ffe9a3', fg: '#141110', ff: 'Anton, Impact, sans-serif', ts: '1.7em', g: 'tm', s: 'now' },
+ { k: 'sp', h: 'specimens', n: 'SPECIMENS', img: 'specimens-capsule.png', cabe: 1, bg: '#07061a', fg: '#ff9a3c', ff: '"Pixelify Sans", monospace', fw: 700, ts: '1.9em', g: 'ar', s: 'steam' },
+ { k: 'cz', h: 'cinzario', n: 'Cinzário', img: 'cinzario-capa.jpg', cabe: 1, bg: '#14110f', fg: '#e8dcc0', ff: '"IM Fell English SC", Georgia, serif', ts: '2.2em', g: 'ar', s: 'now' },
+ { k: 'tb', h: 'tenebrina', n: 'Tenebrina', img: 'tb-capa.jpg', pos: '70% 50%', bg: '#231925', fg: '#d4a264', ff: '"Pirata One", Georgia, serif', ts: '2.5em', g: 'ar', s: 'dev' },
+ { k: 'rc', h: 'ricordi', n: 'Ricordi', img: 'rc-capa.jpg', bg: '#F5EEDC', fg: '#1C1A21', ff: 'Fredoka, system-ui, sans-serif', fw: 600, ts: '2.5em', g: 'er', s: 'dev' },
+ { k: 'sa', h: 'soulanvil', n: 'Soul Anvil', img: 'sa-capa.jpg', pos: '88% 50%', bg: '#16121f', fg: '#f2c14e', ff: '"Lilita One", system-ui, sans-serif', ts: '2.3em', g: 'er', s: 'dev' }
+];
+// seções: parede E (esquerda), F (fundo), D (direita)
+var SECOES = [ { g: 'tm', p: 'E' }, { g: 'ar', p: 'F' }, { g: 'er', p: 'D' } ];
+var LX = 450, ZF = -1000, ZE = 200, ZS = -450, CHAO = 200, TETO = -240, YS = -20, SW = 620, SH = 440, DIST = 440;
+
+var Q = function (s, r) { return (r || document).querySelector(s); };
+var m3d = Q('#m3d'), cena = Q('#cena'), calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function cria(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function plano(el, w, h, x, y, z, ry, rx) { el.style.width = w + 'px'; el.style.height = h + 'px'; el.dataset.tf = 'translate3d(' + (x - w / 2) + 'px,' + (y - h / 2) + 'px,' + z + 'px) rotateY(' + (ry || 0) + 'deg) rotateX(' + (rx || 0) + 'deg)'; m3d.appendChild(el); return el; }
+function capa(j) { return '<span class="frente"><i>ACALIGAMES</i><img' + (j.cabe ? ' class="cabe"' : '') + ' src="img/' + j.img + '" alt="" draggable="false"><b>' + esc(j.n) + '</b></span>'; }
+function estilo(el, j) { el.style.setProperty('--bg', j.bg); el.style.setProperty('--fg', j.fg); el.style.setProperty('--ff', j.ff); el.style.setProperty('--ts', j.ts); if (j.fw) el.style.setProperty('--fw', j.fw); if (j.pos) el.style.setProperty('--pos', j.pos); }
+
+// ----- textos fixos -----
+document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = t[e.dataset.t]; });
+document.querySelectorAll('[data-a]').forEach(function (e) { e.setAttribute('aria-label', t[e.dataset.a]); });
+
+// ----- monta a loja -----
+SECOES.forEach(function (s) {
+  var sec = cria('section', 'secao'); sec.dataset.p = s.p;
+  sec.appendChild(cria('h2', 'placa', esc(t['g_' + s.g])));
+  var fundo = cria('div', 'fundo'), fila = cria('div', 'fila');
+  JOGOS.filter(function (j) { return j.g === s.g; }).forEach(function (j) {
+    var v = cria('div', 'vaga'), b = cria('button', 'case', '<span class="lado e"></span><span class="lado d"></span>' + capa(j));
+    b.type = 'button'; b.setAttribute('aria-label', j.n + ' · ' + t['s_' + j.s]); estilo(b, j); b._j = j; b._sec = s;
+    v.appendChild(b); v.appendChild(cria('div', 'etq', '<b>' + esc(j.n) + '</b><span class="s-' + j.s + '">' + esc(t['s_' + j.s]) + '</span>'));
+    fila.appendChild(v);
+  });
+  fundo.appendChild(fila); sec.appendChild(fundo); s.el = sec;
+  if (s.p === 'E') plano(sec, SW, SH, -LX, YS, ZS, 90); else if (s.p === 'D') plano(sec, SW, SH, LX, YS, ZS, -90); else plano(sec, SW, SH, 0, YS, ZF, 0);
+});
+(function () {
+  var alt = CHAO - TETO, ym = (CHAO + TETO) / 2, fz = ZS - SW / 2, tz = ZS + SW / 2;
+  [[-LX, 90], [LX, -90]].forEach(function (l) {
+    plano(cria('div', 'deco parede'), fz - ZF + 2, alt, l[0], ym, (fz + ZF) / 2, l[1]);
+    plano(cria('div', 'deco parede'), ZE - tz + 2, alt, l[0], ym, (ZE + tz) / 2, l[1]);
+  });
+  var lf = LX - SW / 2;
+  plano(cria('div', 'deco parede'), lf + 2, alt, -(LX + SW / 2) / 2, ym, ZF, 0);
+  plano(cria('div', 'deco parede'), lf + 2, alt, (LX + SW / 2) / 2, ym, ZF, 0);
+  plano(cria('div', 'deco parede entrada', '<a href="index.html"><span>' + esc(t.exit) + '</span></a>'), LX * 2 + 2, alt, 0, ym, ZE, 180);
+  var i, k, cp = 150, np = Math.round((ZE - ZF) / cp);
+  for (i = 0; i < np; i++) for (k = 0; k < 6; k++) plano(cria('div', 'deco piso'), cp + 1, cp + 1, -LX + cp * (k + .5), CHAO, ZE - cp * (i + .5), 0, 90);
+  for (i = 0; i < 6; i++) for (k = 0; k < 4; k++) plano(cria('div', 'deco teto' + (i % 2 === 1 && (k === 1 || k === 2) ? ' luz' : '')), 226, 201, -LX + 225 * (k + .5), TETO, ZE - 200 * (i + .5), 0, -90);
+  plano(cria('div', 'deco neon', '<img src="img/acaligames.png" alt=""><b>' + esc(t.shop) + '</b>'), 400, 100, 0, TETO + 62, -330, 0);
+})();
+
+// ----- câmera -----
+var cam = { x: 0, z: 60, a: 0 }, P = 700, plano3d = true, ocupado = false, andou = false;
+var hc = /^#cam=(-?[\d.]+),(-?[\d.]+),(-?[\d.]+)$/.exec(location.hash); if (hc) try { sessionStorage.setItem('acali_loja_pos', JSON.stringify({ x: +hc[1], z: +hc[2], a: +hc[3] })); } catch (e) {}
+try { var sv = JSON.parse(sessionStorage.getItem('acali_loja_pos') || 'null'); if (sv && isFinite(sv.x + sv.z + sv.a)) cam = { x: sv.x, z: sv.z, a: sv.a }; } catch (e) {}
+function lim(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function mede() { P = Math.max(.56 * innerHeight, .85 * Math.min(innerHeight, innerWidth * 1.2)); cena.style.perspective = P + 'px'; }
+function pinta() { m3d.style.transform = 'translateZ(' + P.toFixed(1) + 'px) rotateY(' + cam.a.toFixed(2) + 'deg) translate3d(' + (-cam.x).toFixed(1) + 'px,0px,' + (-cam.z).toFixed(1) + 'px)'; }
+function anda(d) { var r = cam.a * Math.PI / 180; cam.x = lim(cam.x + Math.sin(r) * d, -(LX - 180), LX - 180); cam.z = lim(cam.z - Math.cos(r) * d, ZF + 200, ZE - 120); }
+function moveu() { if (!andou) { andou = true; Q('#dica').classList.add('some'); } }
+
+function modo(tresD) {
+  plano3d = tresD; document.body.classList.toggle('plano', !tresD);
+  Array.prototype.forEach.call(m3d.children, function (e) { e.style.transform = tresD ? e.dataset.tf : ''; if (!tresD && !e.classList.contains('deco')) { e.style.width = ''; e.style.height = ''; } else if (tresD && e.classList.contains('secao')) { e.style.width = SW + 'px'; e.style.height = SH + 'px'; } });
+  Q('#modo').textContent = tresD ? t.flat : t.walk;
+  if (tresD) { mede(); pinta(); scrollTo(0, 0); } else { cena.style.perspective = ''; m3d.style.transform = ''; }
+}
+
+// teclado, botões e arrasto
+var tecla = { f: 0, t: 0, e: 0, d: 0 };
+var MAPA = { ArrowUp: 'f', KeyW: 'f', ArrowDown: 't', KeyS: 't', ArrowLeft: 'e', KeyA: 'e', ArrowRight: 'd', KeyD: 'd' };
+addEventListener('keydown', function (ev) { var k = MAPA[ev.code]; if (!k || !plano3d || ev.ctrlKey || ev.metaKey || ev.altKey) return; tecla[k] = 1; ev.preventDefault(); });
+addEventListener('keyup', function (ev) { var k = MAPA[ev.code]; if (k) tecla[k] = 0; });
+addEventListener('blur', function () { tecla = { f: 0, t: 0, e: 0, d: 0 }; });
+Array.prototype.forEach.call(Q('#comando').children, function (b) {
+  var k = b.dataset.k, solta = function () { tecla[k] = 0; b.classList.remove('on'); };
+  b.addEventListener('pointerdown', function (ev) { ev.preventDefault(); tecla[k] = 1; b.classList.add('on'); try { b.setPointerCapture(ev.pointerId); } catch (e) {} });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { b.addEventListener(n, solta); });
+  b.addEventListener('keydown', function (ev) { if (ev.key === ' ' || ev.key === 'Enter') { tecla[k] = 1; ev.preventDefault(); } });
+  b.addEventListener('keyup', function (ev) { if (ev.key === ' ' || ev.key === 'Enter') tecla[k] = 0; });
+  b.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+});
+var arr = null, arrastou = false;
+cena.addEventListener('pointerdown', function (ev) { if (!plano3d || ocupado || (ev.button && ev.button !== 0)) return; arr = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, on: false }; arrastou = false; });
+addEventListener('pointermove', function (ev) {
+  if (!arr || ev.pointerId !== arr.id) return;
+  var dx = ev.clientX - arr.x, dy = ev.clientY - arr.y;
+  if (!arr.on) { if (Math.abs(dx) + Math.abs(dy) < 8) return; arr.on = true; arrastou = true; cena.classList.add('arrastando'); }
+  arr.x = ev.clientX; arr.y = ev.clientY; cam.a += dx * 0.22; anda(-dy * 1.6); moveu(); pinta();
+});
+function soltaArr(ev) { if (arr && ev.pointerId === arr.id) { arr = null; cena.classList.remove('arrastando'); } }
+addEventListener('pointerup', soltaArr); addEventListener('pointercancel', soltaArr);
+cena.addEventListener('click', function (ev) { if (arrastou) { ev.preventDefault(); ev.stopPropagation(); arrastou = false; } }, true);
+
+var antes = 0;
+function quadro(ag) {
+  var dt = Math.min(.05, (ag - antes) / 1000 || 0); antes = ag;
+  if (plano3d && !ocupado) {
+    var v = tecla.f - tecla.t, g = tecla.d - tecla.e;
+    if (v || g) { cam.a += g * 100 * dt; anda(v * 460 * dt); moveu(); pinta(); }
+  }
+  requestAnimationFrame(quadro);
+}
+
+// vai andando até ficar de frente para um case
+function alvo(b) {
+  var off = b.offsetWidth / 2 - SW / 2, e = b; while (e && e !== b._sec.el) { off += e.offsetLeft; e = e.offsetParent; }
+  var p = b._sec.p;
+  if (p === 'E') return { x: -LX + DIST, z: ZS - off, a: -90 };
+  if (p === 'D') return { x: LX - DIST, z: ZS + off, a: 90 };
+  return { x: off, z: ZF + DIST, a: 0 };
+}
+function caminha(al, ms) {
+  return new Promise(function (ok) {
+    var de = { x: cam.x, z: cam.z, a: cam.a }, da = ((al.a - de.a) % 360 + 540) % 360 - 180, t0 = performance.now();
+    if (calmo || ms <= 0) { cam = { x: al.x, z: al.z, a: de.a + da }; pinta(); return ok(); }
+    (function passo(ag) {
+      var q = lim((ag - t0) / ms, 0, 1), s = q < .5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2;
+      cam.x = de.x + (al.x - de.x) * s; cam.z = de.z + (al.z - de.z) * s; cam.a = de.a + da * s; pinta();
+      if (q < 1) requestAnimationFrame(passo); else ok();
+    })(t0);
+  });
+}
+function espera(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+function fim(an) { return an.finished.catch(function () {}); }
+
+var MAO_E = '<svg class="mao mao-e" viewBox="0 0 240 300" aria-hidden="true"><rect class="punho" x="70" y="170" width="110" height="160" rx="22" transform="rotate(24 125 250)"/><rect x="40" y="30" width="170" height="190" rx="60" transform="rotate(24 125 125)"/></svg>';
+var DEDAO_E = '<svg class="mao dedao-e" viewBox="0 0 90 150" aria-hidden="true"><rect x="16" y="10" width="54" height="130" rx="27" transform="rotate(28 43 75)"/></svg>';
+var MAO_D = '<svg class="mao mao-d" viewBox="0 0 300 220" aria-hidden="true"><rect class="punho" x="190" y="70" width="170" height="104" rx="22" transform="rotate(14 250 120)"/><rect x="70" y="30" width="170" height="170" rx="58"/><rect x="6" y="52" width="130" height="52" rx="26" transform="rotate(-10 70 78)"/></svg>';
+
+function ir(j) { try { sessionStorage.setItem('acali_loja_pos', JSON.stringify(cam)); sessionStorage.setItem('acali_da_loja', '1'); } catch (e) {} location.href = 'index.html#mundo-' + j.h; }
+
+function pega(b) {
+  if (ocupado) return; ocupado = true;
+  var j = b._j;
+  (plano3d ? caminha(alvo(b), 650) : Promise.resolve()).then(function () {
+    if (calmo) return ir(j);
+    b.classList.add('saindo');
+    return espera(300).then(function () {
+      var r = b.getBoundingClientRect();
+      var ov = cria('div', 'pegar'), gr = cria('div', 'grupo', MAO_E + '<div class="estojo"><div class="bandeja"><i class="disco"></i></div><div class="tampa">' + capa(j) + '<div class="t-verso"><div class="folha">' + esc(j.n) + '</div></div></div></div>' + DEDAO_E + MAO_D);
+      estilo(gr, j); Q('.frente', gr).classList.add('t-frente'); ov.appendChild(gr); document.body.appendChild(ov);
+      var pulou = false; ov.addEventListener('click', function () { pulou = true; ir(j); });
+      var gq = gr.getBoundingClientRect(), W = gq.width;
+      var de = 'translate(' + (r.left + r.width / 2 - gq.left - W / 2) + 'px,' + (r.top + r.height / 2 - gq.top - gq.height / 2) + 'px) scale(' + (r.height / gq.height) + ') rotate(0deg)';
+      var maoE = Q('.mao-e', gr), dedE = Q('.dedao-e', gr), maoD = Q('.mao-d', gr), tampa = Q('.tampa', gr);
+      gr.style.transform = de; maoD.style.opacity = 0; b.classList.add('fora');
+      var O = { duration: 380, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' };
+      // 1) a mão sobe e segura o case na prateleira
+      maoE.animate([{ transform: 'translate(-10%, 320%)' }, { transform: 'none' }], O);
+      return fim(dedE.animate([{ transform: 'translate(-40%, 900%)' }, { transform: 'none' }], O)).then(function () {
+        // 2) puxa para perto
+        ov.animate([{ background: 'rgba(0,0,0,0)' }, { background: 'rgba(0,0,0,.6)' }], { duration: 550, fill: 'both' });
+        return fim(gr.animate([{ transform: de }, { transform: 'translate(0,0) scale(1) rotate(-2deg)' }], { duration: 600, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'both' }));
+      }).then(function () {
+        // 3) a outra mão chega
+        maoD.style.opacity = 1;
+        return fim(maoD.animate([{ transform: 'translate(130%, 40%)' }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' }));
+      }).then(function () {
+        // 4) e abre a tampa
+        var D = { duration: 820, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'both' };
+        gr.animate([{ transform: 'translate(0,0) scale(1) rotate(-2deg)' }, { transform: 'translate(' + W / 2 + 'px,0) scale(1) rotate(0deg)' }], D);
+        maoD.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(-70%, -6%)', opacity: 1, offset: .45 }, { transform: 'translate(-170%, 30%)', opacity: 0 }], D);
+        return fim(tampa.animate([{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-172deg)' }], D));
+      }).then(function () { return espera(160); }).then(function () {
+        // 5) a página sai de dentro e toma a tela
+        if (pulou) return;
+        var fo = Q('.folha', gr), fr = fo.getBoundingClientRect(); fo.style.color = 'transparent';
+        var pg = cria('div', 'pagina', '<b>' + esc(j.n) + '</b>');
+        pg.style.background = j.bg; pg.style.color = j.fg; pg.style.fontFamily = j.ff; ov.appendChild(pg);
+        return fim(pg.animate([{ left: fr.left + 'px', top: fr.top + 'px', width: fr.width + 'px', height: fr.height + 'px', opacity: .2 }, { left: fr.left + 'px', top: (fr.top - fr.height * .25) + 'px', width: fr.width + 'px', height: fr.height + 'px', opacity: 1, offset: .3 }, { left: '0px', top: '0px', width: innerWidth + 'px', height: innerHeight + 'px', opacity: 1 }], { duration: 760, easing: 'cubic-bezier(.6,0,.3,1)', fill: 'both' }));
+      }).then(function () { if (!pulou) ir(j); });
+    });
+  });
+}
+m3d.addEventListener('click', function (ev) { var b = ev.target.closest('.case'); if (b) pega(b); });
+m3d.addEventListener('focusin', function (ev) { var b = ev.target.closest('.case'); if (b && plano3d && !ocupado && b.matches(':focus-visible')) { moveu(); caminha(alvo(b), 450); } });
+// ao voltar pelo botão do navegador, a página pode vir do cache com o case fora da prateleira
+addEventListener('pageshow', function (ev) { if (!ev.persisted) return; ocupado = false; document.querySelectorAll('.pegar').forEach(function (e) { e.remove(); }); document.querySelectorAll('.case').forEach(function (c) { c.classList.remove('saindo', 'fora'); }); });
+
+Q('#modo').addEventListener('click', function () { modo(!plano3d); });
+addEventListener('resize', function () { if (plano3d) { mede(); pinta(); } });
+modo(!calmo);
+var hp = /^#pega-(\w+)$/.exec(location.hash); if (hp) setTimeout(function () { var bs = document.querySelectorAll('.case'); for (var i = 0; i < bs.length; i++) if (bs[i]._j.k === hp[1]) pega(bs[i]); }, 300);
+requestAnimationFrame(quadro);
+})();
+</script>
+</html>
