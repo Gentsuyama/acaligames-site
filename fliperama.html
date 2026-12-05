@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fliperama · AcaliGames</title>
+<link rel="icon" type="image/png" href="img/favicon-64.png">
+<link rel="apple-touch-icon" href="img/icone-180.png">
+<link rel="canonical" href="https://acaligames.com.br/fliperama.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://acaligames.com.br/fliperama.html">
+<meta property="og:title" content="Fliperama · AcaliGames">
+<meta property="og:description" content="O fliperama da locadora da AcaliGames: escolha um jogo e jogue aqui mesmo.">
+<meta property="og:image" content="https://acaligames.com.br/img/compartilhar-1200x630.png">
+<meta name="theme-color" content="#0d1130">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+Thai:wght@400;600&family=Noto+Sans+JP:wght@500;700&display=swap">
+<style>
+:root { --tinta: #15122b; --papel: #f4f1ea; --amarelo: #ffd23f; --rosa: #ff4f9a; --ciano: #4be3d0; --gabinete: #17133a;
+  --cjk: "Noto Sans SC", "Noto Sans Thai", "Noto Sans JP", "Microsoft YaHei", "Leelawadee UI", "Yu Gothic UI", sans-serif;
+  --f-texto: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif, var(--cjk);
+  --f-pixel: "Pixelify Sans", "Courier New", monospace, var(--cjk); }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: #05040f; color: var(--papel); font-family: var(--f-texto); overflow: hidden; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--ciano); outline-offset: 3px; }
+
+.maquina { height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: linear-gradient(#211b52, var(--gabinete) 30%, #0e0b26); }
+
+/* letreiro de cima */
+.letreiro { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px;
+  padding: max(6px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) 6px max(14px, env(safe-area-inset-left, 0px)); border-bottom: 3px solid #0a0820; }
+.letreiro a { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; font-size: .9rem; padding: 6px 2px; white-space: nowrap; }
+.letreiro a::before { content: ""; width: 8px; height: 8px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: 45deg; }
+.letreiro strong { font: 700 1.25rem/1 var(--f-pixel); letter-spacing: .12em; color: var(--ciano); text-shadow: 0 0 10px rgba(75,227,208,.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.letreiro strong span { color: var(--rosa); text-shadow: 0 0 10px rgba(255,79,154,.7); }
+.letreiro .vazio { width: 1px; }
+@media (max-width: 560px) { .letreiro strong { font-size: 1rem; letter-spacing: .06em; } .letreiro a b { display: none; } }
+
+/* a tela */
+.moldura { flex: 1; min-height: 0; padding: 8px max(8px, env(safe-area-inset-right, 0px)) 8px max(8px, env(safe-area-inset-left, 0px)); display: flex; }
+.visor { position: relative; flex: 1; min-width: 0; background: #07061a; border: 5px solid #05040f; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 2px #3a3170, inset 0 0 60px rgba(0,0,0,.8); }
+.visor.liga { animation: liga .55s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes liga { 0% { transform: scale(1, .01); filter: brightness(4); } 55% { transform: scale(1, .01); filter: brightness(4); } 100% { transform: none; filter: none; } }
+.visor iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+.carrega { position: absolute; inset: 0; display: grid; place-items: center; font: 700 1.3rem var(--f-pixel); color: var(--amarelo); }
+
+.menu { position: absolute; inset: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 28px 16px;
+  background: repeating-linear-gradient(rgba(255,255,255,.035) 0 2px, transparent 2px 4px), radial-gradient(ellipse at 50% 30%, #1d1759, #07061a 75%); }
+.menu h1 { margin: 0; font: 700 clamp(1.5rem, 4.6vw, 2.6rem)/1.1 var(--f-pixel); color: var(--amarelo); text-shadow: 3px 3px 0 #a3336a; text-align: center; text-wrap: balance; }
+.jogos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
+.jogos button, .jogos .breve { width: min(300px, 78vw); display: flex; flex-direction: column; padding: 0; border: 4px solid var(--papel); border-radius: 8px; background: #0d0b24; overflow: hidden; text-align: center; }
+.jogos button { cursor: pointer; box-shadow: 0 0 0 4px var(--rosa), 0 0 30px rgba(255,79,154,.5); animation: pisca 1.1s steps(2) infinite; }
+@keyframes pisca { 50% { box-shadow: 0 0 0 4px var(--amarelo), 0 0 30px rgba(255,210,63,.5); } }
+.jogos img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: 15% 50%; display: block; }
+.jogos b { font: 700 1.35rem/1.1 var(--f-pixel); padding: 12px 10px 4px; }
+.jogos i { font: 700 1rem/1 var(--f-pixel); font-style: normal; color: var(--amarelo); padding: 4px 10px 14px; }
+.jogos .breve { border-style: dashed; border-color: #4a4380; color: #8f88c2; justify-content: center; min-height: 150px; padding: 16px; font: 500 1.05rem/1.3 var(--f-pixel); }
+
+/* painel de comando */
+.painel { flex: none; display: flex; align-items: center; justify-content: center; gap: clamp(12px, 4vw, 44px); min-height: 92px;
+  padding: 10px max(14px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
+  background: linear-gradient(#2a2360, #151137); border-top: 4px solid #0a0820; box-shadow: inset 0 3px 0 rgba(255,255,255,.12); }
+.alavanca { flex: none; width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle, #0a0820 0 34%, #2f2870 36% 100%); border: 3px solid #0a0820; display: grid; place-items: center; }
+.alavanca i { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9cc6, var(--rosa) 55%, #a3225f); border: 3px solid #0a0820; box-shadow: 0 4px 0 rgba(0,0,0,.5); transition: translate .1s; }
+.botoes { display: flex; gap: clamp(10px, 3vw, 26px); align-items: flex-start; }
+.bt { background: none; border: 0; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 62px; -webkit-tap-highlight-color: transparent; }
+.bt::before { content: ""; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 35% 28%, rgba(255,255,255,.75), var(--c) 45%); border: 3px solid #0a0820; box-shadow: 0 6px 0 var(--s), 0 6px 0 3px #0a0820; }
+.bt:active::before, .bt.on::before { translate: 0 5px; box-shadow: 0 1px 0 var(--s), 0 1px 0 3px #0a0820; }
+.bt span { font: 600 .78rem/1.1 var(--f-texto); text-align: center; max-width: 92px; }
+.bt-a { --c: var(--amarelo); --s: #a67f00; } .bt-b { --c: var(--rosa); --s: #a3225f; } .bt-c { --c: var(--ciano); --s: #1f8f82; }
+.dica { margin: 0; font-size: .82rem; color: #b9b3e6; max-width: 250px; line-height: 1.35; }
+@media (max-width: 760px) { .dica { display: none; } .painel { min-height: 84px; } .alavanca { width: 54px; height: 54px; } .alavanca i { width: 26px; height: 26px; } }
+@media (max-height: 430px) { .painel { min-height: 62px; padding-top: 4px; } .bt::before { width: 32px; height: 32px; } .alavanca { width: 44px; height: 44px; } .alavanca i { width: 20px; height: 20px; } .letreiro { min-height: 34px; } }
+@media (prefers-reduced-motion: reduce) { .visor.liga, .jogos button { animation: none; } }
+</style>
+
+<div class="maquina">
+  <header class="letreiro">
+    <a href="jogos.html" id="sair"><b data-t="sair">Voltar à locadora</b></a>
+    <strong>ACALI<span>GAMES</span> ARCADE</strong>
+    <i class="vazio"></i>
+  </header>
+  <main class="moldura">
+    <div class="visor liga" id="visor">
+      <div class="menu" id="menu">
+        <h1 data-t="escolha">Escolha um jogo</h1>
+        <ul class="jogos" id="jogos"></ul>
+      </div>
+    </div>
+  </main>
+  <footer class="painel">
+    <div class="alavanca" aria-hidden="true"><i id="bola"></i></div>
+    <div class="botoes">
+      <button type="button" class="bt bt-a" id="ba"><span></span></button>
+      <button type="button" class="bt bt-b" id="bb"><span data-t="lista">Jogos</span></button>
+      <button type="button" class="bt bt-c" id="bc"><span data-t="cheia">Tela cheia</span></button>
+    </div>
+    <p class="dica" id="dica"></p>
+  </footer>
+</div>
+
+<script>
+(function () {
+'use strict';
+var T = {
+ pt: { tit: 'Fliperama', sair: 'Voltar à locadora', escolha: 'Escolha um jogo', jogar: 'Jogar', lista: 'Jogos', cheia: 'Tela cheia', reini: 'Reiniciar', breve: 'Mais jogos em breve', carrega: 'Carregando…', d_menu: 'Aperte o botão amarelo ou Enter para jogar.', d_jogo: 'Clique na tela para o jogo receber o teclado. No celular, toque na tela.' },
+ en: { tit: 'Arcade', sair: 'Back to the rental store', escolha: 'Pick a game', jogar: 'Play', lista: 'Games', cheia: 'Full screen', reini: 'Restart', breve: 'More games coming soon', carrega: 'Loading…', d_menu: 'Press the yellow button or Enter to play.', d_jogo: 'Click the screen so the game gets the keyboard. On a phone, tap the screen.' },
+ zh: { tit: '街机', sair: '返回租赁店', escolha: '选择游戏', jogar: '开始', lista: '游戏', cheia: '全屏', reini: '重新开始', breve: '更多游戏即将上线', carrega: '加载中…', d_menu: '按黄色按钮或回车键开始。', d_jogo: '点击屏幕，让游戏接收键盘输入。手机上请直接触摸屏幕。' },
+ es: { tit: 'Arcade', sair: 'Volver al videoclub', escolha: 'Elige un juego', jogar: 'Jugar', lista: 'Juegos', cheia: 'Pantalla completa', reini: 'Reiniciar', breve: 'Pronto habrá más juegos', carrega: 'Cargando…', d_menu: 'Pulsa el botón amarillo o Enter para jugar.', d_jogo: 'Haz clic en la pantalla para que el juego reciba el teclado. En el móvil, toca la pantalla.' },
+ de: { tit: 'Spielautomat', sair: 'Zurück zur Videothek', escolha: 'Wähle ein Spiel', jogar: 'Spielen', lista: 'Spiele', cheia: 'Vollbild', reini: 'Neu starten', breve: 'Bald gibt es mehr Spiele', carrega: 'Lädt…', d_menu: 'Drücke den gelben Knopf oder Enter, um zu spielen.', d_jogo: 'Klicke auf den Bildschirm, damit das Spiel die Tastatur bekommt. Auf dem Handy: Bildschirm antippen.' },
+ th: { tit: 'ตู้เกม', sair: 'กลับไปร้านเช่า', escolha: 'เลือกเกม', jogar: 'เล่น', lista: 'เกม', cheia: 'เต็มจอ', reini: 'เริ่มใหม่', breve: 'เกมอื่น ๆ กำลังจะมา', carrega: 'กำลังโหลด…', d_menu: 'กดปุ่มสีเหลืองหรือ Enter เพื่อเล่น', d_jogo: 'คลิกที่จอเพื่อให้เกมรับคีย์บอร์ด บนมือถือให้แตะที่จอ' },
+ fr: { tit: 'Borne d’arcade', sair: 'Retour au vidéoclub', escolha: 'Choisissez un jeu', jogar: 'Jouer', lista: 'Jeux', cheia: 'Plein écran', reini: 'Recommencer', breve: 'D’autres jeux arrivent bientôt', carrega: 'Chargement…', d_menu: 'Appuyez sur le bouton jaune ou sur Entrée pour jouer.', d_jogo: 'Cliquez sur l’écran pour que le jeu reçoive le clavier. Sur téléphone, touchez l’écran.' },
+ ru: { tit: 'Игровой автомат', sair: 'Назад в прокат', escolha: 'Выберите игру', jogar: 'Играть', lista: 'Игры', cheia: 'Во весь экран', reini: 'Начать заново', breve: 'Скоро будут новые игры', carrega: 'Загрузка…', d_menu: 'Нажмите жёлтую кнопку или Enter, чтобы играть.', d_jogo: 'Щёлкните по экрану, чтобы игра получила клавиатуру. На телефоне коснитесь экрана.' },
+ it: { tit: 'Cabinato', sair: 'Torna alla videoteca', escolha: 'Scegli un gioco', jogar: 'Gioca', lista: 'Giochi', cheia: 'Schermo intero', reini: 'Ricomincia', breve: 'Presto altri giochi', carrega: 'Caricamento…', d_menu: 'Premi il pulsante giallo o Invio per giocare.', d_jogo: 'Clicca sullo schermo perché il gioco riceva la tastiera. Sul telefono, tocca lo schermo.' },
+ ja: { tit: 'アーケード', sair: 'レンタル店に戻る', escolha: 'ゲームを選ぶ', jogar: 'プレイ', lista: 'ゲーム', cheia: '全画面', reini: 'やり直す', breve: 'ゲームは今後追加予定', carrega: '読み込み中…', d_menu: '黄色のボタンか Enter でプレイ。', d_jogo: '画面をクリックするとキーボードで操作できます。スマホでは画面をタップ。' }
+};
+var CH = {"pt": "Chapeuzinho", "en": "Little Red Riding Hood", "zh": "小红帽", "es": "Caperucita Roja", "de": "Rotkäppchen", "th": "หนูน้อยหมวกแดง", "fr": "Le Petit Chaperon rouge", "ru": "Красная Шапочка", "it": "Cappuccetto Rosso", "ja": "赤ずきん"};
+var lg = 'pt';
+try { var g0 = localStorage.getItem('acali_idioma'); if (g0 && T[g0]) lg = g0; else { var ns = navigator.languages || [navigator.language || 'pt']; for (var i0 = 0; i0 < ns.length; i0++) { var p0 = String(ns[i0]).slice(0, 2).toLowerCase(); if (T[p0]) { lg = p0; break; } } } } catch (e) {}
+var t = T[lg];
+document.documentElement.lang = lg === 'pt' ? 'pt-BR' : lg;
+document.title = t.tit + ' · AcaliGames';
+document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = t[e.dataset.t]; });
+
+// Os jogos da máquina. Para colocar outro, basta mais uma linha: nome, capa e o endereço onde ele roda no navegador.
+var JOGOS = [ { n: CH[lg] || CH.pt, img: 'img/chapeuzinho-capa.jpg', url: 'https://gentsuyama.github.io/chapeuzinho-demo/' } ];
+
+var Q = function (s) { return document.querySelector(s); }, visor = Q('#visor'), menu = Q('#menu'), ba = Q('#ba'), sel = 0, quadro = null, botoesJogo = [];
+function rotulos() { ba.firstChild.textContent = quadro ? t.reini : t.jogar; Q('#dica').textContent = quadro ? t.d_jogo : t.d_menu; }
+
+JOGOS.forEach(function (j, i) {
+  var li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
+  var im = document.createElement('img'); im.src = j.img; im.alt = ''; b.appendChild(im);
+  var nome = document.createElement('b'); nome.textContent = j.n; b.appendChild(nome);
+  var ir = document.createElement('i'); ir.textContent = '▶ ' + t.jogar; b.appendChild(ir);
+  b.addEventListener('click', function () { joga(i); }); b.addEventListener('focus', function () { sel = i; });
+  li.appendChild(b); Q('#jogos').appendChild(li); botoesJogo.push(b);
+});
+var breve = document.createElement('li'); breve.className = 'breve'; breve.textContent = t.breve; Q('#jogos').appendChild(breve);
+
+function joga(i) {
+  var j = JOGOS[i]; if (!j) return; sai();
+  var c = document.createElement('div'); c.className = 'carrega'; c.textContent = t.carrega; visor.appendChild(c);
+  quadro = document.createElement('iframe'); quadro.title = j.n; quadro.allow = 'fullscreen; autoplay; gamepad'; quadro.src = j.url;
+  quadro.addEventListener('load', function () { c.remove(); try { quadro.focus(); } catch (e) {} });
+  visor.appendChild(quadro); menu.hidden = true; quadro._i = i; rotulos();
+}
+function sai() { if (quadro) { quadro.remove(); quadro = null; } visor.querySelectorAll('.carrega').forEach(function (e) { e.remove(); }); menu.hidden = false; rotulos(); }
+
+ba.addEventListener('click', function () { joga(quadro ? quadro._i : sel); });
+Q('#bb').addEventListener('click', function () { sai(); if (botoesJogo[sel]) botoesJogo[sel].focus(); });
+var raiz = document.documentElement, pedeCheia = raiz.requestFullscreen || raiz.webkitRequestFullscreen;
+if (!pedeCheia) Q('#bc').hidden = true;
+Q('#bc').addEventListener('click', function () {
+  if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else { try { var p = pedeCheia.call(raiz); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+});
+
+// no menu, o teclado funciona como a alavanca e o botão; com o jogo aberto as teclas são dele
+var bola = Q('#bola');
+addEventListener('keydown', function (ev) {
+  if (quadro) return;
+  var d = { ArrowLeft: [-9, 0, -1], ArrowRight: [9, 0, 1], ArrowUp: [0, -9, -1], ArrowDown: [0, 9, 1], KeyA: [-9, 0, -1], KeyD: [9, 0, 1], KeyW: [0, -9, -1], KeyS: [0, 9, 1] }[ev.code];
+  if (d) { bola.style.translate = d[0] + 'px ' + d[1] + 'px'; sel = (sel + d[2] + JOGOS.length) % JOGOS.length; botoesJogo[sel].focus(); ev.preventDefault(); }
+  else if ((ev.code === 'Enter' || ev.code === 'Space') && document.activeElement === document.body) { ba.classList.add('on'); joga(sel); ev.preventDefault(); }
+});
+addEventListener('keyup', function () { bola.style.translate = ''; ba.classList.remove('on'); });
+
+// quem sai volta para a frente da máquina, dentro da locadora
+try { sessionStorage.setItem('acali_loja_pos', JSON.stringify({ x: -2.2, z: .92, yaw: -Math.PI / 2, pitch: -.12 })); } catch (e) {}
+rotulos();
+})();
+</script>
+</html>
