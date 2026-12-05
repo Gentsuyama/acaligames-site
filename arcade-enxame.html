@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Enxame · AcaliGames Arcade</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap">
+<style>html, body { height: 100%; margin: 0; background: #000; overflow: hidden; } body { display: grid; place-items: center; } canvas { image-rendering: pixelated; touch-action: none; display: block; }</style>
+<body>
+<script src="arcade.js"></script>
+<script>
+'use strict';
+// ENXAME: a nave gira, acelera e atira; cada esporo acertado se parte em dois menores.
+var nave, tiros, esp, onda, cad, morto, estrelas = [];
+for (var i = 0; i < 50; i++) estrelas.push([Math.random() * 320, 14 + Math.random() * 226, Math.random() < .2]);
+function enr(o) { o.x = (o.x + 320) % 320; if (o.y < 13) o.y += 227; else if (o.y > 240) o.y -= 227; }
+function novaOnda() { onda++; for (var i = 0; i < 2 + onda; i++) { var a = Math.random() * 6.283, d = 90 + Math.random() * 60; esp.push({ x: 160 + Math.cos(a) * d * 1.3, y: 126 + Math.sin(a) * d, vx: (Math.random() - .5) * (30 + onda * 4), vy: (Math.random() - .5) * (30 + onda * 4), r: 16, g: Math.random() * 6 }); } }
+function centro() { nave = { x: 160, y: 126, vx: 0, vy: 0, a: -Math.PI / 2, imune: 2.5 }; }
+Arcade({ id: 'enxame', nome: 'Enxame', cor: '#b8a2ff',
+  inicia: function (A) { A.vidas = 3; tiros = []; esp = []; onda = 0; cad = 0; morto = 0; centro(); novaOnda(); },
+  passo: function (A, dt) {
+    if (morto > 0) { morto -= dt; if (morto <= 0) { if (A.vidas <= 0) { A.fim(); return; } centro(); } }
+    else {
+      if (A.tec.esq) nave.a -= 4.2 * dt; if (A.tec.dir) nave.a += 4.2 * dt;
+      nave.motor = !!A.tec.cima; if (nave.motor) { nave.vx += Math.cos(nave.a) * 150 * dt; nave.vy += Math.sin(nave.a) * 150 * dt; }
+      var f = Math.pow(.55, dt); nave.vx *= f; nave.vy *= f; nave.x += nave.vx * dt; nave.y += nave.vy * dt; enr(nave); nave.imune = Math.max(0, nave.imune - dt);
+      cad -= dt; if ((A.apertou('A') || (A.tec.A && cad <= 0)) && tiros.length < 5) { cad = .22; tiros.push({ x: nave.x + Math.cos(nave.a) * 8, y: nave.y + Math.sin(nave.a) * 8, vx: Math.cos(nave.a) * 230, vy: Math.sin(nave.a) * 230, t: .85 }); }
+    }
+    tiros.forEach(function (b) { b.x += b.vx * dt; b.y += b.vy * dt; b.t -= dt; enr(b); });
+    esp.forEach(function (e) { e.x += e.vx * dt; e.y += e.vy * dt; e.g += dt; enr(e); });
+    tiros.forEach(function (b) { esp.forEach(function (e) {
+      if (b.t > 0 && !e.fora && Math.hypot(b.x - e.x, b.y - e.y) < e.r) { b.t = 0; e.fora = true; A.pontos += e.r > 12 ? 20 : e.r > 7 ? 50 : 100;
+        if (e.r > 6) for (var k = 0; k < 2; k++) { var a = Math.random() * 6.283, v = 40 + Math.random() * 35 + onda * 3; esp.push({ x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: e.r > 12 ? 10 : 5, g: Math.random() * 6 }); } }
+    }); });
+    tiros = tiros.filter(function (b) { return b.t > 0; }); esp = esp.filter(function (e) { return !e.fora; });
+    if (morto <= 0 && !nave.imune) esp.some(function (e) { if (Math.hypot(nave.x - e.x, nave.y - e.y) < e.r + 4) { A.vidas--; morto = 1.2; return true; } });
+    if (!esp.length) { A.pontos += 250; novaOnda(); }
+  },
+  desenha: function (A, t) {
+    var c = A.c; c.fillStyle = '#07061a'; c.fillRect(0, 0, A.W, A.H);
+    estrelas.forEach(function (s) { c.fillStyle = s[2] ? '#fff' : '#4a4380'; c.fillRect(s[0] | 0, s[1] | 0, 1, 1); });
+    esp.forEach(function (e) {
+      c.fillStyle = '#5b2c8f'; c.beginPath(); for (var i = 0; i < 8; i++) { var a = i * .785 + e.g * .4, r = e.r * (i % 2 ? .82 : 1.05); c.lineTo(Math.round(e.x + Math.cos(a) * r), Math.round(e.y + Math.sin(a) * r)); } c.fill();
+      c.fillStyle = '#b8a2ff'; c.fillRect(Math.round(e.x - e.r * .35), Math.round(e.y - e.r * .35), Math.max(2, e.r * .35 | 0), Math.max(2, e.r * .35 | 0));
+      c.fillStyle = '#2c1350'; c.fillRect(Math.round(e.x + e.r * .15), Math.round(e.y + e.r * .1), Math.max(1, e.r * .25 | 0), Math.max(1, e.r * .25 | 0));
+    });
+    c.fillStyle = '#ffd23f'; tiros.forEach(function (b) { c.fillRect(Math.round(b.x) - 1, Math.round(b.y) - 1, 2, 2); });
+    if (morto > 0) { c.fillStyle = '#ff9a3c'; for (var i = 0; i < 8; i++) { var d = (1.2 - morto) * 30; c.fillRect(Math.round(nave.x + Math.cos(i * .785) * d), Math.round(nave.y + Math.sin(i * .785) * d), 2, 2); } }
+    else if (!nave.imune || Math.floor(t * 12) % 2) {
+      c.save(); c.translate(Math.round(nave.x), Math.round(nave.y)); c.rotate(nave.a);
+      if (nave.motor && Math.floor(t * 20) % 2) { c.fillStyle = '#ff9a3c'; c.fillRect(-11, -2, 5, 4); }
+      c.fillStyle = '#f4f1ea'; c.beginPath(); c.moveTo(9, 0); c.lineTo(-6, -6); c.lineTo(-3, 0); c.lineTo(-6, 6); c.fill(); c.fillStyle = '#ff9a3c'; c.fillRect(-4, -2, 4, 4); c.fillStyle = '#4be3d0'; c.fillRect(1, -1, 3, 2); c.restore();
+    }
+  } });
+</script>
+</html>

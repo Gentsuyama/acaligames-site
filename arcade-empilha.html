@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Empilha · AcaliGames Arcade</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap">
+<style>html, body { height: 100%; margin: 0; background: #000; overflow: hidden; } body { display: grid; place-items: center; } canvas { image-rendering: pixelated; touch-action: none; display: block; }</style>
+<body>
+<script src="arcade.js"></script>
+<script>
+'use strict';
+// EMPILHA: blocos caem, linha cheia some. A cada 10 peças vem uma brasa, que queima tudo em volta.
+var COLS = 10, LINS = 18, C = 12, OX = 100, OY = 20;
+var FORMAS = [ [[0,0],[1,0],[-1,0]], [[0,0],[1,0],[0,1]], [[0,0],[-1,0],[1,0],[2,0]], [[0,0],[1,0],[0,1],[1,1]], [[0,0],[-1,0],[1,0],[0,1]],
+  [[0,0],[-1,0],[0,1],[1,1]], [[0,0],[1,0],[0,1],[-1,1]], [[0,0],[-1,0],[1,0],[1,1]], [[0,0],[-1,0],[1,0],[-1,1]], [[0,0],[-1,0],[1,0],[-1,1],[1,1]], [[0,0],[-1,0],[1,0],[0,-1],[0,1]] ];
+var CORES = ['#4be3d0', '#ff4f9a', '#ffd23f', '#b8a2ff', '#ff9a3c', '#7bd957', '#5aa9ff', '#ff6b6b', '#e8dcc0', '#3fd0ff', '#f28533'];
+var grade, peca, prox, queda, linhas, conta, rep, piscar;
+function nova() { conta++; if (conta % 10 === 0) return { f: [[0, 0]], cor: 'brasa', x: 4, y: 0 }; var i = Math.floor(Math.random() * FORMAS.length); return { f: FORMAS[i].map(function (p) { return p.slice(); }), cor: CORES[i], x: 4, y: 1 }; }
+function bate(p, dx, dy, f) { return (f || p.f).some(function (q) { var x = p.x + q[0] + dx, y = p.y + q[1] + dy; return x < 0 || x >= COLS || y >= LINS || (y >= 0 && grade[y][x]); }); }
+function fixa(A) {
+  if (peca.cor === 'brasa') { for (var y = peca.y - 1; y <= peca.y + 1; y++) for (var x = peca.x - 1; x <= peca.x + 1; x++) if (y >= 0 && y < LINS && x >= 0 && x < COLS) { if (grade[y][x]) A.pontos += 10; grade[y][x] = 0; } piscar = .25; }
+  else peca.f.forEach(function (q) { var y = peca.y + q[1]; if (y >= 0) grade[y][peca.x + q[0]] = peca.cor; });
+  var n = 0; for (var l = LINS - 1; l >= 0; l--) if (grade[l].every(Boolean)) { grade.splice(l, 1); grade.unshift(new Array(COLS).fill(0)); n++; l++; }
+  if (n) { A.pontos += [0, 100, 300, 600, 1000, 1500][n]; linhas += n; piscar = .2; }
+  peca = prox; prox = nova(); if (bate(peca, 0, 0)) A.fim();
+}
+function cel(c, x, y, cor) { c.fillStyle = cor; c.fillRect(x, y, C - 1, C - 1); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(x, y, C - 1, 2); c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(x, y + C - 3, C - 1, 2); }
+function brasa(c, x, y, t) { c.fillStyle = '#ff4b1f'; c.fillRect(x + 1, y + 1, C - 3, C - 3); c.fillStyle = '#ffd23f'; var k = Math.floor(t * 10) % 2; c.fillRect(x + 3 + k, y + 3, C - 7, C - 7); }
+Arcade({ id: 'empilha', nome: 'Empilha', cor: '#4be3d0',
+  inicia: function (A) { grade = []; for (var i = 0; i < LINS; i++) grade.push(new Array(COLS).fill(0)); conta = 0; linhas = 0; queda = 0; rep = 0; piscar = 0; peca = nova(); prox = nova(); A.vidas = 0; },
+  passo: function (A, dt) {
+    piscar = Math.max(0, piscar - dt);
+    var dx = 0; if (A.apertou('esq')) { dx = -1; rep = .18; } else if (A.apertou('dir')) { dx = 1; rep = .18; }
+    else if (A.tec.esq || A.tec.dir) { rep -= dt; if (rep <= 0) { rep = .06; dx = A.tec.esq ? -1 : 1; } }
+    if (dx && !bate(peca, dx, 0)) peca.x += dx;
+    if (A.apertou('cima') || A.apertou('A')) { var g = peca.f.map(function (q) { return [-q[1], q[0]]; }); [0, -1, 1, -2, 2].some(function (k) { if (!bate(peca, k, 0, g)) { peca.f = g; peca.x += k; return true; } }); }
+    if (A.apertou('B')) { while (!bate(peca, 0, 1)) { peca.y++; A.pontos += 2; } fixa(A); queda = 0; return; }
+    queda += dt * (A.tec.baixo ? 18 : 1.2 + Math.floor(linhas / 6) * .45);
+    while (queda >= 1) { queda--; if (bate(peca, 0, 1)) { fixa(A); queda = 0; break; } peca.y++; if (A.tec.baixo) A.pontos++; }
+  },
+  desenha: function (A, t) {
+    var c = A.c; c.fillStyle = '#0d0b24'; c.fillRect(0, 0, A.W, A.H);
+    c.fillStyle = piscar > 0 ? '#3a3170' : '#15122b'; c.fillRect(OX - 2, OY - 2, COLS * C + 3, LINS * C + 3); c.strokeStyle = '#4be3d0'; c.lineWidth = 1; c.strokeRect(OX - 2.5, OY - 2.5, COLS * C + 4, LINS * C + 4);
+    for (var y = 0; y < LINS; y++) for (var x = 0; x < COLS; x++) { if (grade[y][x]) cel(c, OX + x * C, OY + y * C, grade[y][x]); else { c.fillStyle = '#1d1946'; c.fillRect(OX + x * C + 5, OY + y * C + 5, 1, 1); } }
+    var s = 0; while (!bate(peca, 0, s + 1)) s++;
+    peca.f.forEach(function (q) { var py = peca.y + q[1]; c.strokeStyle = 'rgba(255,255,255,.25)'; c.strokeRect(OX + (peca.x + q[0]) * C + .5, OY + (py + s) * C + .5, C - 2, C - 2); if (py >= 0) { if (peca.cor === 'brasa') brasa(c, OX + (peca.x + q[0]) * C, OY + py * C, t); else cel(c, OX + (peca.x + q[0]) * C, OY + py * C, peca.cor); } });
+    c.strokeStyle = '#3a3170'; c.strokeRect(238.5, 30.5, 62, 62);
+    prox.f.forEach(function (q) { if (prox.cor === 'brasa') brasa(c, 264 + q[0] * C, 56 + q[1] * C, t); else cel(c, 264 + q[0] * C, 56 + q[1] * C, prox.cor); });
+    A.txt('▼', 270, 24, '#8f88c2', 8, 'center'); A.txt(String(linhas), 50, 60, '#fff', 20, 'center'); A.txt('═', 50, 78, '#8f88c2', 12, 'center');
+    A.txt('▲ A ↻', 50, 150, '#8f88c2', 9, 'center'); A.txt('B ⤓', 50, 166, '#8f88c2', 9, 'center');
+  } });
+</script>
+</html>

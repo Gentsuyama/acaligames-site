@@ -15,93 +15,124 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+Thai:wght@400;600&family=Noto+Sans+JP:wght@500;700&display=swap">
 <style>
-:root { --tinta: #15122b; --papel: #f4f1ea; --amarelo: #ffd23f; --rosa: #ff4f9a; --ciano: #4be3d0; --gabinete: #17133a;
+:root { --tinta: #15122b; --papel: #f4f1ea; --amarelo: #ffd23f; --rosa: #ff4f9a; --ciano: #4be3d0; --laranja: #ff9a3c;
   --cjk: "Noto Sans SC", "Noto Sans Thai", "Noto Sans JP", "Microsoft YaHei", "Leelawadee UI", "Yu Gothic UI", sans-serif;
   --f-texto: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif, var(--cjk);
   --f-pixel: "Pixelify Sans", "Courier New", monospace, var(--cjk); }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
-body { margin: 0; background: #05040f; color: var(--papel); font-family: var(--f-texto); overflow: hidden; }
+body { margin: 0; background: #000; color: var(--papel); font-family: var(--f-texto); overflow: hidden; }
 [hidden] { display: none !important; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--ciano); outline-offset: 3px; }
+.maquina { height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: #000; }
 
-.maquina { height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: linear-gradient(#211b52, var(--gabinete) 30%, #0e0b26); }
-
-/* letreiro de cima */
-.letreiro { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px;
-  padding: max(6px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) 6px max(14px, env(safe-area-inset-left, 0px)); border-bottom: 3px solid #0a0820; }
-.letreiro a { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; font-size: .9rem; padding: 6px 2px; white-space: nowrap; }
-.letreiro a::before { content: ""; width: 8px; height: 8px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: 45deg; }
-.letreiro strong { font: 700 1.25rem/1 var(--f-pixel); letter-spacing: .12em; color: var(--ciano); text-shadow: 0 0 10px rgba(75,227,208,.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.letreiro strong span { color: var(--rosa); text-shadow: 0 0 10px rgba(255,79,154,.7); }
-.letreiro .vazio { width: 1px; }
-@media (max-width: 560px) { .letreiro strong { font-size: 1rem; letter-spacing: .06em; } .letreiro a b { display: none; } }
-
-/* a tela */
-.moldura { flex: 1; min-height: 0; padding: 8px max(8px, env(safe-area-inset-right, 0px)) 8px max(8px, env(safe-area-inset-left, 0px)); display: flex; }
-.visor { position: relative; flex: 1; min-width: 0; background: #07061a; border: 5px solid #05040f; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 2px #3a3170, inset 0 0 60px rgba(0,0,0,.8); }
+/* a moldura ilustrada em volta da tela */
+.moldura { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center;
+  padding: max(clamp(14px, 5vmin, 54px), env(safe-area-inset-top, 0px)) max(clamp(12px, 7vmin, 96px), env(safe-area-inset-right, 0px)) 0 max(clamp(12px, 7vmin, 96px), env(safe-area-inset-left, 0px)); }
+#arte { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.sair { position: absolute; z-index: 3; top: max(6px, env(safe-area-inset-top, 0px)); left: max(8px, env(safe-area-inset-left, 0px)); display: inline-flex; align-items: center; gap: 8px; color: var(--papel); background: rgba(0,0,0,.72); text-decoration: none; font-size: .85rem; padding: 6px 10px; border-radius: 6px; }
+.sair::before { content: ""; width: 7px; height: 7px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: 45deg; }
+.visor { position: relative; z-index: 1; flex: 1; min-height: 0; width: 100%; max-width: 150vh; container-type: size; background: #000; border: clamp(5px, 1.2vmin, 12px) solid #0a0a0f; border-radius: 26px / 34px; overflow: hidden;
+  box-shadow: 0 0 0 2px #2a2a33, 0 0 0 5px #000, 0 0 40px rgba(0,0,0,.9); }
+.visor::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; border-radius: 20px / 28px;
+  background: repeating-linear-gradient(rgba(0,0,0,.16) 0 1px, transparent 1px 3px); box-shadow: inset 0 0 50px rgba(0,0,0,.75), inset 0 0 6px rgba(0,0,0,.9); }
 .visor.liga { animation: liga .55s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes liga { 0% { transform: scale(1, .01); filter: brightness(4); } 55% { transform: scale(1, .01); filter: brightness(4); } 100% { transform: none; filter: none; } }
 .visor iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
-.carrega { position: absolute; inset: 0; display: grid; place-items: center; font: 700 1.3rem var(--f-pixel); color: var(--amarelo); }
+.carrega { position: absolute; inset: 0; display: grid; place-items: center; font: 700 1.3rem var(--f-pixel); color: var(--amarelo); background: #000; }
+.marca { position: relative; z-index: 1; flex: none; margin: 0; padding: clamp(6px, 1.6vmin, 14px) 0; font: 700 clamp(1rem, 3.4vmin, 1.9rem)/1 var(--f-pixel); letter-spacing: .16em; color: #fff; text-shadow: 0 2px 0 #000, 0 0 12px #000; white-space: nowrap; }
+.marca span { color: var(--rosa); } .marca b { color: var(--ciano); font-weight: 700; }
 
-.menu { position: absolute; inset: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 28px 16px;
-  background: repeating-linear-gradient(rgba(255,255,255,.035) 0 2px, transparent 2px 4px), radial-gradient(ellipse at 50% 30%, #1d1759, #07061a 75%); }
-.menu h1 { margin: 0; font: 700 clamp(1.5rem, 4.6vw, 2.6rem)/1.1 var(--f-pixel); color: var(--amarelo); text-shadow: 3px 3px 0 #a3336a; text-align: center; text-wrap: balance; }
-.jogos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
-.jogos button, .jogos .breve { width: min(300px, 78vw); display: flex; flex-direction: column; padding: 0; border: 4px solid var(--papel); border-radius: 8px; background: #0d0b24; overflow: hidden; text-align: center; }
-.jogos button { cursor: pointer; box-shadow: 0 0 0 4px var(--rosa), 0 0 30px rgba(255,79,154,.5); animation: pisca 1.1s steps(2) infinite; }
-@keyframes pisca { 50% { box-shadow: 0 0 0 4px var(--amarelo), 0 0 30px rgba(255,210,63,.5); } }
-.jogos img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: 15% 50%; display: block; }
-.jogos button { position: relative; }
-.carimbo { position: absolute; top: 10px; right: 10px; z-index: 3; pointer-events: none; width: clamp(150px, 36%, 215px); aspect-ratio: 391 / 160; container-type: inline-size; rotate: 4deg; background: center / 100% 100% no-repeat; }
+/* tela de escolha: tubo azul, grade e letras laranja */
+.menu { position: absolute; inset: 0; display: grid; grid-template-rows: auto auto 1fr auto; justify-items: center; gap: 2cqh; padding: 5cqh 6cqw 4cqh; font-family: var(--f-pixel); font-weight: 700; color: var(--laranja); text-shadow: .35cqh .35cqh 0 #7a2f12;
+  background: radial-gradient(ellipse 75% 60% at 28% 22%, rgba(255,255,255,.13) 0 60%, transparent 61%),
+    linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px) 0 0 / 100% 9cqh, linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px) 0 0 / 9cqh 100%,
+    radial-gradient(ellipse at 50% 50%, #3b3fc0, #2a2c97 60%, #1c1d6e); }
+.menu .topo { width: 100%; display: flex; justify-content: space-between; font-size: 4.2cqh; color: var(--amarelo); }
+.menu .rec { text-align: center; font-size: 4.6cqh; line-height: 1.25; color: var(--amarelo); }
+.menu .rec b { display: block; letter-spacing: .1em; }
+.menu .meio { align-self: center; display: grid; justify-items: center; gap: 4cqh; min-height: 0; }
+.menu h1 { margin: 0; font: 700 min(9.5cqh, 8cqw)/1 var(--f-pixel); letter-spacing: .04em; text-align: center; color: var(--amarelo); text-shadow: .6cqh .6cqh 0 #c2410c, 1cqh 1cqh 0 #5a1d0a; text-transform: uppercase; }
+.jogos { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.2cqh; }
+.jogos button { display: flex; align-items: baseline; gap: 2.5cqh; width: 100%; background: none; border: 0; padding: .4cqh 1cqh; cursor: pointer; font: 700 min(5.6cqh, 5.4cqw)/1.1 var(--f-pixel); color: var(--laranja); text-shadow: inherit; text-transform: uppercase; text-align: left; letter-spacing: .05em; }
+.jogos button i { font-style: normal; visibility: hidden; }
+.jogos button.on { color: #ffe08a; } .jogos button.on i { visibility: visible; animation: cursor .8s steps(2) infinite; }
+@keyframes cursor { 50% { opacity: 0; } }
+.menu .pe { width: 100%; display: flex; justify-content: space-between; align-items: flex-end; font-size: 4.2cqh; color: var(--amarelo); }
+.carimbo { position: relative; flex: none; width: min(30cqw, 26cqh); aspect-ratio: 391 / 160; container-type: inline-size; background: center / 100% 100% no-repeat; text-shadow: none; }
 .carimbo span { position: absolute; inset: 14% 8% 14% 39%; display: grid; place-items: center; text-align: center; font: 700 9.4cqw/1.02 var(--f-pixel); font-style: normal; letter-spacing: .03em; text-transform: uppercase; color: var(--ct); text-wrap: balance; }
 :lang(ru) .carimbo span, :lang(de) .carimbo span, :lang(ja) .carimbo span, :lang(th) .carimbo span { font-size: 7.3cqw; }
-.c-mini { --ct: #b3242b; --cf: #f6efdc; background-image: url(img/tipo-mini.png); } .c-casual { --ct: #0f6f84; --cf: #f6efdc; background-image: url(img/tipo-casual.png); }
-.c-premium { --ct: #f2c14e; --cf: #17141c; background-image: url(img/tipo-premium.png); } .c-conceito { --ct: #fff; --cf: #2f6fc0; background-image: url(img/tipo-conceito.png); }
-.jogos b { font: 700 1.35rem/1.1 var(--f-pixel); padding: 12px 10px 4px; }
-.jogos i { font: 700 1rem/1 var(--f-pixel); font-style: normal; color: var(--amarelo); padding: 4px 10px 14px; }
-.jogos .breve { border-style: dashed; border-color: #4a4380; color: #8f88c2; justify-content: center; min-height: 150px; padding: 16px; font: 500 1.05rem/1.3 var(--f-pixel); }
+.c-mini { --ct: #b3242b; background-image: url(img/tipo-mini.png); } .c-casual { --ct: #0f6f84; background-image: url(img/tipo-casual.png); }
+.c-premium { --ct: #f2c14e; background-image: url(img/tipo-premium.png); } .c-conceito { --ct: #fff; background-image: url(img/tipo-conceito.png); }
 
-/* painel de comando */
-.painel { flex: none; display: flex; align-items: center; justify-content: center; gap: clamp(12px, 4vw, 44px); min-height: 92px;
-  padding: 10px max(14px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
-  background: linear-gradient(#2a2360, #151137); border-top: 4px solid #0a0820; box-shadow: inset 0 3px 0 rgba(255,255,255,.12); }
-.alavanca { flex: none; width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle, #0a0820 0 34%, #2f2870 36% 100%); border: 3px solid #0a0820; display: grid; place-items: center; }
-.alavanca i { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9cc6, var(--rosa) 55%, #a3225f); border: 3px solid #0a0820; box-shadow: 0 4px 0 rgba(0,0,0,.5); transition: translate .1s; }
-.botoes { display: flex; gap: clamp(10px, 3vw, 26px); align-items: flex-start; }
-.bt { background: none; border: 0; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 62px; -webkit-tap-highlight-color: transparent; }
-.bt::before { content: ""; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 35% 28%, rgba(255,255,255,.75), var(--c) 45%); border: 3px solid #0a0820; box-shadow: 0 6px 0 var(--s), 0 6px 0 3px #0a0820; }
-.bt:active::before, .bt.on::before { translate: 0 5px; box-shadow: 0 1px 0 var(--s), 0 1px 0 3px #0a0820; }
-.bt span { font: 600 .78rem/1.1 var(--f-texto); text-align: center; max-width: 92px; }
-.bt-a { --c: var(--amarelo); --s: #a67f00; } .bt-b { --c: var(--rosa); --s: #a3225f; } .bt-c { --c: var(--ciano); --s: #1f8f82; }
-.dica { margin: 0; font-size: .82rem; color: #b9b3e6; max-width: 250px; line-height: 1.35; }
-@media (max-width: 760px) { .dica { display: none; } .painel { min-height: 84px; } .alavanca { width: 54px; height: 54px; } .alavanca i { width: 26px; height: 26px; } }
-@media (max-height: 430px) { .painel { min-height: 62px; padding-top: 4px; } .bt::before { width: 32px; height: 32px; } .alavanca { width: 44px; height: 44px; } .alavanca i { width: 20px; height: 20px; } .letreiro { min-height: 34px; } }
-@media (prefers-reduced-motion: reduce) { .visor.liga, .jogos button { animation: none; } }
+/* painel de comando, deitado na direção de quem joga */
+.painel { position: relative; flex: none; height: clamp(104px, 23vh, 190px); perspective: 620px; perspective-origin: 50% 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.tampo { position: absolute; left: -4%; right: -4%; bottom: 0; height: 170%; transform-origin: 50% 100%; display: flex; align-items: center; justify-content: center; gap: clamp(18px, 7vw, 110px);
+  padding: 0 max(8%, env(safe-area-inset-right, 0px)) 0 max(8%, env(safe-area-inset-left, 0px));
+  background: repeating-linear-gradient(115deg, transparent 0 46px, rgba(255,79,154,.16) 46px 52px, transparent 52px 110px, rgba(75,227,208,.14) 110px 116px), linear-gradient(#0b0a14, #1d1a33 55%, #2a2650);
+  border-top: 5px solid #d8d4e6; box-shadow: inset 0 10px 18px rgba(0,0,0,.6); }
+.alavanca { position: relative; flex: none; width: clamp(84px, 13vw, 130px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #000 0 30%, #2b2b36 32% 62%, #111 64%); border: 3px solid #000; box-shadow: 0 3px 0 rgba(255,255,255,.12); touch-action: none; cursor: grab; }
+.alavanca i { position: absolute; left: 50%; top: 50%; width: 62%; aspect-ratio: 1; translate: -50% -62%; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #ff9a9a, #e0232b 50%, #7d0d12); border: 3px solid #000; box-shadow: 0 14px 0 -6px #555, 0 18px 8px rgba(0,0,0,.6); transition: margin .08s; pointer-events: none; }
+.botoes { display: flex; gap: clamp(12px, 3.4vw, 34px); align-items: center; }
+.bt { background: none; border: 0; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 9px; min-width: 60px; -webkit-tap-highlight-color: transparent; touch-action: none; user-select: none; -webkit-user-select: none; }
+.bt::before { content: ""; width: clamp(50px, 8vw, 78px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 28%, rgba(255,255,255,.8), var(--c) 45%); border: 3px solid #000; box-shadow: 0 9px 0 var(--s), 0 9px 0 3px #000; }
+.bt:active::before, .bt.on::before { translate: 0 7px; box-shadow: 0 2px 0 var(--s), 0 2px 0 3px #000; }
+.bt span { font: 700 clamp(.8rem, 1.6vw, 1.05rem)/1.1 var(--f-pixel); text-align: center; max-width: 110px; color: #fff; text-shadow: 0 2px 0 #000; }
+.bt-a { --c: var(--amarelo); --s: #a67f00; } .bt-b { --c: var(--rosa); --s: #a3225f; } .bt-m, .bt-c { --c: #e9e6f5; --s: #77738f; }
+.bt-m::before, .bt-c::before { width: clamp(34px, 5vw, 50px); }
+.bt.fraco { opacity: .45; }
+.dica { position: absolute; z-index: 2; left: 0; right: 0; bottom: max(4px, env(safe-area-inset-bottom, 0px)); margin: 0; text-align: center; font-size: .78rem; color: #cfcbe8; text-shadow: 0 1px 0 #000; pointer-events: none; padding: 0 12px; }
+.moldura { overflow: hidden; }
+.marca { width: 100vw; text-align: center; background: #000; border-top: 2px solid #2a2a33; margin-top: clamp(8px, 2vmin, 16px); }
+.tampo { --tomba: 52deg; transform: rotateX(var(--tomba)); transform-style: preserve-3d; }
+.alavanca { transform-style: preserve-3d; }
+.alavanca i { transform-origin: 50% 100%; transform: rotateX(calc(-1 * var(--tomba))); translate: -50% -88%; box-shadow: 0 16px 0 -7px #777, 0 22px 0 -9px #333; }
+@media (max-width: 620px) { .dica { display: none; } .tampo { gap: 14px; } .botoes { gap: 10px; } .bt { min-width: 44px; } }
+/* celular em pé: a máquina inteira, tela em cima e comando grande embaixo */
+@media (orientation: portrait) and (max-width: 700px) {
+  .moldura { flex: none; padding: max(36px, env(safe-area-inset-top, 0px)) 10px 0; }
+  .visor { flex: none; height: min(calc(100vw - 20px), 56dvh); }
+  .painel { flex: 1; height: auto; min-height: 150px; perspective: 900px; }
+  .tampo { --tomba: 38deg; height: 128%; gap: 6vw; padding: 0 9%; }
+  .alavanca { width: 30vw; }
+  .botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 5vw; justify-items: center; }
+  .bt::before { width: 18vw; } .bt-m::before, .bt-c::before { width: 11vw; }
+  .bt span { font-size: .95rem; }
+}
+/* celular deitado: a tela cresce o máximo que dá e os botões continuam embaixo */
+@media (orientation: landscape) and (max-height: 520px) {
+  .moldura { padding: 3px max(3px, env(safe-area-inset-right, 0px)) 0 max(3px, env(safe-area-inset-left, 0px)); }
+  .visor { max-width: none; border-width: 3px; border-radius: 14px / 18px; } .marca { display: none; }
+  .painel { height: 78px; } .tampo { --tomba: 40deg; height: 150%; } .alavanca { width: 64px; } .bt::before { width: 44px; } .bt-m::before, .bt-c::before { width: 30px; } .bt { gap: 3px; } .bt span { font-size: .7rem; }
+  .sair { font-size: .72rem; padding: 3px 7px; opacity: .85; }
+}
+@media (prefers-reduced-motion: reduce) { .visor.liga, .jogos button.on i { animation: none; } }
 </style>
 
 <div class="maquina">
-  <header class="letreiro">
-    <a href="jogos.html" id="sair"><b data-t="sair">Voltar à locadora</b></a>
-    <strong>ACALI<span>GAMES</span> ARCADE</strong>
-    <i class="vazio"></i>
-  </header>
   <main class="moldura">
+    <canvas id="arte" aria-hidden="true"></canvas>
+    <a class="sair" href="jogos.html" id="sair" data-t="sair">Voltar à locadora</a>
     <div class="visor liga" id="visor">
       <div class="menu" id="menu">
-        <h1 data-t="escolha">Escolha um jogo</h1>
-        <ul class="jogos" id="jogos"></ul>
+        <div class="topo"><span>1UP</span><span>2UP</span></div>
+        <div class="rec"><span data-t="rec"></span><b id="rec">0000000</b></div>
+        <div class="meio"><h1 data-t="escolha"></h1><ul class="jogos" id="jogos"></ul></div>
+        <div class="pe"><span class="carimbo" id="tipo"><span></span></span><span data-t="livre"></span></div>
       </div>
     </div>
+    <p class="marca"><b>ACALI</b><span>GAMES</span> ARCADE</p>
   </main>
   <footer class="painel">
-    <div class="alavanca" aria-hidden="true"><i id="bola"></i></div>
-    <div class="botoes">
-      <button type="button" class="bt bt-a" id="ba"><span></span></button>
-      <button type="button" class="bt bt-b" id="bb"><span data-t="lista">Jogos</span></button>
-      <button type="button" class="bt bt-c" id="bc"><span data-t="cheia">Tela cheia</span></button>
+    <div class="tampo">
+      <div class="alavanca" id="alavanca" aria-hidden="true"><i id="bola"></i></div>
+      <div class="botoes">
+        <button type="button" class="bt bt-a" id="ba"><span></span></button>
+        <button type="button" class="bt bt-b" id="bb"><span>B</span></button>
+        <button type="button" class="bt bt-m" id="bm"><span data-t="lista"></span></button>
+        <button type="button" class="bt bt-c" id="bc"><span data-t="cheia"></span></button>
+      </div>
     </div>
     <p class="dica" id="dica"></p>
   </footer>
@@ -111,16 +142,16 @@ button { font: inherit; color: inherit; }
 (function () {
 'use strict';
 var T = {
- pt: { tp_mini: "Minijogo", tp_casual: "Jogo casual", tp_premium: "Jogo premium", tp_conceito: "Jogo conceito", tit: 'Fliperama', sair: 'Voltar à locadora', escolha: 'Escolha um jogo', jogar: 'Jogar', lista: 'Jogos', cheia: 'Tela cheia', reini: 'Reiniciar', breve: 'Mais jogos em breve', carrega: 'Carregando…', d_menu: 'Aperte o botão amarelo ou Enter para jogar.', d_jogo: 'Clique na tela para o jogo receber o teclado. No celular, toque na tela.' },
- en: { tp_mini: "Mini game", tp_casual: "Casual game", tp_premium: "Premium game", tp_conceito: "Concept game", tit: 'Arcade', sair: 'Back to the rental store', escolha: 'Pick a game', jogar: 'Play', lista: 'Games', cheia: 'Full screen', reini: 'Restart', breve: 'More games coming soon', carrega: 'Loading…', d_menu: 'Press the yellow button or Enter to play.', d_jogo: 'Click the screen so the game gets the keyboard. On a phone, tap the screen.' },
- zh: { tp_mini: "小游戏", tp_casual: "休闲游戏", tp_premium: "精品游戏", tp_conceito: "概念游戏", tit: '街机', sair: '返回租赁店', escolha: '选择游戏', jogar: '开始', lista: '游戏', cheia: '全屏', reini: '重新开始', breve: '更多游戏即将上线', carrega: '加载中…', d_menu: '按黄色按钮或回车键开始。', d_jogo: '点击屏幕，让游戏接收键盘输入。手机上请直接触摸屏幕。' },
- es: { tp_mini: "Minijuego", tp_casual: "Juego casual", tp_premium: "Juego premium", tp_conceito: "Juego concepto", tit: 'Arcade', sair: 'Volver al videoclub', escolha: 'Elige un juego', jogar: 'Jugar', lista: 'Juegos', cheia: 'Pantalla completa', reini: 'Reiniciar', breve: 'Pronto habrá más juegos', carrega: 'Cargando…', d_menu: 'Pulsa el botón amarillo o Enter para jugar.', d_jogo: 'Haz clic en la pantalla para que el juego reciba el teclado. En el móvil, toca la pantalla.' },
- de: { tp_mini: "Minispiel", tp_casual: "Casual-Spiel", tp_premium: "Premium-Spiel", tp_conceito: "Konzeptspiel", tit: 'Spielautomat', sair: 'Zurück zur Videothek', escolha: 'Wähle ein Spiel', jogar: 'Spielen', lista: 'Spiele', cheia: 'Vollbild', reini: 'Neu starten', breve: 'Bald gibt es mehr Spiele', carrega: 'Lädt…', d_menu: 'Drücke den gelben Knopf oder Enter, um zu spielen.', d_jogo: 'Klicke auf den Bildschirm, damit das Spiel die Tastatur bekommt. Auf dem Handy: Bildschirm antippen.' },
- th: { tp_mini: "มินิเกม", tp_casual: "เกมแคชชวล", tp_premium: "เกมพรีเมียม", tp_conceito: "เกมคอนเซปต์", tit: 'ตู้เกม', sair: 'กลับไปร้านเช่า', escolha: 'เลือกเกม', jogar: 'เล่น', lista: 'เกม', cheia: 'เต็มจอ', reini: 'เริ่มใหม่', breve: 'เกมอื่น ๆ กำลังจะมา', carrega: 'กำลังโหลด…', d_menu: 'กดปุ่มสีเหลืองหรือ Enter เพื่อเล่น', d_jogo: 'คลิกที่จอเพื่อให้เกมรับคีย์บอร์ด บนมือถือให้แตะที่จอ' },
- fr: { tp_mini: "Mini-jeu", tp_casual: "Jeu casual", tp_premium: "Jeu premium", tp_conceito: "Jeu concept", tit: 'Borne d’arcade', sair: 'Retour au vidéoclub', escolha: 'Choisissez un jeu', jogar: 'Jouer', lista: 'Jeux', cheia: 'Plein écran', reini: 'Recommencer', breve: 'D’autres jeux arrivent bientôt', carrega: 'Chargement…', d_menu: 'Appuyez sur le bouton jaune ou sur Entrée pour jouer.', d_jogo: 'Cliquez sur l’écran pour que le jeu reçoive le clavier. Sur téléphone, touchez l’écran.' },
- ru: { tp_mini: "Мини-игра", tp_casual: "Казуальная игра", tp_premium: "Премиум-игра", tp_conceito: "Концепт-игра", tit: 'Игровой автомат', sair: 'Назад в прокат', escolha: 'Выберите игру', jogar: 'Играть', lista: 'Игры', cheia: 'Во весь экран', reini: 'Начать заново', breve: 'Скоро будут новые игры', carrega: 'Загрузка…', d_menu: 'Нажмите жёлтую кнопку или Enter, чтобы играть.', d_jogo: 'Щёлкните по экрану, чтобы игра получила клавиатуру. На телефоне коснитесь экрана.' },
- it: { tp_mini: "Minigioco", tp_casual: "Gioco casual", tp_premium: "Gioco premium", tp_conceito: "Gioco concept", tit: 'Cabinato', sair: 'Torna alla videoteca', escolha: 'Scegli un gioco', jogar: 'Gioca', lista: 'Giochi', cheia: 'Schermo intero', reini: 'Ricomincia', breve: 'Presto altri giochi', carrega: 'Caricamento…', d_menu: 'Premi il pulsante giallo o Invio per giocare.', d_jogo: 'Clicca sullo schermo perché il gioco riceva la tastiera. Sul telefono, tocca lo schermo.' },
- ja: { tp_mini: "ミニゲーム", tp_casual: "カジュアルゲーム", tp_premium: "プレミアムゲーム", tp_conceito: "コンセプトゲーム", tit: 'アーケード', sair: 'レンタル店に戻る', escolha: 'ゲームを選ぶ', jogar: 'プレイ', lista: 'ゲーム', cheia: '全画面', reini: 'やり直す', breve: 'ゲームは今後追加予定', carrega: '読み込み中…', d_menu: '黄色のボタンか Enter でプレイ。', d_jogo: '画面をクリックするとキーボードで操作できます。スマホでは画面をタップ。' }
+ pt: { rec: "RECORDE", livre: "JOGO LIVRE", d_local: "Use a alavanca e os botões A e B, ou o teclado: setas, Espaço e X.", tp_mini: "Minijogo", tp_casual: "Jogo casual", tp_premium: "Jogo premium", tp_conceito: "Jogo conceito", tit: 'Fliperama', sair: 'Voltar à locadora', escolha: 'Escolha um jogo', jogar: 'Jogar', lista: 'Jogos', cheia: 'Tela cheia', reini: 'Reiniciar', breve: 'Mais jogos em breve', carrega: 'Carregando…', d_menu: 'Aperte o botão amarelo ou Enter para jogar.', d_jogo: 'Clique na tela para o jogo receber o teclado. No celular, toque na tela.' },
+ en: { rec: "HI-SCORE", livre: "FREE PLAY", d_local: "Use the stick and the A and B buttons, or the keyboard: arrows, Space and X.", tp_mini: "Mini game", tp_casual: "Casual game", tp_premium: "Premium game", tp_conceito: "Concept game", tit: 'Arcade', sair: 'Back to the rental store', escolha: 'Pick a game', jogar: 'Play', lista: 'Games', cheia: 'Full screen', reini: 'Restart', breve: 'More games coming soon', carrega: 'Loading…', d_menu: 'Press the yellow button or Enter to play.', d_jogo: 'Click the screen so the game gets the keyboard. On a phone, tap the screen.' },
+ zh: { rec: "最高分", livre: "免费游玩", d_local: "使用摇杆和 A、B 按钮，或键盘：方向键、空格和 X。", tp_mini: "小游戏", tp_casual: "休闲游戏", tp_premium: "精品游戏", tp_conceito: "概念游戏", tit: '街机', sair: '返回租赁店', escolha: '选择游戏', jogar: '开始', lista: '游戏', cheia: '全屏', reini: '重新开始', breve: '更多游戏即将上线', carrega: '加载中…', d_menu: '按黄色按钮或回车键开始。', d_jogo: '点击屏幕，让游戏接收键盘输入。手机上请直接触摸屏幕。' },
+ es: { rec: "RÉCORD", livre: "JUEGO LIBRE", d_local: "Usa la palanca y los botones A y B, o el teclado: flechas, Espacio y X.", tp_mini: "Minijuego", tp_casual: "Juego casual", tp_premium: "Juego premium", tp_conceito: "Juego concepto", tit: 'Arcade', sair: 'Volver al videoclub', escolha: 'Elige un juego', jogar: 'Jugar', lista: 'Juegos', cheia: 'Pantalla completa', reini: 'Reiniciar', breve: 'Pronto habrá más juegos', carrega: 'Cargando…', d_menu: 'Pulsa el botón amarillo o Enter para jugar.', d_jogo: 'Haz clic en la pantalla para que el juego reciba el teclado. En el móvil, toca la pantalla.' },
+ de: { rec: "REKORD", livre: "FREISPIEL", d_local: "Nutze den Stick und die Knöpfe A und B oder die Tastatur: Pfeile, Leertaste und X.", tp_mini: "Minispiel", tp_casual: "Casual-Spiel", tp_premium: "Premium-Spiel", tp_conceito: "Konzeptspiel", tit: 'Spielautomat', sair: 'Zurück zur Videothek', escolha: 'Wähle ein Spiel', jogar: 'Spielen', lista: 'Spiele', cheia: 'Vollbild', reini: 'Neu starten', breve: 'Bald gibt es mehr Spiele', carrega: 'Lädt…', d_menu: 'Drücke den gelben Knopf oder Enter, um zu spielen.', d_jogo: 'Klicke auf den Bildschirm, damit das Spiel die Tastatur bekommt. Auf dem Handy: Bildschirm antippen.' },
+ th: { rec: "สถิติ", livre: "เล่นฟรี", d_local: "ใช้คันโยกกับปุ่ม A และ B หรือคีย์บอร์ด: ลูกศร, Space และ X", tp_mini: "มินิเกม", tp_casual: "เกมแคชชวล", tp_premium: "เกมพรีเมียม", tp_conceito: "เกมคอนเซปต์", tit: 'ตู้เกม', sair: 'กลับไปร้านเช่า', escolha: 'เลือกเกม', jogar: 'เล่น', lista: 'เกม', cheia: 'เต็มจอ', reini: 'เริ่มใหม่', breve: 'เกมอื่น ๆ กำลังจะมา', carrega: 'กำลังโหลด…', d_menu: 'กดปุ่มสีเหลืองหรือ Enter เพื่อเล่น', d_jogo: 'คลิกที่จอเพื่อให้เกมรับคีย์บอร์ด บนมือถือให้แตะที่จอ' },
+ fr: { rec: "RECORD", livre: "JEU LIBRE", d_local: "Utilisez le manche et les boutons A et B, ou le clavier : flèches, Espace et X.", tp_mini: "Mini-jeu", tp_casual: "Jeu casual", tp_premium: "Jeu premium", tp_conceito: "Jeu concept", tit: 'Borne d’arcade', sair: 'Retour au vidéoclub', escolha: 'Choisissez un jeu', jogar: 'Jouer', lista: 'Jeux', cheia: 'Plein écran', reini: 'Recommencer', breve: 'D’autres jeux arrivent bientôt', carrega: 'Chargement…', d_menu: 'Appuyez sur le bouton jaune ou sur Entrée pour jouer.', d_jogo: 'Cliquez sur l’écran pour que le jeu reçoive le clavier. Sur téléphone, touchez l’écran.' },
+ ru: { rec: "РЕКОРД", livre: "БЕСПЛАТНО", d_local: "Используйте рычаг и кнопки A и B или клавиатуру: стрелки, пробел и X.", tp_mini: "Мини-игра", tp_casual: "Казуальная игра", tp_premium: "Премиум-игра", tp_conceito: "Концепт-игра", tit: 'Игровой автомат', sair: 'Назад в прокат', escolha: 'Выберите игру', jogar: 'Играть', lista: 'Игры', cheia: 'Во весь экран', reini: 'Начать заново', breve: 'Скоро будут новые игры', carrega: 'Загрузка…', d_menu: 'Нажмите жёлтую кнопку или Enter, чтобы играть.', d_jogo: 'Щёлкните по экрану, чтобы игра получила клавиатуру. На телефоне коснитесь экрана.' },
+ it: { rec: "RECORD", livre: "GIOCO LIBERO", d_local: "Usa la leva e i pulsanti A e B, o la tastiera: frecce, Spazio e X.", tp_mini: "Minigioco", tp_casual: "Gioco casual", tp_premium: "Gioco premium", tp_conceito: "Gioco concept", tit: 'Cabinato', sair: 'Torna alla videoteca', escolha: 'Scegli un gioco', jogar: 'Gioca', lista: 'Giochi', cheia: 'Schermo intero', reini: 'Ricomincia', breve: 'Presto altri giochi', carrega: 'Caricamento…', d_menu: 'Premi il pulsante giallo o Invio per giocare.', d_jogo: 'Clicca sullo schermo perché il gioco riceva la tastiera. Sul telefono, tocca lo schermo.' },
+ ja: { rec: "ハイスコア", livre: "フリープレイ", d_local: "レバーとA・Bボタン、またはキーボード（矢印、スペース、X）で操作。", tp_mini: "ミニゲーム", tp_casual: "カジュアルゲーム", tp_premium: "プレミアムゲーム", tp_conceito: "コンセプトゲーム", tit: 'アーケード', sair: 'レンタル店に戻る', escolha: 'ゲームを選ぶ', jogar: 'プレイ', lista: 'ゲーム', cheia: '全画面', reini: 'やり直す', breve: 'ゲームは今後追加予定', carrega: '読み込み中…', d_menu: '黄色のボタンか Enter でプレイ。', d_jogo: '画面をクリックするとキーボードで操作できます。スマホでは画面をタップ。' }
 };
 var CH = {"pt": "Chapeuzinho", "en": "Little Red Riding Hood", "zh": "小红帽", "es": "Caperucita Roja", "de": "Rotkäppchen", "th": "หนูน้อยหมวกแดง", "fr": "Le Petit Chaperon rouge", "ru": "Красная Шапочка", "it": "Cappuccetto Rosso", "ja": "赤ずきん"};
 var lg = 'pt';
@@ -130,54 +161,123 @@ document.documentElement.lang = lg === 'pt' ? 'pt-BR' : lg;
 document.title = t.tit + ' · AcaliGames';
 document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = t[e.dataset.t]; });
 
-// Os jogos da máquina. Para colocar outro, basta mais uma linha: nome, capa e o endereço onde ele roda no navegador.
-var JOGOS = [ { n: CH[lg] || CH.pt, img: 'img/chapeuzinho-capa.jpg', tp: 'mini', url: 'https://itch.io/embed-upload/20855898?color=07061a' } ];
+// Os jogos da máquina. Para colocar outro, basta mais uma linha. "local" = minijogo feito para a máquina (aceita a alavanca e os botões).
+var JOGOS = [
+  { id: 'chapeuzinho', n: CH[lg] || CH.pt, tp: 'mini', url: 'https://itch.io/embed-upload/20855898?color=07061a' },
+  { id: 'empilha', n: 'Empilha', tp: 'mini', url: 'arcade-empilha.html', local: true },
+  { id: 'bosque', n: 'Bosque', tp: 'mini', url: 'arcade-bosque.html', local: true },
+  { id: 'enxame', n: 'Enxame', tp: 'mini', url: 'arcade-enxame.html', local: true } ];
 
-var Q = function (s) { return document.querySelector(s); }, visor = Q('#visor'), menu = Q('#menu'), ba = Q('#ba'), sel = 0, quadro = null, botoesJogo = [];
-function rotulos() { ba.firstChild.textContent = quadro ? t.reini : t.jogar; Q('#dica').textContent = quadro ? t.d_jogo : t.d_menu; }
-
+var raiz = document.documentElement, pedeCheia = raiz.requestFullscreen || raiz.webkitRequestFullscreen;
+var Q = function (s) { return document.querySelector(s); }, visor = Q('#visor'), menu = Q('#menu'), ba = Q('#ba'), bb = Q('#bb'), sel = 0, quadro = null, itens = [];
+function local() { return quadro && JOGOS[quadro._i].local; }
+function rotulos() {
+  ba.firstChild.textContent = !quadro ? t.jogar : local() ? 'A' : t.reini; bb.classList.toggle('fraco', !local());
+  Q('#dica').textContent = !quadro ? t.d_menu : local() ? t.d_local : t.d_jogo;
+}
+function escolhe(i) {
+  sel = (i + JOGOS.length) % JOGOS.length; var j = JOGOS[sel], r = null;
+  itens.forEach(function (b, k) { b.classList.toggle('on', k === sel); });
+  if (j.local) try { r = +localStorage.getItem('acali_rec_' + j.id) || 0; } catch (e) { r = 0; }
+  Q('#rec').textContent = r === null ? '-------' : ('0000000' + r).slice(-7);
+  Q('#tipo').className = 'carimbo c-' + j.tp; Q('#tipo').firstChild.textContent = t['tp_' + j.tp];
+}
 JOGOS.forEach(function (j, i) {
   var li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
-  var im = document.createElement('img'); im.src = j.img; im.alt = ''; b.appendChild(im);
-  var ca = document.createElement('span'); ca.className = 'carimbo c-' + j.tp; var ct = document.createElement('span'); ct.textContent = t['tp_' + j.tp]; ca.appendChild(ct); b.appendChild(ca);
+  var cur = document.createElement('i'); cur.textContent = ')'; cur.setAttribute('aria-hidden', 'true'); b.appendChild(cur);
   var nome = document.createElement('b'); nome.textContent = j.n; b.appendChild(nome);
-  var ir = document.createElement('i'); ir.textContent = '▶ ' + t.jogar; b.appendChild(ir);
-  b.addEventListener('click', function () { joga(i); }); b.addEventListener('focus', function () { sel = i; });
-  li.appendChild(b); Q('#jogos').appendChild(li); botoesJogo.push(b);
+  b.addEventListener('click', function () { if (sel === i) joga(i); else escolhe(i); }); b.addEventListener('dblclick', function () { joga(i); });
+  b.addEventListener('focus', function () { escolhe(i); });
+  li.appendChild(b); Q('#jogos').appendChild(li); itens.push(b);
 });
-var breve = document.createElement('li'); breve.className = 'breve'; breve.textContent = t.breve; Q('#jogos').appendChild(breve);
 
 function joga(i) {
   var j = JOGOS[i]; if (!j) return; sai();
+  // no celular, começar um jogo já abre a máquina em tela inteira (onde o navegador deixa)
+  if (pedeCheia && matchMedia('(pointer: coarse)').matches && !(document.fullscreenElement || document.webkitFullscreenElement)) { try { var pc = pedeCheia.call(raiz); if (pc && pc.catch) pc.catch(function () {}); } catch (e) {} }
   var c = document.createElement('div'); c.className = 'carrega'; c.textContent = t.carrega; visor.appendChild(c);
   quadro = document.createElement('iframe'); quadro.title = j.n; quadro.allow = 'fullscreen; autoplay; gamepad'; quadro.src = j.url;
   quadro.addEventListener('load', function () { c.remove(); try { quadro.focus(); } catch (e) {} });
   visor.appendChild(quadro); menu.hidden = true; quadro._i = i; rotulos();
 }
-function sai() { if (quadro) { quadro.remove(); quadro = null; } visor.querySelectorAll('.carrega').forEach(function (e) { e.remove(); }); menu.hidden = false; rotulos(); }
+function sai() { if (quadro) { quadro.remove(); quadro = null; } visor.querySelectorAll('.carrega').forEach(function (e) { e.remove(); }); menu.hidden = false; rotulos(); escolhe(sel); }
+function envia(k, b) { if (local()) try { quadro.contentWindow.postMessage({ acali: 'tecla', k: k, baixo: b }, '*'); } catch (e) {} }
+addEventListener('message', function (ev) { if (quadro && ev.source === quadro.contentWindow && ev.data && ev.data.acali === 'rec' && menu.hidden === false) escolhe(sel); });
 
-ba.addEventListener('click', function () { joga(quadro ? quadro._i : sel); });
-Q('#bb').addEventListener('click', function () { sai(); if (botoesJogo[sel]) botoesJogo[sel].focus(); });
-var raiz = document.documentElement, pedeCheia = raiz.requestFullscreen || raiz.webkitRequestFullscreen;
+// alavanca: no menu troca o jogo; num minijogo da máquina, manda a direção para ele
+var bola = Q('#bola'), dirAtual = null, DESLOCA = { esq: [-24, 0], dir: [24, 0], cima: [0, -24], baixo: [0, 24] };
+function direcao(k) {
+  if (k === dirAtual) return;
+  if (dirAtual) envia(dirAtual, false);
+  dirAtual = k; bola.style.margin = k ? DESLOCA[k][1] + '% 0 0 ' + DESLOCA[k][0] + '%' : '';
+  if (!k) return;
+  if (quadro) envia(k, true); else escolhe(sel + (k === 'cima' || k === 'esq' ? -1 : 1));
+}
+var alav = Q('#alavanca'), pega = false;
+function leAlavanca(ev) { var r = alav.getBoundingClientRect(), dx = (ev.clientX - r.left) / r.width - .5, dy = (ev.clientY - r.top) / r.height - .5; direcao(Math.abs(dx) < .14 && Math.abs(dy) < .14 ? null : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'dir' : 'esq') : (dy > 0 ? 'baixo' : 'cima')); }
+alav.addEventListener('pointerdown', function (ev) { pega = true; try { alav.setPointerCapture(ev.pointerId); } catch (e) {} leAlavanca(ev); ev.preventDefault(); });
+alav.addEventListener('pointermove', function (ev) { if (pega) leAlavanca(ev); });
+['pointerup', 'pointercancel'].forEach(function (n) { alav.addEventListener(n, function () { pega = false; direcao(null); }); });
+
+function botaoJogo(el, k) {
+  el.addEventListener('pointerdown', function (ev) { if (local()) { envia(k, true); ev.preventDefault(); } });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { el.addEventListener(n, function () { envia(k, false); }); });
+  el.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+}
+botaoJogo(ba, 'A'); botaoJogo(bb, 'B');
+ba.addEventListener('click', function () { if (!quadro) joga(sel); else if (!local()) joga(quadro._i); });
+Q('#bm').addEventListener('click', function () { sai(); });
 if (!pedeCheia) Q('#bc').hidden = true;
 Q('#bc').addEventListener('click', function () {
   if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
   else { try { var p = pedeCheia.call(raiz); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
 });
 
-// no menu, o teclado funciona como a alavanca e o botão; com o jogo aberto as teclas são dele
-var bola = Q('#bola');
+// teclado: no menu escolhe e começa; se o foco ficou no painel, as teclas seguem para o minijogo
+var MAPA = { ArrowLeft: 'esq', KeyA: 'esq', ArrowRight: 'dir', KeyD: 'dir', ArrowUp: 'cima', KeyW: 'cima', ArrowDown: 'baixo', KeyS: 'baixo', Space: 'A', Enter: 'A', KeyZ: 'A', KeyJ: 'A', KeyX: 'B', KeyK: 'B' };
 addEventListener('keydown', function (ev) {
-  if (quadro) return;
-  var d = { ArrowLeft: [-9, 0, -1], ArrowRight: [9, 0, 1], ArrowUp: [0, -9, -1], ArrowDown: [0, 9, 1], KeyA: [-9, 0, -1], KeyD: [9, 0, 1], KeyW: [0, -9, -1], KeyS: [0, 9, 1] }[ev.code];
-  if (d) { bola.style.translate = d[0] + 'px ' + d[1] + 'px'; sel = (sel + d[2] + JOGOS.length) % JOGOS.length; botoesJogo[sel].focus(); ev.preventDefault(); }
-  else if ((ev.code === 'Enter' || ev.code === 'Space') && document.activeElement === document.body) { ba.classList.add('on'); joga(sel); ev.preventDefault(); }
+  var k = MAPA[ev.code];
+  if (ev.code === 'Escape' && quadro) { sai(); return; }
+  if (!k || ev.repeat && !quadro && (k === 'A' || k === 'B')) return;
+  if (quadro) { if (local()) { if (k === 'A' || k === 'B') { (k === 'A' ? ba : bb).classList.add('on'); envia(k, true); } else direcao(k); ev.preventDefault(); } return; }
+  if (k === 'A') { ba.classList.add('on'); joga(sel); } else if (k !== 'B') { dirAtual = null; direcao(k); }
+  ev.preventDefault();
 });
-addEventListener('keyup', function () { bola.style.translate = ''; ba.classList.remove('on'); });
+addEventListener('keyup', function (ev) { var k = MAPA[ev.code]; ba.classList.remove('on'); bb.classList.remove('on'); if (k === 'A' || k === 'B') envia(k, false); else if (k && k === dirAtual) direcao(null); else if (!quadro) direcao(null); });
+
+// a arte da moldura: céu, luas, cometas, cristais e bichos, pintados em pixel na medida da tela
+function pintaMoldura() {
+  var cv = Q('#arte'), r = cv.getBoundingClientRect(), E = 3, W = cv.width = Math.max(40, Math.round(r.width / E)), H = cv.height = Math.max(40, Math.round(r.height / E));
+  var c = cv.getContext('2d'), s = 20261205, v = visor.getBoundingClientRect(), vx0 = (v.left - r.left) / E, vy0 = (v.top - r.top) / E, vx1 = (v.right - r.left) / E, vy1 = (v.bottom - r.top) / E;
+  function rnd() { s = (s * 16807) % 2147483647; return s / 2147483647; }
+  var CORES = ['#4be3d0', '#ff4f9a', '#ffd23f', '#7bd957', '#ff5a3c', '#b8a2ff', '#ff9a3c'];
+  function cor() { return CORES[Math.floor(rnd() * CORES.length)]; }
+  c.fillStyle = '#04030c'; c.fillRect(0, 0, W, H);
+  for (var i = 0; i < W * H / 260; i++) { c.fillStyle = ['#ffffff', '#8f88c2', '#4be3d0', '#ff4f9a'][Math.floor(rnd() * 4)]; c.globalAlpha = .35 + rnd() * .65; c.fillRect(Math.floor(rnd() * W), Math.floor(rnd() * H), 1, 1); }
+  c.globalAlpha = 1;
+  function lua(x, y, R, k) { c.fillStyle = k; c.beginPath(); c.arc(x, y, R, 0, 6.3); c.fill(); c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.arc(x + R * .28, y + R * .22, R * .82, 0, 6.3); c.fill(); c.fillStyle = k; c.beginPath(); c.arc(x - R * .12, y - R * .12, R * .8, 0, 6.3); c.fill();
+    c.fillStyle = 'rgba(0,0,0,.25)'; for (var q = 0; q < 5; q++) { var a = rnd() * 6.3, d = rnd() * R * .6; c.beginPath(); c.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 1 + rnd() * R * .16, 0, 6.3); c.fill(); } }
+  function brilho(x, y, R) { c.fillStyle = '#fff'; c.fillRect(x, y - R, 1, R * 2 + 1); c.fillRect(x - R, y, R * 2 + 1, 1); c.fillRect(x - 1, y - 1, 3, 3); }
+  function cometa(x, y, R, k) { var a = rnd() * 6.3; for (var q = R * 3; q >= 0; q--) { c.globalAlpha = 1 - q / (R * 3); c.fillStyle = k; var w = Math.max(1, Math.round(R * .6 * (1 - q / (R * 3)))); c.fillRect(Math.round(x + Math.cos(a) * q), Math.round(y + Math.sin(a) * q), w, w); } c.globalAlpha = 1; c.fillStyle = '#fff'; c.fillRect(Math.round(x), Math.round(y), 2, 2); }
+  function cristal(x, y, R, k) { c.fillStyle = k; c.beginPath(); c.moveTo(x, y - R); c.lineTo(x + R * .6, y); c.lineTo(x, y + R); c.lineTo(x - R * .6, y); c.fill(); c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.moveTo(x, y - R); c.lineTo(x - R * .6, y); c.lineTo(x, y); c.fill(); }
+  function bicho(x, y, R, k) { var p = Math.max(1, Math.round(R / 4)), x0 = Math.round(x - p * 3.5), y0 = Math.round(y - p * 3.5);
+    for (var gy = 0; gy < 7; gy++) for (var gx = 0; gx < 4; gx++) { var d = Math.hypot(gx - 3, gy - 3); if (rnd() < 1.25 - d * .3) { c.fillStyle = k; c.fillRect(x0 + gx * p, y0 + gy * p, p, p); c.fillRect(x0 + (6 - gx) * p, y0 + gy * p, p, p); } }
+    c.fillStyle = k; c.fillRect(x0 + 2 * p, y0 + 2 * p, 3 * p, 3 * p); c.fillStyle = '#04030c'; c.fillRect(x0 + 2 * p, y0 + 3 * p, p, p); c.fillRect(x0 + 4 * p, y0 + 3 * p, p, p); }
+  var postos = [], tenta = 0, quero = Math.round((W * H - (vx1 - vx0) * (vy1 - vy0)) / 900) + 10;
+  while (postos.length < quero && tenta++ < 4000) {
+    var R = 5 + rnd() * 11, x = rnd() * W, y = rnd() * H;
+    if (x > vx0 + 4 && x < vx1 - 4 && y > vy0 + 4 && y < vy1 - 4) continue;
+    if (postos.some(function (o) { return Math.hypot(o[0] - x, o[1] - y) < o[2] + R + 3; })) continue;
+    postos.push([x, y, R]); var tipo = rnd();
+    if (tipo < .22) lua(x, y, R, cor()); else if (tipo < .5) bicho(x, y, R, cor()); else if (tipo < .68) cometa(x, y, R * .6, cor()); else if (tipo < .84) cristal(x, y, R, cor()); else brilho(Math.round(x), Math.round(y), Math.round(R * .5));
+  }
+}
+var tArte; addEventListener('resize', function () { clearTimeout(tArte); tArte = setTimeout(pintaMoldura, 120); });
+pintaMoldura();
 
 // quem sai volta para a frente da máquina, dentro da locadora
 try { sessionStorage.setItem('acali_loja_pos', JSON.stringify({ x: -2.2, z: .92, yaw: -Math.PI / 2, pitch: -.12 })); } catch (e) {}
-rotulos();
+rotulos(); escolhe(0);
 })();
 </script>
 </html>

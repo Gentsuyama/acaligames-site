@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Bosque · AcaliGames Arcade</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap">
+<style>html, body { height: 100%; margin: 0; background: #000; overflow: hidden; } body { display: grid; place-items: center; } canvas { image-rendering: pixelated; touch-action: none; display: block; }</style>
+<body>
+<script src="arcade.js"></script>
+<script>
+'use strict';
+// BOSQUE: a menina de capuz colhe as flores do labirinto e foge dos lobos. Com a lanterna na mão, quem foge são eles.
+var MAPA = ['###################', '#o.......#.......o#', '#.##.###.#.###.##.#', '#.................#', '#.##.#.#####.#.##.#', '#....#...#...#....#', '####.###.#.###.####',
+  '#......#   #......#', '#.##.#.#   #.#.##.#', '#.#..#.#####.#..#.#', '#.#.##.......##.#.#', '#......##.##......#', '#.####.#...#.####.#', '#o.......#.......o#', '###################'];
+var C = 14, OX = 27, OY = 22, DIRS = { esq: [-1, 0], dir: [1, 0], cima: [0, -1], baixo: [0, 1] };
+var g, flores, eu, lobos, medo, fase, pausa, quer;
+function livre(x, y) { return MAPA[y] && MAPA[y][x] && MAPA[y][x] !== '#'; }
+function monta() { g = MAPA.map(function (l) { return l.split(''); }); flores = 0; g.forEach(function (l) { l.forEach(function (v) { if (v === '.' || v === 'o') flores++; }); }); }
+function poe() { eu = { x: 9, y: 10, dx: 0, dy: 0, p: 0, olha: 1 }; quer = null; medo = 0; pausa = 1;
+  lobos = [0, 1, 2].map(function (i) { return { x: 8 + i, y: 7, dx: 0, dy: 0, p: 0, espera: 1 + i * 2.5, casa: false }; }); }
+function anda(e, v, dt, escolhe) {
+  e.p += v * dt;
+  while (e.p >= 1 || (!e.dx && !e.dy)) {
+    if (e.dx || e.dy) { e.p -= 1; e.x += e.dx; e.y += e.dy; } else e.p = 0;
+    var d = escolhe(e); if (!d || !livre(e.x + d[0], e.y + d[1])) { e.dx = e.dy = 0; e.p = 0; break; }
+    e.dx = d[0]; e.dy = d[1];
+  }
+}
+Arcade({ id: 'bosque', nome: 'Bosque', cor: '#ff4f9a',
+  inicia: function (A) { fase = 1; A.vidas = 3; monta(); poe(); },
+  passo: function (A, dt) {
+    ['esq', 'dir', 'cima', 'baixo'].forEach(function (k) { if (A.apertou(k)) quer = DIRS[k]; });
+    for (var k in DIRS) if (A.tec[k] && !quer) quer = DIRS[k];
+    if (pausa > 0) { pausa -= dt; return; }
+    medo = Math.max(0, medo - dt);
+    // meia-volta vale na hora, sem esperar o próximo cruzamento
+    if (quer && (eu.dx || eu.dy) && quer[0] === -eu.dx && quer[1] === -eu.dy) { eu.x += eu.dx; eu.y += eu.dy; eu.dx = -eu.dx; eu.dy = -eu.dy; eu.p = 1 - eu.p; }
+    anda(eu, 6.2, dt, function (e) { if (quer && livre(e.x + quer[0], e.y + quer[1])) return quer; return (e.dx || e.dy) ? [e.dx, e.dy] : null; });
+    if (eu.dx) eu.olha = eu.dx;
+    var v = g[eu.y][eu.x]; if (v === '.') { g[eu.y][eu.x] = ' '; A.pontos += 10; flores--; } else if (v === 'o') { g[eu.y][eu.x] = ' '; A.pontos += 50; flores--; medo = 6; }
+    if (!flores) { fase++; A.pontos += 500; monta(); poe(); return; }
+    var ex = eu.x + eu.dx * eu.p, ey = eu.y + eu.dy * eu.p;
+    lobos.forEach(function (l) {
+      if (l.espera > 0) { l.espera -= dt; return; }
+      anda(l, medo > 0 ? 3.4 : Math.min(6, 4.6 + fase * .25), dt, function (e) {
+        var op = [[-1, 0], [1, 0], [0, -1], [0, 1]].filter(function (d) { return livre(e.x + d[0], e.y + d[1]) && !(d[0] === -e.dx && d[1] === -e.dy && (e.dx || e.dy)); });
+        if (!op.length) return [-e.dx, -e.dy];
+        if (Math.random() < .22) return op[Math.floor(Math.random() * op.length)];
+        var ax = eu.x, ay = eu.y; if (e.y >= 7 && e.y <= 8 && e.x >= 8 && e.x <= 10) { ax = e.x; ay = 3; }
+        op.sort(function (a, b) { var da = Math.abs(e.x + a[0] - ax) + Math.abs(e.y + a[1] - ay), db = Math.abs(e.x + b[0] - ax) + Math.abs(e.y + b[1] - ay); return medo > 0 && ay !== 3 ? db - da : da - db; });
+        return op[0];
+      });
+      var lx = l.x + l.dx * l.p, ly = l.y + l.dy * l.p;
+      if (Math.abs(lx - ex) + Math.abs(ly - ey) < .7) {
+        if (medo > 0) { A.pontos += 200; l.x = 9; l.y = 7; l.dx = l.dy = 0; l.p = 0; l.espera = 4; }
+        else { A.vidas--; if (A.vidas <= 0) A.fim(); else poe(); }
+      }
+    });
+  },
+  desenha: function (A, t) {
+    var c = A.c; c.fillStyle = '#0c1a14'; c.fillRect(0, 0, A.W, A.H);
+    for (var y = 0; y < MAPA.length; y++) for (var x = 0; x < 19; x++) {
+      var px = OX + x * C, py = OY + y * C, v = g[y][x];
+      if (v === '#') { c.fillStyle = '#17442c'; c.fillRect(px, py, C, C); c.fillStyle = '#2a7a45'; c.fillRect(px + 1, py + 1, C - 2, 4); c.fillStyle = '#0f2e1e'; c.fillRect(px + 3 + (x * 7 + y * 3) % 6, py + 7, 2, 2); }
+      else if (v === '.') { c.fillStyle = '#ff9cc6'; c.fillRect(px + 5, py + 5, 4, 4); c.fillStyle = '#ffd23f'; c.fillRect(px + 6, py + 6, 2, 2); }
+      else if (v === 'o') { var b = Math.floor(t * 4) % 2; c.fillStyle = '#ffd23f'; c.fillRect(px + 4, py + 3 - b, 6, 8); c.fillStyle = '#fff6c9'; c.fillRect(px + 6, py + 5 - b, 2, 4); c.fillStyle = '#8a6a1a'; c.fillRect(px + 5, py + 1 - b, 4, 2); }
+    }
+    lobos.forEach(function (l) {
+      var x = Math.round(OX + (l.x + l.dx * l.p) * C), y = Math.round(OY + (l.y + l.dy * l.p) * C), foge = medo > 0 && (medo > 1.5 || Math.floor(t * 8) % 2);
+      if (foge) x += Math.floor(t * 20) % 2;
+      c.fillStyle = foge ? '#5aa9ff' : '#9aa0b5'; c.fillRect(x + 2, y + 4, 10, 8); c.fillRect(x + 2, y + 1, 3, 4); c.fillRect(x + 9, y + 1, 3, 4);
+      c.fillStyle = foge ? '#fff' : '#ffd23f'; c.fillRect(x + 4, y + 6, 2, 2); c.fillRect(x + 8, y + 6, 2, 2); c.fillStyle = '#15122b'; c.fillRect(x + 6, y + 9, 2, 2);
+    });
+    var ex = Math.round(OX + (eu.x + eu.dx * eu.p) * C), ey = Math.round(OY + (eu.y + eu.dy * eu.p) * C), passo = (eu.dx || eu.dy) ? Math.floor(t * 10) % 2 : 0;
+    c.fillStyle = '#d8232f'; c.fillRect(ex + 3, ey + 1, 8, 3); c.fillRect(ex + 2, ey + 3, 10, 8); c.fillStyle = '#f6d9c0'; c.fillRect(ex + (eu.olha > 0 ? 6 : 4), ey + 4, 4, 4);
+    c.fillStyle = '#15122b'; c.fillRect(ex + (eu.olha > 0 ? 8 : 5), ey + 5, 1, 2); c.fillRect(ex + 4 + passo, ey + 11, 2, 2); c.fillRect(ex + 8 - passo, ey + 11, 2, 2);
+    if (medo > 0) { c.fillStyle = '#ffd23f'; c.fillRect(ex + (eu.olha > 0 ? 12 : -1), ey + 5, 3, 4); }
+  } });
+</script>
+</html>
