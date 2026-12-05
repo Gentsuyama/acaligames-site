@@ -125,7 +125,7 @@ document.title = t.tit + ' · AcaliGames';
 document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = t[e.dataset.t]; });
 
 // Os jogos da máquina. Para colocar outro, basta mais uma linha: nome, capa e o endereço onde ele roda no navegador.
-var JOGOS = [ { n: CH[lg] || CH.pt, img: 'img/chapeuzinho-capa.jpg', url: 'https://gentsuyama.github.io/chapeuzinho-demo/' } ];
+var JOGOS = [ { n: CH[lg] || CH.pt, img: 'img/chapeuzinho-capa.jpg', url: 'https://itch.io/embed-upload/20855898?color=07061a' } ];
 
 var Q = function (s) { return document.querySelector(s); }, visor = Q('#visor'), menu = Q('#menu'), ba = Q('#ba'), sel = 0, quadro = null, botoesJogo = [];
 function rotulos() { ba.firstChild.textContent = quadro ? t.reini : t.jogar; Q('#dica').textContent = quadro ? t.d_jogo : t.d_menu; }
