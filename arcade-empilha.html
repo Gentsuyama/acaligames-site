@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex">
-<title>Empilha · AcaliGames Arcade</title>
+<title>Blocos · AcaliGames Arcade</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap">
 <style>html, body { height: 100%; margin: 0; background: #000; overflow: hidden; } body { display: grid; place-items: center; } canvas { image-rendering: pixelated; touch-action: none; display: block; }</style>
 <body>
@@ -27,7 +27,7 @@ function fixa(A) {
 }
 function cel(c, x, y, cor) { c.fillStyle = cor; c.fillRect(x, y, C - 1, C - 1); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(x, y, C - 1, 2); c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(x, y + C - 3, C - 1, 2); }
 function brasa(c, x, y, t) { c.fillStyle = '#ff4b1f'; c.fillRect(x + 1, y + 1, C - 3, C - 3); c.fillStyle = '#ffd23f'; var k = Math.floor(t * 10) % 2; c.fillRect(x + 3 + k, y + 3, C - 7, C - 7); }
-Arcade({ id: 'empilha', nome: 'Empilha', cor: '#4be3d0',
+Arcade({ id: 'empilha', nome: 'Blocos', cor: '#4be3d0',
   inicia: function (A) { grade = []; for (var i = 0; i < LINS; i++) grade.push(new Array(COLS).fill(0)); conta = 0; linhas = 0; queda = 0; rep = 0; piscar = 0; peca = nova(); prox = nova(); A.vidas = 0; },
   passo: function (A, dt) {
     piscar = Math.max(0, piscar - dt);

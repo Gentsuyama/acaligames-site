@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex">
-<title>Bosque · AcaliGames Arcade</title>
+<title>ComeCome · AcaliGames Arcade</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap">
 <style>html, body { height: 100%; margin: 0; background: #000; overflow: hidden; } body { display: grid; place-items: center; } canvas { image-rendering: pixelated; touch-action: none; display: block; }</style>
 <body>
@@ -27,7 +27,7 @@ function anda(e, v, dt, escolhe) {
     e.dx = d[0]; e.dy = d[1];
   }
 }
-Arcade({ id: 'bosque', nome: 'Bosque', cor: '#ff4f9a',
+Arcade({ id: 'bosque', nome: 'ComeCome', cor: '#ff4f9a',
   inicia: function (A) { fase = 1; A.vidas = 3; monta(); poe(); },
   passo: function (A, dt) {
     ['esq', 'dir', 'cima', 'baixo'].forEach(function (k) { if (A.apertou(k)) quer = DIRS[k]; });
