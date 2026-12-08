@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Zumbis ASCII</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;font-family:ui-monospace,Consolas,monospace;user-select:none;-webkit-user-select:none}
+  canvas#tela{position:absolute;image-rendering:pixelated;image-rendering:crisp-edges}
+  #hud{position:absolute;left:10px;top:8px;color:#f2e6c9;font-size:15px;line-height:1.5;text-shadow:0 0 4px #000,0 0 4px #000;pointer-events:none;white-space:pre}
+  #hud b{color:#ff5a4a}
+  #tecnica{position:absolute;right:8px;top:8px;display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:55vw;opacity:.75}
+  #tecnica button,#painel button,.toque{font:12px ui-monospace,Consolas,monospace;background:#0b1020d8;color:#e6e6f0;border:1px solid #556;border-radius:6px;padding:5px 7px;cursor:pointer}
+  #tecnica button.off{color:#667;border-color:#223;text-decoration:line-through}
+  #dor{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 40px #c00010;opacity:0}
+  #painel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#000a;color:#e8e2d0;text-align:center;padding:16px}
+  #painel h1{margin:0;font-size:26px;letter-spacing:2px;color:#9fe08a}
+  #painel p{margin:0;max-width:440px;font-size:14px;line-height:1.6;color:#c8c4b8}
+  #painel button{font-size:18px;padding:10px 22px;border-color:#9fe08a;color:#9fe08a}
+  #joy{position:absolute;left:20px;bottom:20px;width:120px;height:120px;border-radius:50%;border:2px solid #ffffff40;background:#ffffff12;display:none;touch-action:none}
+  #joy i{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:#9fe08acc}
+  .toque{position:absolute;display:none;border-radius:50%;touch-action:none}
+  #btFogo{right:24px;bottom:40px;width:96px;height:96px;font-size:16px;border-color:#ff6b4a;color:#ff9b7a}
+  #btRecarga{right:132px;bottom:30px;width:58px;height:58px}
+  #aviso{position:absolute;left:0;right:0;top:20%;text-align:center;color:#f2e6c9;font-size:30px;letter-spacing:4px;text-shadow:0 0 8px #000,0 0 3px #000;pointer-events:none;opacity:0;transition:opacity .6s}
+  #aviso small{display:block;font-size:16px;letter-spacing:2px;color:#c9f04a;margin-top:6px}
+</style>
+</head>
+<body>
+<canvas id="tela"></canvas>
+<div id="dor"></div>
+<div id="hud"></div>
+<div id="aviso"></div>
+<div id="tecnica"></div>
+<div id="joy"><i></i></div>
+<button class="toque" id="btFogo">FOGO</button>
+<button class="toque" id="btRecarga">R</button>
+<div id="painel">
+  <h1>ZUMBIS ASCII</h1>
+  <p>A cidade inteira é desenhada com caracteres, calculados por código a cada quadro.<br>
+  Os zumbis chegam pelas ruas e saem do chão nos terrenos com neve.<br>
+  Uma onda nova a cada 30 s, cada uma maior. Da 3ª em diante, uma onda sim, outra não traz mutantes.<br><br>
+  <b>PC:</b> clique para mirar com o mouse · clique atira · WASD anda · R recarrega · Shift corre · Esc solta o mouse<br>
+  <b>Celular:</b> joystick anda · arraste à direita para mirar · FOGO atira</p>
+  <button id="comecar">Começar</button>
+</div>
+<script>
+'use strict';
+// Protótipo: tiro contra zumbis num mundo 3D desenhado só com caracteres.
+// Mesmo motor do cidade-ascii.html: um raio por célula; o material escolhe o caractere.
+
+// ---------- glifos 5x5 desenhados em código (célula de 6x6 px) ----------
+const GLIFOS = {
+  ' ': [".....",".....",".....",".....","....."],
+  '.': [".....",".....",".....",".....","..#.."],
+  ':': [".....","..#..",".....","..#..","....."],
+  "'": ["..#..","..#..",".....",".....","....."],
+  '"': [".#.#.",".#.#.",".....",".....","....."],
+  '-': [".....",".....",".###.",".....","....."],
+  '=': [".....",".###.",".....",".###.","....."],
+  '~': [".....",".#...","#.#.#","...#.","....."],
+  '+': [".....","..#..",".###.","..#..","....."],
+  '*': [".....",".#.#.","..#..",".#.#.","....."],
+  '/': ["....#","...#.","..#..",".#...","#...."],
+  '\\':["#....",".#...","..#..","...#.","....#"],
+  '|': ["..#..","..#..","..#..","..#..","..#.."],
+  '#': [".#.#.","#####",".#.#.","#####",".#.#."],
+  '%': ["##..#","##.#.","..#..",".#.##","#..##"],
+  '@': [".###.","#..##","#.#.#","#..##",".##.."],
+  '8': [".###.","#...#",".###.","#...#",".###."],
+  'o': [".....",".###.","#...#","#...#",".###."],
+  'x': ["#...#",".#.#.","..#..",".#.#.","#...#"],
+  'O': [".###.","#####","#####","#####",".###."],
+  'F': ["#.#.#",".###.","##.##",".###.","#.#.#"],   // floco de neve
+};
+const NOMES = Object.keys(GLIFOS);
+const GI = {}; NOMES.forEach((c, i) => GI[c] = i);
+const C = 6;
+const MASCARA = new Uint8Array(NOMES.length * C * C);
+NOMES.forEach((c, i) => {
+  const g = GLIFOS[c];
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) if (g[y][x] === '#') MASCARA[i * C * C + y * C + x] = 1;
+});
+
+// ---------- materiais e famílias de caracteres (do escuro ao claro) ----------
+const M = { CEU:0, NEVE:1, ASFALTO:2, TIJOLO:3, CONCRETO:4, JAN_ACESA:5, JAN_APAGADA:6, TELHADO:7,
+            LATARIA:8, VIDRO:9, FAROL:10, POSTE:11, LAMPADA:12, VITRINE:13, LANTERNA:14,
+            ZPELE:15, ZROUPA:16, ZOLHO:17, ZFLASH:18, ZMUT:19 };
+const FAMILIAS = [
+  [' ', ' ', '.'], ['.', '.', ':', ':'], ["'", '"', '"'], ['-', '~', '~', '='], ['.', ':', '|', '#'],
+  ['+', '+', '*', '8'], [':', '/', '/', '"'], ['=', '=', '~'], ['%', '#', '@', '@'], ['/', '/', '"'],
+  ['o', '8', 'O'], ['|', '|'], ['O', 'O'], ['=', '8', '#'], ['o', 'o'],
+  ['x', '%', '%', '@'], ['#', '#', '=', '%'], ['o', 'O'], ['@', '@'], ['~', 'x', '%', '8'],
+].map(f => f.map(c => GI[c]));
+const EMISSIVO = new Set([M.JAN_ACESA, M.FAROL, M.LAMPADA, M.VITRINE, M.LANTERNA, M.ZOLHO, M.ZFLASH]);
+
+// ---------- mundo ----------
+function hash(a, b, c = 0) {
+  let h = (a * 374761393 + b * 668265263 + c * 1274126177) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+const N = 40, T = 4, TAM = N * T, LONGE = 130;
+const tipo = new Uint8Array(N * N);       // 0 rua, 1 terreno com neve, 2 prédio
+const altura = new Float32Array(N * N), estilo = new Uint8Array(N * N), acesas = new Float32Array(N * N);
+for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {
+  const k = z * N + x;
+  if (x % 5 === 0 || z % 5 === 0) continue;
+  if (hash(x, z, 1) < 0.14) { tipo[k] = 1; continue; }
+  tipo[k] = 2;
+  const dc = Math.hypot(x - N / 2, z - N / 2) / (N / 2);
+  if (hash(x, z, 7) < 0.22) { altura[k] = 4.5 + hash(x, z, 3) * 3; estilo[k] = 2; acesas[k] = 0.65; }
+  else {
+    altura[k] = 9 + Math.max(0, 1 - dc) * 40 * hash(x, z, 2) + hash(x, z, 4) * 12;
+    estilo[k] = hash(x, z, 5) < 0.55 ? 0 : 1;
+    acesas[k] = 0.08 + 0.3 * hash(x, z, 6);
+  }
+}
+const COR_PAREDE = [[0.40, 0.21, 0.14], [0.26, 0.29, 0.38], [0.55, 0.26, 0.15]];
+const livreEm = (x, z) => { const tx = Math.floor(x / T), tz = Math.floor(z / T); return x > 1 && z > 1 && x < TAM - 1 && z < TAM - 1 && tipo[tz * N + tx] !== 2; };
+
+function caixa(lista, x0, y0, z0, x1, y1, z1, mat, r, g, b) {
+  const o = { x0: Math.min(x0, x1), y0: Math.min(y0, y1), z0: Math.min(z0, z1),
+              x1: Math.max(x0, x1), y1: Math.max(y0, y1), z1: Math.max(z0, z1), mat, r, g, b, zumbi: null, cabeca: false };
+  lista.push(o); return o;
+}
+function luz(lista, x, y, z, r, g, b, raio) { lista.push({ x, y, z, cr: r, cg: g, cb: b, r2: raio * raio }); }
+
+const fixas = [], luzesFixas = [];
+for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {
+  let px = -1, pz = -1;
+  if (x % 5 === 0 && z % 5 !== 0 && z % 3 === 0) { px = x * T + 0.3; pz = z * T + 2; }
+  else if (z % 5 === 0 && x % 5 !== 0 && x % 3 === 0) { px = x * T + 2; pz = z * T + 0.3; }
+  if (px < 0) continue;
+  caixa(fixas, px - 0.08, 0, pz - 0.08, px + 0.08, 3.9, pz + 0.08, M.POSTE, 0.15, 0.15, 0.18);
+  caixa(fixas, px - 0.25, 3.9, pz - 0.25, px + 0.25, 4.25, pz + 0.25, M.LAMPADA, 1.0, 0.78, 0.4);
+  luz(luzesFixas, px, 3.7, pz, 1.6, 1.1, 0.55, 10);
+}
+const CORES_CARRO = [[0.62, 0.07, 0.05], [0.78, 0.78, 0.8], [0.85, 0.6, 0.1], [0.15, 0.25, 0.6]];
+function carro(lista, cx, cz, eixo, sg, cor) {
+  const b = (a0, a1, s0, s1, y0, y1, mat, r, g, bb) => eixo
+    ? caixa(lista, cx + s0, y0, cz + a0 * sg, cx + s1, y1, cz + a1 * sg, mat, r, g, bb)
+    : caixa(lista, cx + a0 * sg, y0, cz + s0, cx + a1 * sg, y1, cz + s1, mat, r, g, bb);
+  b(-2.1, 2.1, -0.85, 0.85, 0.25, 1.0, M.LATARIA, ...cor);
+  b(-1.2, 0.6, -0.8, 0.8, 1.0, 1.6, M.VIDRO, 0.12, 0.15, 0.24);
+  b(2.1, 2.2, 0.45, 0.75, 0.6, 0.8, M.FAROL, 0.5, 0.45, 0.3);
+  b(2.1, 2.2, -0.75, -0.45, 0.6, 0.8, M.FAROL, 0.5, 0.45, 0.3);
+  b(-2.2, -2.1, 0.45, 0.75, 0.6, 0.8, M.LANTERNA, 0.6, 0.05, 0.03);
+  b(-2.2, -2.1, -0.75, -0.45, 0.6, 0.8, M.LANTERNA, 0.6, 0.05, 0.03);
+}
+for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {
+  if (x % 5 === 0 && z % 5 !== 0 && hash(x, z, 9) < 0.25)
+    carro(fixas, x * T + 3.0, z * T + 2, 1, hash(x, z, 10) < 0.5 ? 1 : -1, CORES_CARRO[(hash(x, z, 11) * 4) | 0]);
+  if (z % 5 === 0 && x % 5 !== 0 && hash(x, z, 12) < 0.25)
+    carro(fixas, x * T + 2, z * T + 3.0, 0, hash(x, z, 13) < 0.5 ? 1 : -1, CORES_CARRO[(hash(x, z, 14) * 4) | 0]);
+}
+
+// ---------- estado do jogo ----------
+const cam = { x: 20 * T + 1.2, y: 1.7, z: 20 * T + 2, yaw: 0, pitch: 0 };
+const op = { glifos: true, fundo: true, contorno: true, brilho: true, neve: true, neblina: true };
+const LUA = (() => { const v = [-0.3, 0.42, 0.86], l = Math.hypot(...v); return v.map(a => a / l); })();
+const NEBLINA = [0.06, 0.07, 0.13];
+let estado = 'inicio', vida = 5, abates = 0, onda = 1, municao = 12, recarga = 0, cadencia = 0;
+let invul = 0, dor = 0, trauma = 0, recuo = 0, clarao = 0, congela = 0, proximoNascer = 2, tempoMapa = 0;
+let tempoOnda = 30, restantes = 0, intervaloNascer = 2, avisoT = 0;
+const DURACAO_ONDA = 30, MAX_VIVOS = 60, ZUMBIS_POR_ONDA = [7, 13, 20, 30, 40, 55, 80];
+const zumbis = [], particulas = [], manchas = [];
+
+// ---------- grade e buffers ----------
+const TAMANHOS = [4, 5, 6, 8, 10, 12, 16, 20];
+let nivel = 0, cols = 0, rows = 0, W = 0, H = 0;
+let DX, DY, DZ, CR, CG, CB, ER, EG, EB, PROF, MAT, NID, GOV, BORDA, OT, OB, ON, img, buf, brilhoCv, brilhoCtx, brilhoImg, tmp;
+const tela = document.getElementById('tela'), ctx = tela.getContext('2d');
+let F = [0, 0, 1], R = [1, 0, 0], U = [0, 1, 0], tanX = 1, tanY = 1;
+
+function escolherNivel() {
+  let melhor = 0, dif = 1e9;
+  TAMANHOS.forEach((t, i) => { const d = Math.abs(Math.min(innerWidth, innerHeight) / t - 85); if (d <= dif) { dif = d; melhor = i; } });
+  nivel = melhor;
+}
+function montarGrade() {
+  const cel = TAMANHOS[nivel];
+  cols = Math.max(20, Math.floor(innerWidth / cel)); rows = Math.max(20, Math.floor(innerHeight / cel));
+  W = cols * C; H = rows * C;
+  tela.width = W; tela.height = H;
+  tela.style.width = cols * cel + 'px'; tela.style.height = rows * cel + 'px';
+  tela.style.left = Math.floor((innerWidth - cols * cel) / 2) + 'px';
+  tela.style.top = Math.floor((innerHeight - rows * cel) / 2) + 'px';
+  const n = cols * rows, Fa = () => new Float32Array(n);
+  DX = Fa(); DY = Fa(); DZ = Fa(); CR = Fa(); CG = Fa(); CB = Fa(); ER = Fa(); EG = Fa(); EB = Fa(); PROF = Fa(); OT = Fa(); tmp = Fa();
+  MAT = new Uint8Array(n); NID = new Uint8Array(n); GOV = new Int16Array(n); BORDA = new Int16Array(n);
+  OB = new Int32Array(n); ON = new Uint8Array(n);
+  img = ctx.createImageData(W, H); buf = new Uint32Array(img.data.buffer);
+  brilhoCv = document.createElement('canvas'); brilhoCv.width = cols; brilhoCv.height = rows;
+  brilhoCtx = brilhoCv.getContext('2d'); brilhoImg = brilhoCtx.createImageData(cols, rows);
+}
+
+// ---------- raios ----------
+let hitTipo = 0, hitK = 0, hitEixo = 0;
+function tracarPredios(ox, oy, oz, dx, dy, dz, tLim) {
+  let tx = Math.floor(ox / T), tz = Math.floor(oz / T);
+  const px = dx > 0 ? 1 : -1, pz = dz > 0 ? 1 : -1;
+  const dtx = dx !== 0 ? Math.abs(T / dx) : Infinity, dtz = dz !== 0 ? Math.abs(T / dz) : Infinity;
+  let mx = dx !== 0 ? ((dx > 0 ? (tx + 1) * T : tx * T) - ox) / dx : Infinity;
+  let mz = dz !== 0 ? ((dz > 0 ? (tz + 1) * T : tz * T) - oz) / dz : Infinity;
+  let tE = 0, eixo = -1;
+  while (tE < tLim) {
+    if (tx < 0 || tz < 0 || tx >= N || tz >= N) return Infinity;
+    const k = tz * N + tx, tS = Math.min(mx, mz);
+    if (tipo[k] === 2) {
+      const h = altura[k], yE = oy + dy * tE;
+      if (tE > 0 && yE <= h) { hitTipo = 1; hitK = k; hitEixo = eixo; return tE; }
+      if (dy < 0) { const tr = (h - oy) / dy; if (tr >= tE && tr <= tS && tr < tLim) { hitTipo = 2; hitK = k; return tr; } }
+    }
+    if (mx < mz) { tE = mx; mx += dtx; tx += px; eixo = 0; } else { tE = mz; mz += dtz; tz += pz; eixo = 1; }
+  }
+  return Infinity;
+}
+function raioCaixa(b, ox, oy, oz, dx, dy, dz) {
+  let tn = -Infinity, tf = Infinity, a, bb, s;
+  a = (b.x0 - ox) / dx; bb = (b.x1 - ox) / dx; if (a > bb) { s = a; a = bb; bb = s; } if (a > tn) tn = a; if (bb < tf) tf = bb;
+  a = (b.y0 - oy) / dy; bb = (b.y1 - oy) / dy; if (a > bb) { s = a; a = bb; bb = s; } if (a > tn) tn = a; if (bb < tf) tf = bb;
+  a = (b.z0 - oz) / dz; bb = (b.z1 - oz) / dz; if (a > bb) { s = a; a = bb; bb = s; } if (a > tn) tn = a; if (bb < tf) tf = bb;
+  return (tn <= tf && tn > 0) ? tn : Infinity;
+}
+
+// ---------- iluminação ----------
+let LR = 0, LG = 0, LB = 0, luzesPerto = [], manchasPerto = [];
+function iluminar(px, py, pz, nx, ny, nz) {
+  const d = Math.max(0, nx * LUA[0] + ny * LUA[1] + nz * LUA[2]);
+  let r = 0.16 + 0.34 * d, g = 0.17 + 0.40 * d, b = 0.27 + 0.62 * d;
+  for (let i = 0; i < luzesPerto.length; i++) {
+    const L = luzesPerto[i];
+    const vx = L.x - px, vy = L.y - py, vz = L.z - pz, d2 = vx * vx + vy * vy + vz * vz;
+    if (d2 > L.r2) continue;
+    const ndl = (vx * nx + vy * ny + vz * nz) / Math.sqrt(d2 + 1e-6);
+    if (ndl <= 0) continue;
+    const a = 1 - d2 / L.r2, f = a * a * ndl;
+    r += L.cr * f; g += L.cg * f; b += L.cb * f;
+  }
+  LR = r; LG = g; LB = b;
+}
+
+// ---------- zumbis feitos de caixas ----------
+function montarZumbi(lista, z) {
+  const fx = z.fx, fz = z.fz, sx = -fz, sz = fx, h = z.escalaY, S = z.escala, y0 = z.y, alarga = 1 + (1 - h) * 1.2;
+  const fl = z.flash > 0, branco = [1, 1, 1];
+  const pele = fl ? M.ZFLASH : M.ZPELE, roupa = fl ? M.ZFLASH : M.ZROUPA, carne = fl ? M.ZFLASH : M.ZMUT;
+  const corPele = fl ? branco : z.pele, corRoupa = fl ? branco : z.roupa, corCarne = fl ? branco : z.carne;
+  // bloco no referencial do zumbi: lat = para o lado, fr = para a frente; tudo multiplicado pela escala
+  const bloco = (lat, fr, hl, hf, ya, yb, mat, cor) => {
+    const cx = z.x + (sx * lat + fx * fr) * S, cz = z.z + (sz * lat + fz * fr) * S;
+    const hx = (Math.abs(sx) * hl + Math.abs(fx) * hf) * S * alarga, hz = (Math.abs(sz) * hl + Math.abs(fz) * hf) * S * alarga;
+    const o = caixa(lista, cx - hx, y0 + ya * h * S, cz - hz, cx + hx, y0 + yb * h * S, cz + hz, mat, ...cor);
+    o.zumbi = z; return o;
+  };
+  if (z.tipo === 'aranha') {                                   // abdômen e 6 patas da cintura para baixo
+    bloco(0, -0.35, 0.3, 0.42, 0.6, 0.98, carne, corCarne);
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {
+      const f = z.fase * 1.3 + ((i + (s > 0 ? 1 : 0)) % 2) * Math.PI;   // trípodes alternados
+      const sobe = Math.max(0, Math.sin(f)) * 0.3, fr = 0.15 - i * 0.42 + Math.cos(f) * 0.15;
+      bloco(s * 0.6, fr, 0.3, 0.05, 0.88 + sobe * 0.5, 1.0 + sobe * 0.5, carne, corCarne);
+      bloco(s * 0.92, fr, 0.05, 0.05, sobe, 1.0 + sobe * 0.5, carne, corCarne);
+    }
+  } else {
+    const passo = Math.sin(z.fase) * 0.2;
+    for (const s of [-1, 1]) bloco(s * 0.13, passo * s, 0.09, 0.09, 0, 0.85, roupa, fl ? branco : [0.14, 0.14, 0.2]);
+  }
+  bloco(0, 0, 0.27, 0.16, 0.85, 1.45, roupa, corRoupa);
+  if (z.tipo === 'tentaculos') {                               // 4 tentáculos no lugar dos braços
+    for (let i = 0; i < 4; i++) {
+      const s = i % 2 ? 1 : -1, yb = i < 2 ? 1.36 : 1.12;
+      for (let k = 1; k <= 5; k++) {
+        const r = 0.075 - k * 0.008, y = yb + Math.cos(tempo * 3 + k * 0.8 + i) * 0.06 * k;
+        bloco(s * (0.3 + k * 0.06) + Math.sin(tempo * 4 + k * 0.9 + i * 1.7) * 0.05 * k, 0.05 + k * 0.17, r, r, y - r, y + r, carne, corCarne);
+      }
+    }
+  } else {
+    const bb = Math.sin(z.fase * 0.5) * 0.04;
+    bloco(0, 0.38, 0.3, 0.3, 1.22 + bb, 1.36 + bb, pele, corPele);
+  }
+  const cabeca = (lat, r, n) => {
+    bloco(lat, 0.06, r, r, 1.46, 1.48 + r * 2, pele, corPele).cabeca = n;
+    if (h > 0.6) for (const s of [-1, 1]) bloco(lat + s * r * 0.56, 0.07 + r, 0.035, 0.035, 1.46 + r * 0.9, 1.53 + r * 0.9, M.ZOLHO, z.olho);
+  };
+  if (z.tipo === 'duas') { if (z.cab[0]) cabeca(-0.17, 0.13, 1); if (z.cab[1]) cabeca(0.17, 0.13, 2); }
+  else cabeca(0, 0.16, 1);
+}
+
+// mapa de distâncias (Dijkstra/BFS nas quadras): todos os zumbis seguem o mesmo mapa
+const dist = new Int16Array(N * N), fila = new Int32Array(N * N);
+function calcularMapa() {
+  dist.fill(9999);
+  const k0 = Math.floor(cam.z / T) * N + Math.floor(cam.x / T);
+  let ini = 0, fim = 0; dist[k0] = 0; fila[fim++] = k0;
+  while (ini < fim) {
+    const k = fila[ini++], x = k % N, z = (k / N) | 0;
+    for (const [vx, vz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + vx, nz = z + vz; if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
+      const nk = nz * N + nx; if (tipo[nk] === 2 || dist[nk] !== 9999) continue;
+      dist[nk] = dist[k] + 1; fila[fim++] = nk;
+    }
+  }
+}
+// ---------- tipos de zumbi e ondas ----------
+const MUTANTES = ['gigante', 'mini', 'aranha', 'tentaculos', 'duas', 'veloz'];
+const ROUPAS = [[0.30, 0.24, 0.18], [0.20, 0.26, 0.38], [0.42, 0.10, 0.10], [0.35, 0.33, 0.25]];
+const OLHO_MUTANTE = [0.9, 1.4, 0.2];
+const ondaMutante = n => n >= 3 && (n - 3) % 2 === 0;      // 3, 5, 7...
+function novoZumbi(x, zz, tipoZ) {
+  const z = {
+    x, z: zz, y: 0, estado: 'andando', fx: 1, fz: 0, tipo: tipoZ, escala: 1, dano: 1, alcance: 1.05,
+    vida: 3, vel: 1.2 + Math.random() * 0.7 + onda * 0.08,
+    fase: Math.random() * 6, flash: 0, escalaY: 1, t: 0, ataque: 0, gemido: 1 + Math.random() * 4,
+    desvio: (Math.random() - 0.5) * 1.6, roupa: ROUPAS[(Math.random() * 4) | 0],
+    pele: [0.32, 0.52, 0.28], carne: [0.5, 0.2, 0.4], olho: [1.0, 0.25, 0.05], cab: [1, 1],
+  };
+  switch (tipoZ) {
+    case 'corredor':   z.vida = 2; z.vel = 3.4; z.olho = [1.6, 0.1, 0.05]; break;
+    case 'gigante':    z.escala = 2; z.vida = 12; z.vel = 1.0; z.dano = 2; z.alcance = 1.9; z.pele = [0.22, 0.38, 0.18]; z.olho = [1.6, 0.5, 0.05]; break;
+    case 'mini':       z.escala = 0.5; z.vida = 1; z.vel = 3.2; z.alcance = 0.8; z.pele = [0.48, 0.62, 0.3]; z.olho = OLHO_MUTANTE; break;
+    case 'aranha':     z.vida = 5; z.vel = 2.8; z.alcance = 1.3; z.pele = [0.4, 0.45, 0.3]; z.olho = OLHO_MUTANTE; break;
+    case 'tentaculos': z.vida = 5; z.vel = 1.6; z.alcance = 1.8; z.pele = [0.42, 0.4, 0.45]; z.olho = OLHO_MUTANTE; break;
+    case 'duas':       z.vida = 7; z.vel = 1.5; z.olho = OLHO_MUTANTE; break;   // 1 tiro em cada cabeça mata
+    case 'veloz':      z.vida = 3; z.vel = 5.0; z.olho = [0.3, 0.8, 1.6]; break;
+  }
+  return z;
+}
+function nascer() {
+  for (let tent = 0; tent < 60; tent++) {
+    const tx = (Math.random() * N) | 0, tz = (Math.random() * N) | 0, k = tz * N + tx;
+    if (tipo[k] === 2 || dist[k] < 5 || dist[k] > 13) continue;
+    let t = 'normal';
+    if (ondaMutante(onda) && Math.random() < Math.min(0.8, 0.5 + (onda - 3) * 0.05)) t = MUTANTES[(Math.random() * MUTANTES.length) | 0];
+    else if (Math.random() < Math.min(0.3, (onda - 1) * 0.06)) t = 'corredor';
+    const z = novoZumbi(tx * T + 2 + (Math.random() - 0.5) * 2, tz * T + 2 + (Math.random() - 0.5) * 2, t);
+    if (tipo[k] === 1) { z.y = -1.9 * z.escala; z.estado = 'subindo'; }
+    zumbis.push(z);
+    return true;
+  }
+  return false;
+}
+function iniciarOnda(n) {
+  // tabela até a 7ª; depois, +30% por onda. Quem não coube na anterior (teto de vivos) vem junto
+  const total = n <= ZUMBIS_POR_ONDA.length ? ZUMBIS_POR_ONDA[n - 1] : Math.round(80 * 1.3 ** (n - ZUMBIS_POR_ONDA.length));
+  onda = n; tempoOnda = DURACAO_ONDA; restantes += total;
+  intervaloNascer = Math.max(0.2, 20 / restantes); proximoNascer = 0.3;
+  const mut = ondaMutante(n);
+  avisar(`ONDA ${n}<small>${total} zumbis${mut ? ' · MUTANTES' : ''}</small>`);
+  somOnda(mut);
+}
+function avisar(html) { const el = document.getElementById('aviso'); el.innerHTML = html; el.style.opacity = 1; avisoT = 2.5; }
+function atualizarZumbis(dt) {
+  for (let i = zumbis.length - 1; i >= 0; i--) {
+    const z = zumbis[i];
+    z.flash = Math.max(0, z.flash - dt);
+    if (z.estado === 'subindo') {
+      z.y += dt * 1.1 * z.escala;
+      if (Math.random() < dt * 14) particula(z.x + (Math.random() - 0.5), 0.05, z.z + (Math.random() - 0.5), (Math.random() - 0.5) * 2, 2 + Math.random() * 2, (Math.random() - 0.5) * 2, 'terra');
+      const vx = cam.x - z.x, vz = cam.z - z.z, l = Math.hypot(vx, vz) || 1; z.fx = vx / l; z.fz = vz / l;
+      if (z.y >= 0) { z.y = 0; z.estado = 'andando'; }
+      continue;
+    }
+    if (z.estado === 'morrendo') {
+      z.t += dt; z.escalaY = Math.max(0.1, 1 - z.t * 2.2);
+      if (z.t > 1.4) zumbis.splice(i, 1);
+      continue;
+    }
+    // para onde andar: vizinho com menor distância no mapa, ou direto ao jogador quando perto
+    const tx = Math.floor(z.x / T), tz = Math.floor(z.z / T), aqui = dist[tz * N + tx];
+    let ax = cam.x, az = cam.z;
+    if (aqui > 1 && aqui < 9999) {
+      let melhor = aqui, bx = tx, bz = tz;
+      for (const [vx, vz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = tx + vx, nz = tz + vz; if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
+        const d = dist[nz * N + nx]; if (d < melhor) { melhor = d; bx = nx; bz = nz; }
+      }
+      ax = bx * T + 2 + z.desvio * 0.5; az = bz * T + 2 + z.desvio * 0.5;
+    }
+    let vx = ax - z.x, vz = az - z.z;
+    const l = Math.hypot(vx, vz) || 1; vx /= l; vz /= l;
+    for (const o of zumbis) {                                // não se empilhar
+      if (o === z || o.estado !== 'andando') continue;
+      const ox = z.x - o.x, oz = z.z - o.z, d2 = ox * ox + oz * oz, rr = 0.45 * (z.escala + o.escala);
+      if (d2 < rr * rr && d2 > 1e-4) { const d = Math.sqrt(d2); vx += ox / d * 0.8; vz += oz / d * 0.8; }
+    }
+    const lv = Math.hypot(vx, vz) || 1; vx /= lv; vz /= lv;
+    z.fx += (vx - z.fx) * Math.min(1, dt * 6); z.fz += (vz - z.fz) * Math.min(1, dt * 6);
+    const lf = Math.hypot(z.fx, z.fz) || 1; z.fx /= lf; z.fz /= lf;
+    const dp = Math.hypot(cam.x - z.x, cam.z - z.z);
+    if (dp > z.alcance * 0.8) {
+      const nx = z.x + vx * z.vel * dt, nz = z.z + vz * z.vel * dt;
+      if (livreEm(nx, z.z)) z.x = nx; if (livreEm(z.x, nz)) z.z = nz;
+      z.fase += dt * z.vel * 3.5;
+    }
+    z.ataque -= dt;
+    if (dp < z.alcance && z.ataque <= 0) { z.ataque = 1.1; levarDano(z); }
+    z.gemido -= dt;
+    if (z.gemido <= 0) { z.gemido = 3 + Math.random() * 5; if (dp < 28) gemer(z, dp); }
+  }
+}
+function levarDano(z) {
+  if (invul > 0 || estado !== 'jogando') return;
+  vida -= z.dano; invul = 1.0; dor = 1; trauma = Math.min(1, trauma + 0.6 * z.dano); somDano();
+  if (vida <= 0) fimDeJogo();
+}
+
+// ---------- partículas (sangue, faísca, terra, pedaços) ----------
+function particula(x, y, z, vx, vy, vz, tipoP) {
+  if (particulas.length > 500) return;
+  particulas.push({ x, y, z, vx, vy, vz, tipo: tipoP, vida: tipoP === 'faisca' ? 0.35 : 1.6 });
+}
+const COR_PART = { sangue: [0.75, 0.04, 0.03], faisca: [1.0, 0.85, 0.45], terra: [0.55, 0.5, 0.48], pedaco: [0.32, 0.5, 0.26] };
+const GLIFO_PART = { sangue: GI['%'], faisca: GI['*'], terra: GI['.'], pedaco: GI['#'] };
+function atualizarParticulas(dt) {
+  for (let i = particulas.length - 1; i >= 0; i--) {
+    const p = particulas[i];
+    p.vida -= dt; p.vy -= 9.8 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+    if (p.y <= 0.02) {
+      if (p.tipo === 'sangue' && manchas.length < 120) manchas.push({ x: p.x, z: p.z, r2: 0.25 + Math.random() * 0.35, vida: 25 });
+      if (p.tipo === 'pedaco') { p.y = 0.02; p.vy *= -0.3; p.vx *= 0.6; p.vz *= 0.6; } else p.vida = 0;
+    }
+    if (p.vida <= 0) particulas.splice(i, 1);
+  }
+  for (let i = manchas.length - 1; i >= 0; i--) { manchas[i].vida -= dt; if (manchas[i].vida <= 0) manchas.splice(i, 1); }
+}
+
+// ---------- tiro ----------
+function atirar() {
+  if (estado !== 'jogando' || cadencia > 0 || recarga > 0) return;
+  if (municao <= 0) { somVazio(); comecarRecarga(); return; }
+  municao--; cadencia = 0.17; recuo = 1; clarao = 0.07; trauma = Math.min(1, trauma + 0.18); somTiro();
+  const [dx, dy, dz] = F, ox = cam.x, oy = cam.y, oz = cam.z;
+  const tChao = dy < -1e-6 ? -oy / dy : Infinity;
+  let tMundo = Math.min(tracarPredios(ox, oy, oz, dx, dy, dz, Math.min(tChao, LONGE)), tChao);
+  for (const b of fixas) { const t = raioCaixa(b, ox, oy, oz, dx, dy, dz); if (t < tMundo) tMundo = t; }
+  let melhor = null, tm = tMundo;
+  const caixasZ = []; for (const z of zumbis) if (z.estado !== 'morrendo') montarZumbi(caixasZ, z);
+  for (const b of caixasZ) { const t = raioCaixa(b, ox, oy, oz, dx, dy, dz); if (t < tm) { tm = t; melhor = b; } }
+  const hx = ox + dx * tm, hy = oy + dy * tm, hz = oz + dz * tm;
+  if (melhor) {
+    const z = melhor.zumbi;
+    let dano = melhor.cabeca ? 3 : 1;
+    if (z.tipo === 'duas' && melhor.cabeca) {                  // cada cabeça cai com um tiro; sem as duas, morre
+      z.cab[melhor.cabeca - 1] = 0; dano = z.cab[0] || z.cab[1] ? 2 : 99;
+      for (let i = 0; i < 6; i++) particula(hx, hy, hz, (Math.random() - 0.5) * 4, 2 + Math.random() * 3, (Math.random() - 0.5) * 4, 'pedaco');
+    }
+    z.vida -= dano; z.flash = 0.09;
+    const emp = 0.3 / (z.escala * z.escala), nx = z.x + dx * emp, nz = z.z + dz * emp; if (livreEm(nx, nz)) { z.x = nx; z.z = nz; }
+    for (let i = 0; i < (melhor.cabeca ? 18 : 10); i++)
+      particula(hx, hy, hz, dx * 3 + (Math.random() - 0.5) * 3, Math.random() * 3, dz * 3 + (Math.random() - 0.5) * 3, 'sangue');
+    somAcerto(melhor.cabeca);
+    if (z.vida <= 0) morrer(z);
+  } else if (tm < LONGE) {
+    for (let i = 0; i < 8; i++) particula(hx - dx * 0.1, hy, hz - dz * 0.1, (Math.random() - 0.5) * 4 - dx * 2, Math.random() * 3, (Math.random() - 0.5) * 4 - dz * 2, 'faisca');
+  }
+}
+function morrer(z) {
+  z.estado = 'morrendo'; z.t = 0; z.flash = 0.12; abates++;
+  congela = 0.07; trauma = Math.min(1, trauma + 0.3); somMorte();
+  for (let i = 0; i < 14 * z.escala; i++) particula(z.x, (0.8 + Math.random()) * z.escala, z.z, (Math.random() - 0.5) * 5, 2 + Math.random() * 3, (Math.random() - 0.5) * 5, i % 2 ? 'pedaco' : 'sangue');
+}
+function comecarRecarga() { if (recarga > 0 || municao === 12) return; recarga = 1.1; somRecarga(); }
+
+// ---------- som feito por código (WebAudio) ----------
+let AC = null, ruidoBuf = null;
+function audio() {
+  if (!AC) {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    ruidoBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
+    const d = ruidoBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  return AC;
+}
+function saida(a, pan) { if (!pan || !a.createStereoPanner) return a.destination; const p = a.createStereoPanner(); p.pan.value = pan; p.connect(a.destination); return p; }
+function bip(forma, f0, f1, dur, vol, atraso = 0, pan = 0) {
+  if (!AC) return; const a = AC, t = a.currentTime + atraso, o = a.createOscillator(), g = a.createGain();
+  o.type = forma; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(saida(a, pan)); o.start(t); o.stop(t + dur + 0.02);
+}
+function chiado(f0, f1, dur, vol, filtro = 'lowpass') {
+  if (!AC) return; const a = AC, t = a.currentTime, n = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  n.buffer = ruidoBuf; f.type = filtro; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  n.connect(f).connect(g).connect(a.destination); n.start(t); n.stop(t + dur + 0.02);
+}
+const somTiro = () => { chiado(5000, 250, 0.28, 0.55); bip('sine', 150, 38, 0.2, 0.8); };
+const somAcerto = cab => { chiado(1200, 300, 0.09, 0.45, 'bandpass'); bip('square', cab ? 520 : 240, 90, 0.07, 0.12); };
+const somMorte = () => { bip('sawtooth', 170, 45, 0.5, 0.22); chiado(700, 80, 0.4, 0.3); };
+const somDano = () => { bip('sine', 95, 35, 0.35, 0.9); chiado(600, 90, 0.25, 0.35); };
+const somVazio = () => bip('square', 1300, 1250, 0.03, 0.12);
+const somRecarga = () => { bip('square', 650, 600, 0.04, 0.15); bip('square', 900, 850, 0.05, 0.18, 0.95); };
+const somOnda = mut => {
+  bip('sawtooth', 110, 98, 1.3, 0.14); bip('sawtooth', 165, 147, 1.3, 0.09);
+  if (mut) { bip('square', 58, 38, 1.6, 0.12, 0.35); chiado(400, 60, 1.2, 0.2); }
+};
+function gemer(z, d) {
+  if (!AC) return;
+  const a = AC, t = a.currentTime, o = a.createOscillator(), lfo = a.createOscillator(), lg = a.createGain(), f = a.createBiquadFilter(), g = a.createGain();
+  const vx = (z.x - cam.x) / d, vz = (z.z - cam.z) / d, pan = Math.max(-1, Math.min(1, vx * R[0] + vz * R[2]));
+  const base = (z.tipo === 'corredor' || z.tipo === 'veloz' ? 120 : 70 + Math.random() * 25) / Math.sqrt(z.escala), dur = 1 + Math.random() * 0.6, vol = 0.22 * Math.max(0.1, 1 - d / 28);
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(base, t); o.frequency.linearRampToValueAtTime(base * 0.75, t + dur);
+  lfo.frequency.value = 5 + Math.random() * 3; lg.gain.value = base * 0.08; lfo.connect(lg).connect(o.frequency);
+  f.type = 'lowpass'; f.frequency.value = 650;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(f).connect(g).connect(saida(a, pan)); o.start(t); lfo.start(t); o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+}
+
+// ---------- arma em caracteres (desenhada por cima da grade) ----------
+const ARMA = [
+  "    ==    ",
+  "   |##|   ",
+  "   |##|   ",
+  "   |##|   ",
+  "  /####\\  ",
+  "  |####|  ",
+  "  |#==#|  ",
+  " /@####@\\ ",
+  " |@@##@@| ",
+  " |@@%%@@| ",
+  " |@@%%@@| ",
+];
+const COR_ARMA = { '=': [0.6, 0.62, 0.68], '#': [0.2, 0.21, 0.25], '|': [0.45, 0.47, 0.53], '/': [0.45, 0.47, 0.53], '\\': [0.45, 0.47, 0.53], '@': [0.72, 0.52, 0.38], '%': [0.38, 0.26, 0.17] };
+const cor32 = (r, g, b) => (255 << 24) | (Math.min(255, b * 255) << 16) | (Math.min(255, g * 255) << 8) | Math.min(255, r * 255);
+function pintar(i, j, gi, fg, bg) {
+  if (i < 0 || j < 0 || i >= cols || j >= rows) return;
+  const base = j * C * W + i * C, m0 = gi * C * C;
+  for (let y = 0; y < C; y++) { const o = base + y * W, mm = m0 + y * C; for (let x = 0; x < C; x++) { if (MASCARA[mm + x]) buf[o + x] = fg; else if (bg !== null) buf[o + x] = bg; } }
+}
+
+// ---------- quadro ----------
+let tempo = 0, balanco = 0;
+function quadro(dt) {
+  tempo += dt;
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+  F = [sy * cp, sp, cy * cp]; R = [cy, 0, -sy]; U = [-sp * sy, cp, -sp * cy];
+  tanY = Math.tan(0.57); tanX = tanY * cols / rows;
+  const ox = cam.x, oy = cam.y, oz = cam.z, n = cols * rows, dens = op.neblina ? 0.022 : 0.004;
+
+  for (let j = 0, c = 0; j < rows; j++) {
+    const v = (1 - (j + 0.5) / rows * 2) * tanY;
+    for (let i = 0; i < cols; i++, c++) {
+      const u = ((i + 0.5) / cols * 2 - 1) * tanX;
+      const x = F[0] + R[0] * u + U[0] * v, y = F[1] + R[1] * u + U[1] * v, z = F[2] + R[2] * u + U[2] * v;
+      const l = 1 / Math.hypot(x, y, z); DX[c] = x * l; DY[c] = y * l; DZ[c] = z * l;
+    }
+  }
+
+  const dinamicas = [], luzesDin = [];
+  for (const z of zumbis) montarZumbi(dinamicas, z);
+  if (clarao > 0) luz(luzesDin, ox + F[0] * 1.2, oy - 0.2, oz + F[2] * 1.2, 1.8, 1.3, 0.6, 14);
+  const caixas = fixas.concat(dinamicas);
+  luzesPerto = luzesFixas.concat(luzesDin).filter(L => (L.x - ox) ** 2 + (L.z - oz) ** 2 < 70 * 70);
+  manchasPerto = manchas.filter(m => (m.x - ox) ** 2 + (m.z - oz) ** 2 < 60 * 60);
+
+  // objetos: cada caixa testa só as células que cobre na tela
+  OT.fill(Infinity);
+  const CX = new Float32Array(8), CY = new Float32Array(8), CZ = new Float32Array(8), CZC = new Float32Array(8);
+  for (let bi = 0; bi < caixas.length; bi++) {
+    const b = caixas[bi];
+    const mx = (b.x0 + b.x1) / 2 - ox, mz = (b.z0 + b.z1) / 2 - oz;
+    if (mx * mx + mz * mz > LONGE * LONGE) continue;
+    let i0 = 1e9, i1 = -1e9, j0 = 1e9, j1 = -1e9, algumAtras = false, todosAtras = true;
+    const proj = (x, y, z, zc) => {
+      const si = ((x * R[0] + y * R[1] + z * R[2]) / (zc * tanX) + 1) * 0.5 * cols;
+      const sj = (1 - (x * U[0] + y * U[1] + z * U[2]) / (zc * tanY)) * 0.5 * rows;
+      if (si < i0) i0 = si; if (si > i1) i1 = si; if (sj < j0) j0 = sj; if (sj > j1) j1 = sj;
+    };
+    for (let q = 0; q < 8; q++) {
+      const x = CX[q] = (q & 1 ? b.x1 : b.x0) - ox, y = CY[q] = (q & 2 ? b.y1 : b.y0) - oy, z = CZ[q] = (q & 4 ? b.z1 : b.z0) - oz;
+      const zc = CZC[q] = x * F[0] + y * F[1] + z * F[2];
+      if (zc < 0.05) { algumAtras = true; continue; }
+      todosAtras = false; proj(x, y, z, zc);
+    }
+    if (todosAtras) continue;
+    if (algumAtras) {   // caixa cortada pela câmera: entra o ponto onde cada aresta atravessa o plano de perto
+      for (let q = 0; q < 8; q++) for (const bit of [1, 2, 4]) {
+        const p = q | bit; if (p === q) continue;
+        const a = CZC[q], c = CZC[p]; if ((a < 0.05) === (c < 0.05)) continue;
+        const f = (0.05 - a) / (c - a);
+        proj(CX[q] + (CX[p] - CX[q]) * f, CY[q] + (CY[p] - CY[q]) * f, CZ[q] + (CZ[p] - CZ[q]) * f, 0.05);
+      }
+    }
+    if (i1 < 0 || j1 < 0 || i0 >= cols || j0 >= rows) continue;
+    i0 = Math.max(0, Math.floor(i0) - 1); i1 = Math.min(cols - 1, Math.ceil(i1) + 1); j0 = Math.max(0, Math.floor(j0) - 1); j1 = Math.min(rows - 1, Math.ceil(j1) + 1);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const c = j * cols + i, dx = DX[c], dy = DY[c], dz = DZ[c];
+      let tn = -Infinity, tf = Infinity, ax = 0, a, bb, s;
+      a = (b.x0 - ox) / dx; bb = (b.x1 - ox) / dx; if (a > bb) { s = a; a = bb; bb = s; } if (a > tn) { tn = a; ax = 0; } if (bb < tf) tf = bb;
+      a = (b.y0 - oy) / dy; bb = (b.y1 - oy) / dy; if (a > bb) { s = a; a = bb; bb = s; } if (a > tn) { tn = a; ax = 1; } if (bb < tf) tf = bb;
+      a = (b.z0 - oz) / dz; bb = (b.z1 - oz) / dz; if (a > bb) { s = a; a = bb; bb = s; } if (a > tn) { tn = a; ax = 2; } if (bb < tf) tf = bb;
+      if (!(tn <= tf) || tn <= 0 || tn >= OT[c]) continue;
+      OT[c] = tn; OB[c] = bi; ON[c] = ax * 2 + ((ax === 0 ? dx : ax === 1 ? dy : dz) > 0 ? 1 : 0);
+    }
+  }
+
+  // prédios, chão e céu
+  for (let c = 0; c < n; c++) {
+    const dx = DX[c], dy = DY[c], dz = DZ[c];
+    const tChao = dy < -1e-6 ? -oy / dy : Infinity;
+    const tLim = Math.min(OT[c], tChao, LONGE);
+    const tP = tracarPredios(ox, oy, oz, dx, dy, dz, tLim);
+    let r, g, b, er = 0, eg = 0, eb = 0, mat, nid = 0, t, gov = -1;
+    if (tP < tLim) {
+      t = tP;
+      const hx = ox + dx * t, hy = oy + dy * t, hz = oz + dz * t, hk = hitK;
+      if (hitTipo === 2) {
+        iluminar(hx, hy, hz, 0, 1, 0); mat = M.TELHADO; nid = 5;
+        r = 0.72 * LR; g = 0.76 * LG; b = 0.88 * LB;
+      } else {
+        const px = dx > 0 ? 1 : -1, pz = dz > 0 ? 1 : -1, he = hitEixo;
+        const nx = he === 0 ? -px : 0, nz = he === 1 ? -pz : 0;
+        nid = he === 0 ? (px > 0 ? 1 : 2) : (pz > 0 ? 3 : 4);
+        const uu = he === 0 ? hz : hx, fl = Math.floor(hy / 3), co = Math.floor(uu / 1.4);
+        const fu = uu / 1.4 - co, fv = hy / 3 - fl, est = estilo[hk];
+        iluminar(hx, hy, hz, nx, 0, nz);
+        const cw = COR_PAREDE[est];
+        r = cw[0] * LR; g = cw[1] * LG; b = cw[2] * LB; mat = est === 1 ? M.CONCRETO : M.TIJOLO;
+        if (hy < 3 && est !== 2) {
+          if (fu > 0.15 && fu < 0.85 && fv > 0.15 && fv < 0.65 && hash(hk, co, 77) < 0.35) {
+            mat = M.VITRINE; const azul = hash(hk, co, 78) < 0.3;
+            er = azul ? 0.2 : 0.55; eg = azul ? 0.32 : 0.42; eb = azul ? 0.55 : 0.22;
+          }
+        } else if (fu > 0.3 && fu < 0.7 && fv > 0.35 && fv < 0.75) {
+          if (hash(hk, fl * 31 + co, 5) < acesas[hk]) {
+            mat = M.JAN_ACESA; const k2 = 0.75 + 0.4 * hash(hk, fl, co);
+            er = 0.8 * k2; eg = 0.55 * k2; eb = 0.25 * k2;
+          } else { mat = M.JAN_APAGADA; r = 0.07 + 0.08 * LR; g = 0.09 + 0.08 * LG; b = 0.16 + 0.1 * LB; }
+        }
+      }
+    } else if (OT[c] < tChao && OT[c] < LONGE) {
+      t = OT[c];
+      const bx = caixas[OB[c]], ax = ON[c] >> 1, nv = (ON[c] & 1) ? -1 : 1;
+      iluminar(ox + dx * t, oy + dy * t, oz + dz * t, ax === 0 ? nv : 0, ax === 1 ? nv : 0, ax === 2 ? nv : 0);
+      mat = bx.mat; nid = 6 + ON[c];
+      if (EMISSIVO.has(mat)) { er = bx.r; eg = bx.g; eb = bx.b; r = g = b = 0; }
+      else { r = bx.r * LR; g = bx.g * LG; b = bx.b * LB; if (mat === M.VIDRO) { r += 0.05; g += 0.06; b += 0.1; } }
+    } else if (tChao < LONGE) {
+      t = tChao;
+      const hx = ox + dx * t, hz = oz + dz * t;
+      iluminar(hx, 0, hz, 0, 1, 0);
+      const gx = Math.floor(hx / T), gz = Math.floor(hz / T);
+      let asfalto = false;
+      if (gx >= 0 && gz >= 0 && gx < N && gz < N && tipo[gz * N + gx] === 0) {
+        const lx = hx - gx * T, lz = hz - gz * T, v = gx % 5 === 0, h = gz % 5 === 0;
+        asfalto = (v && h) || (v && lx > 0.5 && lx < 3.5) || (h && lz > 0.5 && lz < 3.5);
+      }
+      if (asfalto) { mat = M.ASFALTO; r = 0.20 * LR; g = 0.15 * LG; b = 0.15 * LB; }
+      else { mat = M.NEVE; r = 0.70 * LR; g = 0.74 * LG; b = 0.85 * LB; }
+      for (let q = 0; q < manchasPerto.length; q++) {         // manchas de sangue no chão
+        const m = manchasPerto[q], vx = hx - m.x, vz = hz - m.z;
+        if (vx * vx + vz * vz < m.r2) { const a = Math.min(1, m.vida / 6) * 0.8; r = r * (1 - a) + 0.35 * LR * a; g *= 1 - a * 0.9; b *= 1 - a * 0.9; gov = GI['%']; }
+      }
+    } else {
+      t = 1e9; mat = M.CEU;
+      const hz = 1 - Math.min(1, Math.max(0, dy * 2.2));
+      r = 0.02 + 0.06 * hz; g = 0.025 + 0.07 * hz; b = 0.06 + 0.12 * hz;
+      const az = Math.atan2(dx, dz);
+      const banda = Math.max(0, 1 - Math.abs(dy - 0.42) / 0.2);
+      const aur = banda * (0.5 + 0.5 * Math.sin(az * 3 + tempo * 0.05)) * (0.6 + 0.4 * Math.sin(az * 13 + dy * 25 + tempo * 0.3));
+      r += 0.16 * aur * aur; g += 0.30 * aur; b += 0.16 * aur;
+      if (dx * LUA[0] + dy * LUA[1] + dz * LUA[2] > 0.9993) { r = 0.9; g = 0.9; b = 0.8; gov = GI['O']; }
+      else if (dy > 0.05) {
+        const s = hash(Math.floor(az * 160), Math.floor(dy * 160), 3);
+        if (s < 0.015) { gov = s < 0.004 ? GI['*'] : GI['.']; r += 0.25; g += 0.25; b += 0.28; }
+      }
+    }
+    if (t < 1e9) {
+      const f = Math.exp(-t * dens);
+      r = r * f + NEBLINA[0] * (1 - f); g = g * f + NEBLINA[1] * (1 - f); b = b * f + NEBLINA[2] * (1 - f);
+      er *= f; eg *= f; eb *= f;
+    }
+    CR[c] = r + er; CG[c] = g + eg; CB[c] = b + eb;
+    ER[c] = er; EG[c] = eg; EB[c] = eb;
+    PROF[c] = t; MAT[c] = mat; NID[c] = nid; GOV[c] = gov;
+  }
+
+  // contornos
+  BORDA.fill(-1);
+  if (op.contorno) for (let j = 1; j < rows - 1; j++) for (let i = 1; i < cols - 1; i++) {
+    const c = j * cols + i, d = PROF[c];
+    if (d > 70 || MAT[c] === M.CEU) continue;
+    const dl = PROF[c - 1], dr = PROF[c + 1], du = PROF[c - cols], dd = PROF[c + cols], lim = d * 1.25 + 0.6;
+    if (dl > lim || dr > lim || du > lim || dd > lim) {
+      const gx = 1 / dr - 1 / dl, gy = 1 / dd - 1 / du;
+      let ang = Math.atan2(gy, gx) + Math.PI / 2;
+      ang = ((ang % Math.PI) + Math.PI) % Math.PI;
+      BORDA[c] = [GI['-'], GI['\\'], GI['|'], GI['/']][Math.round(ang / (Math.PI / 4)) % 4];
+    } else if (NID[c] >= 1 && NID[c] <= 5) {
+      if ((NID[c - 1] !== NID[c] && NID[c - 1] >= 1 && NID[c - 1] <= 5 && Math.abs(dl - d) < d * 0.2) ||
+          (NID[c + 1] !== NID[c] && NID[c + 1] >= 1 && NID[c + 1] <= 5 && Math.abs(dr - d) < d * 0.2)) BORDA[c] = GI['|'];
+    }
+  }
+
+  // pintar células
+  for (let j = 0, c = 0; j < rows; j++) for (let i = 0; i < cols; i++, c++) {
+    const r = CR[c], g = CG[c], b = CB[c], base = j * C * W + i * C;
+    if (!op.glifos) { const v = cor32(r, g, b); for (let y = 0; y < C; y++) buf.fill(v, base + y * W, base + y * W + C); continue; }
+    let gi = GOV[c], fg, bg;
+    if (gi < 0) {
+      const fam = FAMILIAS[MAT[c]], l = 0.299 * r + 0.587 * g + 0.114 * b;
+      gi = fam[Math.min(fam.length - 1, (Math.min(0.999, l * 2.2) * fam.length) | 0)];
+    }
+    if (MAT[c] === M.CEU) { bg = op.fundo ? cor32(r, g, b) : cor32(0, 0, 0); fg = cor32(r * 2.5 + 0.1, g * 2.5 + 0.1, b * 2.5 + 0.1); }
+    else if (op.fundo) { bg = cor32(r * 0.42, g * 0.42, b * 0.42); fg = cor32(r * 1.35 + 0.04, g * 1.35 + 0.04, b * 1.35 + 0.04); }
+    else { bg = cor32(0, 0, 0); fg = cor32(r * 1.9 + 0.05, g * 1.9 + 0.05, b * 1.9 + 0.05); }
+    if (BORDA[c] >= 0) { gi = BORDA[c]; fg = cor32(r * 1.8 + 0.1, g * 1.8 + 0.1, b * 1.8 + 0.1); }
+    const m0 = gi * C * C;
+    for (let y = 0; y < C; y++) { const o = base + y * W, mm = m0 + y * C; for (let x = 0; x < C; x++) buf[o + x] = MASCARA[mm + x] ? fg : bg; }
+  }
+
+  // arma, clarão e mira (em caracteres, por cima)
+  if (estado !== 'inicio') {
+    const esc = Math.max(2, Math.round(rows / 40)), alt = ARMA.length * esc, larg = ARMA[0].length * esc;
+    const descida = recarga > 0 ? Math.round(Math.sin(Math.min(1, (1.1 - recarga) / 1.1) * Math.PI) * alt * 0.6) : 0;
+    const i0 = Math.floor(cols / 2 - larg / 2 + Math.sin(balanco) * esc * 1.5);
+    const j0 = rows - alt + Math.round(Math.abs(Math.cos(balanco)) * esc) - Math.round(recuo * 2 * esc) + descida;
+    for (let a = 0; a < ARMA.length; a++) for (let b = 0; b < ARMA[a].length; b++) {
+      const ch = ARMA[a][b]; if (ch === ' ') continue;
+      const k = COR_ARMA[ch], fg = cor32(k[0] * 1.5, k[1] * 1.5, k[2] * 1.5), bg = cor32(k[0] * 0.5, k[1] * 0.5, k[2] * 0.5);
+      for (let y = 0; y < esc; y++) for (let x = 0; x < esc; x++) pintar(i0 + b * esc + x, j0 + a * esc + y, GI[ch], fg, bg);
+    }
+    if (clarao > 0) {
+      const cx = Math.floor(cols / 2), cyy = j0 - 1;
+      [[0, 0, 'O'], [-1, 0, '*'], [1, 0, '*'], [0, -1, '*'], [-1, -1, '\\'], [1, -1, '/'], [0, -2, '|']].forEach(([vx, vy, ch]) => {
+        for (let y = 0; y < esc; y++) for (let x = 0; x < esc; x++) {
+          const i = cx + vx * esc + x, j = cyy + vy * esc + y;
+          pintar(i, j, GI[ch], cor32(1, 0.95, 0.6), cor32(0.6, 0.35, 0.08));
+          if (i >= 0 && j >= 0 && i < cols && j < rows) { const c = j * cols + i; ER[c] += 1.4; EG[c] += 1.0; EB[c] += 0.4; }
+        }
+      });
+    }
+    const mi = Math.floor(cols / 2), mj = Math.floor(rows / 2), verde = cor32(0.75, 1, 0.6);
+    pintar(mi, mj, GI['+'], verde, null); pintar(mi - 2, mj, GI['-'], verde, null); pintar(mi + 2, mj, GI['-'], verde, null);
+    pintar(mi, mj - 2, GI['|'], verde, null); pintar(mi, mj + 2, GI['|'], verde, null);
+  }
+  ctx.putImageData(img, 0, 0);
+
+  // brilho depois da conversão
+  if (op.brilho) {
+    for (const src of [ER, EG, EB]) for (let p = 0; p < 2; p++) {
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+        let s = 0; for (let k = -2; k <= 2; k++) { const ii = i + k; if (ii >= 0 && ii < cols) s += src[j * cols + ii]; } tmp[j * cols + i] = s / 5;
+      }
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+        let s = 0; for (let k = -2; k <= 2; k++) { const jj = j + k; if (jj >= 0 && jj < rows) s += tmp[jj * cols + i]; } src[j * cols + i] = s / 5;
+      }
+    }
+    const d = brilhoImg.data;
+    for (let c = 0; c < n; c++) { d[c * 4] = Math.min(255, ER[c] * 200); d[c * 4 + 1] = Math.min(255, EG[c] * 200); d[c * 4 + 2] = Math.min(255, EB[c] * 200); d[c * 4 + 3] = 255; }
+    brilhoCtx.putImageData(brilhoImg, 0, 0);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(brilhoCv, 0, 0, W, H); ctx.restore();
+  }
+
+  // partículas e neve por cima, escondidas atrás do que estiver mais perto
+  const projetar = (px, py, pz) => {
+    const x = px - ox, y = py - oy, z = pz - oz, zc = x * F[0] + y * F[1] + z * F[2];
+    if (zc < 0.3) return null;
+    const si = ((x * R[0] + y * R[1] + z * R[2]) / (zc * tanX) + 1) * 0.5 * cols;
+    const sj = (1 - (x * U[0] + y * U[1] + z * U[2]) / (zc * tanY)) * 0.5 * rows;
+    if (si < 0 || sj < 0 || si >= cols || sj >= rows || PROF[(sj | 0) * cols + (si | 0)] < zc - 0.3) return null;
+    return [si, sj, zc];
+  };
+  const desenharGlifo = (ci, cj, gi) => { const m = gi * C * C; for (let yy = 0; yy < 5; yy++) for (let xx = 0; xx < 5; xx++) if (MASCARA[m + yy * C + xx]) ctx.fillRect(ci * C + xx, cj * C + yy, 1, 1); };
+  for (const p of particulas) {
+    const s = projetar(p.x, p.y, p.z); if (!s) continue;
+    const k = COR_PART[p.tipo]; ctx.fillStyle = `rgb(${k[0] * 255 | 0},${k[1] * 255 | 0},${k[2] * 255 | 0})`;
+    if (s[2] < 9) desenharGlifo(s[0] | 0, s[1] | 0, GLIFO_PART[p.tipo]); else ctx.fillRect(s[0] * C, s[1] * C, 2, 2);
+  }
+  if (op.neve) {
+    ctx.fillStyle = '#e8eeff';
+    for (const p of flocos) {
+      p.y -= p.v * dt; p.x += Math.sin(tempo * 0.9 + p.f) * 0.4 * dt + 0.6 * dt; p.z += Math.cos(tempo * 0.7 + p.f) * 0.3 * dt;
+      if (p.y < 0) p.y += 22;
+      if (p.x - ox > 30) p.x -= 60; if (p.x - ox < -30) p.x += 60; if (p.z - oz > 30) p.z -= 60; if (p.z - oz < -30) p.z += 60;
+      const s = projetar(p.x, p.y, p.z); if (!s) continue;
+      ctx.globalAlpha = op.neblina ? Math.max(0.25, Math.exp(-s[2] * 0.03)) : 1;
+      if (s[2] < 4) desenharGlifo(s[0] | 0, s[1] | 0, GI['F']);
+      else ctx.fillRect(s[0] * C, s[1] * C, s[2] < 10 ? 2 : 1, s[2] < 10 ? 2 : 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+const flocos = [];
+for (let i = 0; i < 1600; i++) flocos.push({ x: cam.x + (Math.random() - 0.5) * 60, y: Math.random() * 22, z: cam.z + (Math.random() - 0.5) * 60, v: 1 + Math.random() * 1.5, f: Math.random() * 6 });
+
+// ---------- controles ----------
+const teclas = {};
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase(); teclas[k] = true;
+  if (k === 'r') comecarRecarga();
+  if (k === ' ') atirar();
+});
+addEventListener('keyup', e => { teclas[e.key.toLowerCase()] = false; });
+const travado = () => document.pointerLockElement === tela;
+let segurando = false, toqueMira = null, joyV = { x: 0, y: 0 }, joyId = null, ehToque = false;
+tela.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'touch') { toqueMira = { id: e.pointerId, x: e.clientX, y: e.clientY }; tela.setPointerCapture(e.pointerId); return; }
+  if (estado !== 'jogando') return;
+  if (!travado()) { tela.requestPointerLock && tela.requestPointerLock(); return; }
+  segurando = true; atirar();
+});
+addEventListener('pointerup', e => { segurando = false; if (toqueMira && e.pointerId === toqueMira.id) toqueMira = null; });
+tela.addEventListener('pointermove', e => {
+  if (toqueMira && e.pointerId === toqueMira.id) {
+    cam.yaw += (e.clientX - toqueMira.x) * 0.006; cam.pitch -= (e.clientY - toqueMira.y) * 0.004;
+    toqueMira.x = e.clientX; toqueMira.y = e.clientY;
+  }
+});
+addEventListener('mousemove', e => { if (travado()) { cam.yaw += e.movementX * 0.0025; cam.pitch -= e.movementY * 0.0025; } });
+const joy = document.getElementById('joy'), joyBola = joy.querySelector('i');
+const btFogo = document.getElementById('btFogo'), btRecarga = document.getElementById('btRecarga');
+addEventListener('touchstart', () => { ehToque = true; }, { once: true, passive: true });
+joy.addEventListener('pointerdown', e => { joyId = e.pointerId; joy.setPointerCapture(e.pointerId); moverJoy(e); });
+joy.addEventListener('pointermove', e => { if (e.pointerId === joyId) moverJoy(e); });
+joy.addEventListener('pointerup', () => { joyId = null; joyV = { x: 0, y: 0 }; joyBola.style.left = joyBola.style.top = '40px'; });
+function moverJoy(e) {
+  const r = joy.getBoundingClientRect();
+  let x = e.clientX - r.left - 60, y = e.clientY - r.top - 60;
+  const l = Math.hypot(x, y); if (l > 50) { x *= 50 / l; y *= 50 / l; }
+  joyV = { x: x / 50, y: y / 50 }; joyBola.style.left = 40 + x + 'px'; joyBola.style.top = 40 + y + 'px';
+}
+btFogo.addEventListener('pointerdown', e => { e.preventDefault(); segurando = true; atirar(); });
+btFogo.addEventListener('pointerup', () => { segurando = false; });
+btRecarga.addEventListener('pointerdown', e => { e.preventDefault(); comecarRecarga(); });
+addEventListener('wheel', e => mudarNivel(e.deltaY < 0 ? 1 : -1));
+function mudarNivel(d) { const n = Math.max(0, Math.min(TAMANHOS.length - 1, nivel + d)); if (n !== nivel) { nivel = n; montarGrade(); } }
+addEventListener('resize', montarGrade);
+
+const tecnica = document.getElementById('tecnica');
+[['glifos', 'Caracteres'], ['fundo', 'Fundo'], ['contorno', 'Contorno'], ['brilho', 'Brilho'], ['neve', 'Neve'], ['neblina', 'Neblina']].forEach(([k, rot]) => {
+  const b = document.createElement('button'); b.textContent = rot;
+  b.onclick = e => { e.stopPropagation(); op[k] = !op[k]; b.classList.toggle('off', !op[k]); };
+  tecnica.appendChild(b);
+});
+[['A−', -1], ['A+', 1]].forEach(([rot, d]) => { const b = document.createElement('button'); b.textContent = rot; b.onclick = () => mudarNivel(d); tecnica.appendChild(b); });
+
+function andar(dt) {
+  const corre = teclas['shift'] ? 1.7 : 1;
+  const frente = (teclas['w'] ? 1 : 0) - (teclas['s'] ? 1 : 0) - joyV.y;
+  const lado = (teclas['d'] ? 1 : 0) - (teclas['a'] ? 1 : 0) + joyV.x;
+  cam.yaw += ((teclas['arrowright'] ? 1 : 0) - (teclas['arrowleft'] ? 1 : 0)) * 2 * dt;
+  cam.pitch += ((teclas['arrowup'] ? 1 : 0) - (teclas['arrowdown'] ? 1 : 0)) * 1.2 * dt;
+  cam.pitch = Math.max(-0.6, Math.min(0.6, cam.pitch));
+  const v = 5 * corre * dt, sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw);
+  const nx = cam.x + (sy * frente + cy * lado) * v, nz = cam.z + (cy * frente - sy * lado) * v;
+  if (livreEm(nx, cam.z)) cam.x = nx; if (livreEm(cam.x, nz)) cam.z = nz;
+  if (frente !== 0 || lado !== 0) balanco += dt * 9 * corre;
+}
+
+// ---------- estados ----------
+const painel = document.getElementById('painel'), hud = document.getElementById('hud'), dorEl = document.getElementById('dor');
+function comecar() {
+  audio(); if (AC.state === 'suspended') AC.resume();
+  zumbis.length = 0; particulas.length = 0; manchas.length = 0;
+  vida = 5; abates = 0; restantes = 0; municao = 12; recarga = 0; invul = 0;
+  cam.x = 20 * T + 1.2; cam.z = 20 * T + 2; cam.pitch = 0;
+  calcularMapa(); iniciarOnda(1);
+  estado = 'jogando'; painel.style.display = 'none';
+  if (ehToque) { joy.style.display = 'block'; btFogo.style.display = btRecarga.style.display = 'block'; }
+  else if (tela.requestPointerLock) tela.requestPointerLock();
+}
+function fimDeJogo() {
+  estado = 'fim'; if (document.exitPointerLock) document.exitPointerLock();
+  painel.innerHTML = `<h1>VOCÊ VIROU ZUMBI</h1><p>Abates: ${abates} · Onda: ${onda}</p><button id="denovo">Jogar de novo</button>`;
+  painel.style.display = 'flex';
+  document.getElementById('denovo').onclick = comecar;
+}
+document.getElementById('comecar').onclick = comecar;
+
+// ---------- laço ----------
+let antes = performance.now(), ms = 16;
+function laco(agora) {
+  let dt = Math.min(0.05, (agora - antes) / 1000); antes = agora;
+  if (estado === 'jogando') {
+    andar(dt);
+    if (segurando && municao > 0) atirar();
+    cadencia = Math.max(0, cadencia - dt); recuo = Math.max(0, recuo - dt * 7); clarao = Math.max(0, clarao - dt);
+    if (recarga > 0) { recarga -= dt; if (recarga <= 0) { recarga = 0; municao = 12; } }
+    invul = Math.max(0, invul - dt);
+    tempoMapa -= dt; if (tempoMapa <= 0) { tempoMapa = 0.3; calcularMapa(); }
+    if (congela > 0) { congela -= dt; dt *= 0.05; }     // hitstop no abate
+    tempoOnda -= dt; if (tempoOnda <= 0) iniciarOnda(onda + 1);     // onda nova a cada 30 s, matando ou não
+    proximoNascer -= dt;
+    if (proximoNascer <= 0 && restantes > 0) {
+      if (zumbis.length < MAX_VIVOS && nascer()) restantes--;
+      proximoNascer = intervaloNascer;
+    }
+    atualizarZumbis(dt);
+  }
+  if (avisoT > 0) { avisoT -= dt; if (avisoT <= 0) document.getElementById('aviso').style.opacity = 0; }
+  atualizarParticulas(dt);
+  dor = Math.max(0, dor - dt * 1.5);
+  const pulso = estado === 'jogando' && vida <= 2 ? 0.35 + 0.25 * Math.sin(agora / 1000 * 7) : 0;
+  dorEl.style.opacity = Math.max(dor, pulso);
+  trauma = Math.max(0, trauma - dt * 1.6);
+  const tr = trauma * trauma * 10;
+  tela.style.transform = tr > 0.05 ? `translate(${(Math.random() - 0.5) * tr}px,${(Math.random() - 0.5) * tr}px)` : '';
+  const t0 = performance.now(); quadro(dt); ms = ms * 0.9 + (performance.now() - t0) * 0.1;
+  if (estado !== 'inicio') {
+    const cor = '<b>' + '♥'.repeat(Math.max(0, vida)) + '</b>' + '♡'.repeat(Math.max(0, 5 - vida));
+    const vivos = zumbis.filter(z => z.estado !== 'morrendo').length;
+    hud.innerHTML = `${cor}   Abates ${abates}   Onda ${onda} · próxima em ${Math.ceil(tempoOnda)}s   Zumbis ${vivos}\nBalas ${recarga > 0 ? 'recarregando…' : municao + '/12'}   <span style="opacity:.55">${cols}×${rows} · ${ms.toFixed(1)} ms</span>`;
+  }
+  requestAnimationFrame(laco);
+}
+// #teste no endereço começa direto, com zumbis à vista (para capturas automáticas)
+if (location.hash.includes('teste')) {
+  // #teste mostra os tipos enfileirados e dá um tiro; #teste-sem-tiro só mostra
+  cam.yaw = 0; estado = 'jogando'; painel.style.display = 'none'; calcularMapa();
+  onda = 3; tempoOnda = 99; restantes = 0;
+  const so = (location.hash.match(/teste=(\w+)/) || [])[1];   // #teste=aranha mostra um tipo só, de perto
+  (so ? [so] : ['normal', 'aranha', 'tentaculos', 'duas', 'mini', 'veloz', 'gigante']).forEach((t, i) => {
+    const z = so ? novoZumbi(cam.x - 0.2, cam.z + (t === 'gigante' ? 6.5 : 3.6), t) : novoZumbi(cam.x + (i % 2 ? 1.1 : -1.0), cam.z + 4.5 + i * 2.2, t);
+    z.fx = 0; z.fz = -1; z.vel = 0.01; z.ataque = 99; z.gemido = 99; z.fase = i * 1.3; zumbis.push(z);
+  });
+  municao = 7; if (!location.hash.includes('sem-tiro')) setTimeout(atirar, 150);
+}
+escolherNivel(); montarGrade(); requestAnimationFrame(laco);
+</script>
+
+<script>
+// Ponte com o gabinete do fliperama da AcaliGames (acrescentada na cópia; o jogo em si é o protótipo original).
+// Alavanca: esq/dir giram, cima/baixo andam. A = atira (ou começa / joga de novo). B = recarrega. Recorde = abates.
+(function () {
+  var MAPA = { esq: 'arrowleft', dir: 'arrowright', cima: 'w', baixo: 's' }, salvo = false;
+  function clica(id) { var b = document.getElementById(id); if (b) { b.click(); return true; } return false; }
+  addEventListener('message', function (ev) {
+    var m = ev.data; if (ev.source !== parent || !m || m.acali !== 'tecla') return;
+    if (MAPA[m.k]) { teclas[MAPA[m.k]] = !!m.baixo; return; }
+    if (!m.baixo) { if (m.k === 'A') segurando = false; return; }
+    if (m.k === 'A') { if (estado === 'jogando') { segurando = true; atirar(); } else if (!clica('denovo')) clica('comecar'); }
+    else if (m.k === 'B') comecarRecarga();
+  });
+  setInterval(function () {
+    if (estado !== 'fim') { salvo = false; return; }
+    if (salvo) return; salvo = true;
+    var rec = 0; try { rec = +localStorage.getItem('acali_rec_zumbis') || 0; if (abates > rec) { rec = abates; localStorage.setItem('acali_rec_zumbis', rec); } } catch (e) {}
+    try { parent.postMessage({ acali: 'rec', id: 'zumbis', v: rec }, '*'); } catch (e) {}
+  }, 300);
+})();
+</script>
+</body>
+</html>
