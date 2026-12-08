@@ -113,9 +113,9 @@ tr('t0b', 0, {}, ['              v   ', vz(18), '          e       ', '    H####
 tr('t0c', 0, { vento: 1 }, ['     ##     ##    ', '     ##  p  ##    ', ch(18), ch(18)]);
 tr('t0m', 0, { vento: 1, meio: 1 }, ['         v            v   ', vz(26), vz(26), '                3         ', '      1  ##  2     ##     ', '####                  ####', '####                  ####']);
 // --- 1 Obra (esteiras, goteiras de cimento, andaimes) ---
-tr('t1a', 1, {}, ['      g     g     ', vz(18), vz(18), vz(18), '####<<<<<<<<<<####', ch(18)]);
+tr('t1a', 1, {}, ['      g     g     ', vz(18), vz(18), vz(18), vz(18), vz(18), '####<<<<<<<<<<####', ch(18)]);
 tr('t1b', 1, {}, ['             r      ', '       ########     ', vz(20), '    ###             ', '                 e  ', '########^^^^^^######', ch(20)]);
-tr('t1c', 1, {}, ['         g            ', vz(22), '          o           ', vz(22), '      >>>  <<<        ', '####            ######', '####            ######']);
+tr('t1c', 1, {}, ['         g            ', vz(22), vz(22), vz(22), '          o           ', vz(22), '      >>>  <<<        ', '####            ######', '####            ######']);
 // --- 2 Feira (barracas, bueiros, vão baixo) ---
 tr('t2a', 2, {}, ['       p     p      ', '    #####  #####    ', '     o o    o o     ', ch(20), ch(20)]);
 tr('t2b', 2, {}, ['       a          ', '#####  ####  #####', '#####s ####s #####']);
@@ -127,16 +127,16 @@ tr('t3c', 3, {}, ['            v     ', '      v           ', vz(18), vz(18), vz
 tr('t3m', 3, { meio: 1 }, [vz(20) + 'v' + vz(7), vz(28), vz(28), vz(28), vz(12) + '3' + vz(15), '      1  2     ##  1  2     ', '####' + vz(20) + '####', '####' + vz(20) + '####']);
 // --- 4 Galeria Gelada (piso que escorrega, estalactites) ---
 tr('t4a', 4, {}, ['       a          ', '###IIIIIIII  IIII#', '###########  #####']);
-tr('t4b', 4, {}, ['    g      g      ', vz(18), vz(18), vz(18), '###III^^III^^IIII#', ch(18)]);
+tr('t4b', 4, {}, ['    g      g      ', vz(18), vz(18), vz(18), vz(18), vz(18), '###III^^III^^IIII#', ch(18)]);
 tr('t4c', 4, {}, ['         II       ', '     II        a  ', '###         ######', '###         ######']);
-tr('t4m', 4, { meio: 1 }, [vz(13) + 'g' + vz(12), vz(26), vz(26), '       1  2  II  3        ', 'IIIII' + vz(16) + 'IIIII', '#####' + vz(16) + '#####']);
+tr('t4m', 4, { meio: 1 }, [vz(13) + 'g' + vz(12), vz(26), vz(26), vz(26), vz(26), '       1  2  II  3        ', 'IIIII' + vz(16) + 'IIIII', '#####' + vz(16) + '#####']);
 // --- 5 Avenida (faixas rolantes, placas e pneus) ---
 tr('t5a', 5, {}, ['            z       ', '###>>>>>>####<<<<###', ch(20)]);
 tr('t5b', 5, {}, ['                r   ', '            ######  ', '        ##########  ', ch(20), ch(20)]);
 tr('t5c', 5, {}, ['    oo      oo    ', vz(18), '          z       ', '####  ########  ##', '####  ########  ##']);
 // --- 6 Subestação (fortaleza) ---
 tr('t6a', 6, {}, ['      1   2      t  ', '####^^^^^^^^^^######', ch(20)]);
-tr('t6b', 6, {}, ['        g           ', vz(20), vz(20), '     <<<   >>>      ', '####            ####', '####            ####']);
+tr('t6b', 6, {}, ['        g           ', vz(20), vz(20), vz(20), vz(20), '     <<<   >>>      ', '####            ####', '####            ####']);
 tr('t6c', 6, {}, [ch(18), vz(18), vz(18), '      z      z    ', ch(18), ch(18)]);
 tr('t6d', 6, {}, ['            v       ', vz(20), '    H##########     ', '    H               ', '    H               ', '    H               ', '#######^^^^^^^^#####', ch(20)]);
 tr('t6m', 6, { meio: 1 }, ['      1  <<  2  >>  3     ', '####' + vz(18) + '####', '####' + vz(18) + '####']);
@@ -152,8 +152,8 @@ function doTipo(t) { return TR.filter(function (x) { return x.t === t; }); }
 // ---------- montagem de uma fase ----------
 // nf: 0 a 5 = fase do chefe; 6, 7, 8 = as três da Subestação. vivos: bits dos chefes que ainda não caíram.
 var cacheFase = null;
-function montaFase(nf, volta, semente, vivos) {
-  var chave = nf + ':' + volta + ':' + semente + ':' + vivos;
+function montaFase(nf, volta, semente, vivos, so) {   // so: monta uma fase de teste só com aquele trecho
+  var chave = nf + ':' + volta + ':' + semente + ':' + vivos + (so ? ':' + so.id : '');
   if (cacheFase && cacheFase.chave === chave) return cacheFase;
   var tema = nf < 6 ? nf : 6, r = mulberry((semente ^ Math.imul(nf + 1, 0x9E3779B1) ^ Math.imul(volta, 0x85EBCA6B)) >>> 0), i, k;
   function emb(l) { l = l.slice(); for (var a = l.length - 1; a > 0; a--) { var b = Math.floor(r() * (a + 1)), x = l[a]; l[a] = l[b]; l[b] = x; } return l; }
@@ -162,7 +162,8 @@ function montaFase(nf, volta, semente, vivos) {
   function metade(l) { l = emb(l); if (r() < .7) l.splice(1 + Math.floor(r() * (l.length - 1)), 0, vertical()); for (var a = 0; a < l.length; a++) seq.push({ c: l[a] }); }
   var mais = volta > 1 ? 1 : 0, meio = MEIO[tema] ? trecho('sub') : doTipo(tema).filter(function (x) { return x.meio; })[0];
   seq.push({ c: trecho('ini') });
-  if (nf < 6) {
+  if (so) { seq.push({ c: so }); seq.push({ ck: 1 }); seq.push({ c: trecho('pre') }); seq.push({ sala: nf < 6 ? nf : 6 }); }
+  else if (nf < 6) {
     metade([tem[0], ger[0], tem[1]].concat(mais ? [ger[3]] : []));
     seq.push({ c: meio }); seq.push({ ck: 1 });
     metade([r() < .6 ? atal[0] : ger[1], tem[2], ger[2]].concat(mais ? [ger[4]] : []));
@@ -187,7 +188,7 @@ function montaFase(nf, volta, semente, vivos) {
     else if (s === '1' || s === '2' || s === '3') bloco('some', c, l, +s - 1, g, 1);
     else if (s === 'B') bloco('quebra', c, l, 0, g, 2); else if (s === 'K') bloco('racha', c, l, 0, g, 1); else if (s === 'F') bloco('folha', c, l, 0, g, 1);
     else if (s === 'S') bloco('chave', c, l, 0, g, 1); else if (s === 'D') bloco('grade', c, l, 0, g, 1);
-    else if (s === 'x') { if (invasores.length) { var tp = invasores[Math.floor(r() * invasores.length)]; f.spawns.push({ tp: tp, x: x, y: tp === 'teto' ? (l - 3) * 16 + 12 : tp === 'voa' ? y - 40 : y, g: g, inv: 1 }); } else f.spawns.push({ tp: 'o', x: x, y: y - 4, item: 1 }); }
+    else if (s === 'x') { if (invasores.length) { var tp = invasores[Math.floor(r() * invasores.length)]; f.spawns.push({ tp: tp, x: x, y: tp === 'teto' ? (l - 5) * 16 + 12 : tp === 'voa' ? y - 40 : y, g: g, inv: 1 }); } else f.spawns.push({ tp: 'o', x: x, y: y - 4, item: 1 }); }
     else if (LETRA[s]) { var e = LETRA[s]; f.spawns.push({ tp: e, x: x, y: e === 'teto' ? l * 16 + 12 : e === 'salta' ? y + 10 : e === 'voa' ? y - 2 : y, g: g }); }
     else if (s === 'u') f.spawns.push({ tp: r() < .5 ? 'u' : 'E', x: x, y: y - 2, item: 1 });
     else if (s === 'T') f.spawns.push({ tp: r() < .4 ? 'T' : 'E', x: x, y: y - 2, item: 1 });
@@ -214,6 +215,8 @@ function montaFase(nf, volta, semente, vivos) {
     f.salas.push(s); f.nomes.push('sala' + q.sala); x0 += 20;
   }
   f.spawns.sort(function (a, b) { return a.x - b.x; });
+  // buraco é buraco: debaixo de um vão no piso de um andar de cima, abre o recheio para a queda sair da tela
+  for (c = 0; c < larg; c++) { l = f.ct[c] + f.ca[c]; if (l > 0 && l < f.HT && f.mapa[(l - 1) * larg + c] === 0 && !f.bi[(l - 1) * larg + c]) for (i = 0; i < 4 && l + i < f.HT; i++) if (f.mapa[(l + i) * larg + c] === 7) f.mapa[(l + i) * larg + c] = 0; }
   grafo(f);
   cacheFase = f; return f;
 }
@@ -265,6 +268,7 @@ function grafo(f) {
       if (!dx || c + dx < 0 || c + dx >= Wd) continue; var ad = Math.abs(dx);
       for (var l2 = l - 2; l2 < Math.min(HT - 1, l + 16); l2++) {
         if (l2 < 1 || !pe(c + dx, l2)) continue; var sobe = l - l2;
+        if (sobe < 0) { var antes = false; for (i = l; i < l2 && !antes; i++) antes = pe(c + dx, i); if (antes) continue; }   // pousaria antes, num piso (ou topo de escada) mais alto da mesma coluna
         if (sobe === 2 && ad > 2) continue; if (sobe === 1 && ad > 3) continue; if (sobe === 0 && ad > 4) continue; if (sobe === -1 && ad > 4) continue;
         if (ad === 1 && sobe === 0) { liga(n, l2 * Wd + c + dx, 1); continue; }
         if (arco(c, l, c + dx, l2)) liga(n, l2 * Wd + c + dx, ad + Math.abs(sobe) * (sobe > 0 ? .8 : .2) + .6);
@@ -301,8 +305,8 @@ function novoJogo(semente) {
   FX.length = 0; POP.length = 0;
 }
 function vivosBits() { var b = 0; for (var i = 0; i < 6; i++) if (!G.feitos[i]) b |= 1 << i; return b; }
-function iniciaFase(nf) {
-  var f = montaFase(nf, G.volta, G.semente, vivosBits()), i;
+function iniciaFase(nf, so) {
+  var f = montaFase(nf, G.volta, G.semente, vivosBits(), so), i;
   G.nfase = nf; G.fase = f; G.modo = 'fase'; G.sub = 'pronta'; G.st = 75; G.t = 0;
   G.sv = new Uint8Array(f.spawns.length); G.bl = new Uint8Array(f.blocos.length);
   for (i = 0; i < f.blocos.length; i++) G.bl[i] = f.blocos[i].hp0;
@@ -636,7 +640,7 @@ function atualizaIni(e) {
       if (i === 95) for (var k = 0; k < 3; k++) bala({ tp: 'lixo', x: e.x + e.dir * 6, y: e.y - 28, vx: e.dir * (1 + k * .9), vy: -4.2, g: .18, hw: 4, hh: 4, d: 3, vida: 200 });
       break;
   }
-  if (!e.morto && e.y > G.camY + AV + 120) { e.morto = 2; if (e.si >= 0) G.sv[e.si] = 3; }
+  if (!e.morto && (e.y > G.camY + AV + 120 || e.y - 40 > (G.fase.ct[lim(Math.floor(e.x / 16), 0, G.fase.W - 1)] + G.fase.ca[lim(Math.floor(e.x / 16), 0, G.fase.W - 1)]) * 16)) { e.morto = 2; if (e.si >= 0) G.sv[e.si] = 3; }
 }
 function tocaP(x0, y0, x1, y1) { var p = G.p; return toca(x0, y0, x1, y1, p.x - 5, p.y - (p.desl > 0 ? 10 : 20), p.x + 5, p.y); }
 function atualizaInis() {
@@ -949,7 +953,7 @@ function painel(A) {
 }
 function desenhaFase(A, rel) {
   var c = A.c, f = G.fase, p = G.p, i, o, cx = Math.round(G.camX), cy = Math.round(G.camY), dyo = OY - cy, ch = chefeVivo();
-  c.save(); c.beginPath(); c.rect(0, OY - 3, W, AV + 3); c.clip();
+  c.fillStyle = '#0b0a22'; c.fillRect(0, OY - 3, W, 3); c.save(); c.beginPath(); c.rect(0, OY, W, AV); c.clip();
   if (tremor > 0) c.translate(Math.round((rv() - .5) * 4), Math.round((rv() - .5) * 3));
   desenhaFundo(c, f.tema, cx);
   if (f.tema === 0 && G.sala < 0) { c.fillStyle = 'rgba(159,232,255,.35)'; var vv = G.vento ? 9 : 3; for (i = 0; i < 26; i++) { var rx = (i * 53 + G.t * (4 + i % 3) * (G.vento ? -2 : -.4)) % (W + 40), ry = (i * 37 + G.t * 5) % AV; if (rx < 0) rx += W + 40; c.fillRect(rx - 20, OY + ry, G.vento ? 7 : 1, G.vento ? 1 : 5); } }
@@ -968,7 +972,7 @@ function desenhaFase(A, rel) {
   for (i = 0; i < G.tiros.length; i++) { o = G.tiros[i]; desenhaTiro(c, o, Math.round(o.x - cx), Math.round(o.y + dyo)); }
   for (i = 0; i < G.balas.length; i++) { o = G.balas[i]; desenhaBala(c, o, Math.round(o.x - cx), Math.round(o.y + dyo), G.fy + dyo); }
   for (i = 0; i < FX.length; i++) { o = FX[i]; c.fillStyle = o.cor; c.fillRect(Math.round(o.x - cx), Math.round(o.y + dyo), o.t > 10 ? 2 : 1, o.t > 10 ? 2 : 1); }
-  for (i = 0; i < POP.length; i++) { o = POP[i]; sombra(A, o.s, lim(Math.round(o.x - cx), 24, W - 24), Math.max(OY + 14, Math.round(o.y + dyo)), o.cor, 8, 'center'); }
+  for (i = 0; i < POP.length; i++) { o = POP[i]; sombra(A, o.s, lim(Math.round(o.x - cx), 38, W - 38), Math.max(OY + 14, Math.round(o.y + dyo)), o.cor, 8, 'center'); }
   if (G.vch && (G.t >> 1) & 1) { c.fillStyle = 'rgba(255,255,255,.5)'; for (i = 0; i < 8; i++) c.fillRect((i * 47 + G.t * 9 * (G.vch > 0 ? 1 : -1) + 3200) % W, OY + 30 + i * 22, 12, 1); }
   c.restore();
   painel(A);
@@ -1178,6 +1182,7 @@ function alvoLuta() {
   for (i = 0; i < G.ini.length; i++) { e = G.ini[i]; if (e.morto) continue; if (e.chefe) return e; if (e.tp === 'sub' && Math.abs(e.x - p.x) < 200 && Math.abs(e.y - p.y) < 60) return e; }
   return null;
 }
+var nTeste = 0;
 var PB = { melhor: 1e9, parado: 0, plano: CAND[0], k: 0, solta: 0 };
 function avalia(antes, alvoUid, hpAntes, pd) {
   var p = G.p, s = 0, i, e = null;
@@ -1235,17 +1240,17 @@ function preparaFase(nf, semente, op) {
   if (nf >= 6) for (i = 0; i < 6; i++) { G.feitos[i] = 1; G.tem[i + 1] = 1; }
   if (op.armas) for (i = 1; i < 7; i++) G.tem[i] = 1;
   if (op.arma) { G.tem[op.arma] = 1; G.arma = op.arma; }
-  G.imortal = op.imortal ? 1 : 0; iniciaFase(nf); zeraPiloto();
+  G.imortal = op.imortal ? 1 : 0; iniciaFase(nf, op.so); zeraPiloto();
 }
 function rodaFase(limite, op) {   // pilota até a fase acabar (cartão), a partida acabar ou o limite de quadros
   var r = { ok: false, quadros: 0, mortes: 0, danos: 0, vidas: 0, trechos: G.fase.nomes.join(' '), parouEm: '' }, m0 = G.n.mortes, d0 = G.n.danos, ult = G.n.mortes;
-  while (r.quadros < limite && G.modo === 'fase' && !G.acabou) {
+  while (r.quadros < limite && G.modo === 'fase' && !G.acabou && !(op && op.ateSala && G.sala >= 0)) {
     tique(NADA, pilotoFase()); r.quadros++;
     if (G.n.mortes !== ult) { ult = G.n.mortes; r.parouEm += Math.round(G.p.x / 16) + (G.sala >= 0 ? 'c ' : ' '); zeraPiloto(); }
     if (op && op.desenha && r.quadros % op.desenha === 0) desenhaJogo(FALSO, r.quadros / 60);
     if (isNaN(G.p.x) || isNaN(G.p.y) || isNaN(G.pontos)) throw new Error('NaN no quadro ' + r.quadros);
   }
-  r.ok = G.modo !== 'fase' && !G.acabou; r.mortes = G.n.mortes - m0; r.danos = G.n.danos - d0; r.vidas = G.vidas; r.pontos = G.pontos;
+  r.ok = (G.modo !== 'fase' || !!(op && op.ateSala && G.sala >= 0)) && !G.acabou; r.mortes = G.n.mortes - m0; r.danos = G.n.danos - d0; r.vidas = G.vidas; r.pontos = G.pontos;
   if (!r.ok) r.parouEm += '| x=' + Math.round(G.p.x / 16) + ' de ' + G.fase.W + (G.sala >= 0 ? ' (chefe com ' + (chefeVivo() || {}).hp + ')' : '');
   return r;
 }
@@ -1255,6 +1260,9 @@ window.Faisca = {
   jogo: function () { return G; },
   fase: function (nf, volta, semente, vivos) { return montaFase(nf, volta || 1, semente || 1, vivos === undefined ? 63 : vivos); },
   trechos: function () { return TR; },
+  // um trecho sozinho (entrada, o trecho, corredor e sala): caminho() diz se o mapa de caminho acha saída; testaTrecho() manda o piloto atravessar
+  caminho: function (linhas, tema) { var d = typeof linhas === 'string' ? trecho(linhas) : { id: 'teste' + (nTeste++), t: 'teste', l: linhas, w: linhas[linhas.length - 1].length }; return montaFase(tema || 0, 1, 1, 63, d).custoIni; },
+  testaTrecho: function (id, semente, op) { op = op || {}; var d = trecho(id); op.so = d; op.ateSala = 1; preparaFase(typeof d.t === 'number' ? d.t : (semente || 1) % 6, semente, op); return rodaFase(op.limite || 4000, op); },
   dano: dano, fraco: FRACO,
   depura: function () { var a = alvoLuta(), r = [], i; for (i = 0; i < CAND.length; i++) r.push(CAND[i].join('/') + '=' + ensaia(G, CAND[i], a ? 46 : 38, a ? a.uid : 0, a ? a.hp : 0, 45, G.ea && G.p.chao ? 1 : 0).toFixed(1)); return { custo: custoPos(G.p), t: G.t, plano: PB.plano.join('/'), ea: G.ea, parado: PB.parado,  cand: r.join('  ') }; },
   passo: function (e) { tique(NADA, e || {}); },
