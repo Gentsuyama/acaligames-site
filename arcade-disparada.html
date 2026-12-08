@@ -971,7 +971,7 @@ function desenhaJogo(A, rel) {
 }
 function desenhaObj(c, o, x, y) {
   var t = G.t;
-  if (o.tp === 'g') { var f = ((t >> 3) + (o.x >> 4)) % 4; if (TEMAS[G.L.tema].noite) { c.fillStyle = 'rgba(255,120,90,.22)'; c.fillRect(x - 7, y - 8, 14, 16); } c.drawImage(SPR.gua[f], x - 6, y - 7); }
+  if (o.tp === 'g') { var f = ((t >> 3) + (o.x >> 4)) % 4; if (TEMAS[G.L.tema].noite) { elipse(c, x, y, 9, 10, 'rgba(255,120,90,.16)'); elipse(c, x, y, 6, 7, 'rgba(255,150,110,.16)'); } c.drawImage(SPR.gua[f], x - 6, y - 7); }
   else if (o.tp === 'mola') { var sp = SPR.mola[o.anim > 0 ? 1 : 0]; if (o.dir === 'diag') { c.save(); c.translate(x, y + 2); c.rotate(PI / 4); c.drawImage(sp, -9, -10); c.restore(); } else c.drawImage(sp, x - 9, y - 8); }
   else if (o.tp === 'caixa') { c.drawImage(SPR.caixa, x - 10, y - 10); icone(c, o.item, x - 6, y - 5, t); if ((t >> 3) % 6 === 0) rt(c, x - 6, y - 5, 12, 1, 'rgba(255,255,255,.5)'); }
   else if (o.tp === 'esp') { var w = o.w, x0 = x - (w >> 1), y0 = y + 5;
