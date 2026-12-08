@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Travessia · AcaliGames Arcade</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap">
+<style>html, body { height: 100%; margin: 0; background: #000; overflow: hidden; } body { display: grid; place-items: center; } canvas { image-rendering: pixelated; touch-action: none; display: block; }</style>
+<body>
+<script src="arcade.js"></script>
+<script>
+'use strict';
+// TRAVESSIA: uma capivara atravessa o mundo casa a casa, visto de cima, sem fim. Cima (ou A) avança, baixo recua,
+// esquerda e direita vão de lado; B (ou P) pausa. Um aperto durante o pulo fica guardado e sai assim que ela pousa.
+// As faixas são sorteadas a partir de uma semente: campo (árvore, pedra e cupinzeiro bloqueiam), rua (carro, moto,
+// ônibus, caminhão), rio (tronco e vitória-régia carregam), trilho (o sinal pisca antes do trem de minério).
+// Ideias da casa: dia de feira (carrinhos lentos e barracas, fruta vale mais), enchente (a chuva chega, a rua vira
+// rio e passam sofá, geladeira e teto de táxi boiando), noite (só se vê perto da capivara e dos faróis; vaga-lume
+// vale ponto e aumenta a luz) e a onça, que vem na mata atrás da tela: quem fica parado demais ela alcança.
+// Pontos: 10 por faixa avançada + o que pegar. Para repetir uma partida: arcade-travessia.html?semente=1234
+var W = 320, H = 240, TETO = 13, PASSO = 1 / 60, PI = Math.PI, CEL = 20, COLS = 16, HOP = 7 / 60, BANDA = 11, MARG = 80, INI = 2;
+// recortes da folha img/arcade-travessia-sprites.png (gerada por arte-fonte/arcade-travessia/gera_sprites.py): x, y, largura, altura
+var SP = { capi_b1: [0, 0, 20, 20], capi_b2: [21, 0, 20, 20], capi_c1: [42, 0, 20, 20], capi_c2: [63, 0, 20, 20], capi_l1: [84, 0, 20, 20], capi_l2: [105, 0, 20, 20], capi_x: [126, 0, 22, 12], onca: [149, 0, 40, 24], carro_v: [190, 0, 28, 16], carro_a: [219, 0, 28, 16], carro_b: [0, 25, 28, 16], carro_t: [29, 25, 28, 16], moto: [58, 25, 20, 17], onibus: [79, 25, 58, 19], caminhao: [138, 25, 46, 19], carrinho: [185, 25, 30, 20], pipoca: [216, 25, 28, 22], barraca: [0, 48, 40, 28], caixote: [41, 48, 20, 19], ipe_a: [62, 48, 24, 34], ipe_r: [87, 48, 24, 34], palmeira: [112, 48, 28, 38], pedra: [141, 48, 20, 16], cupim: [162, 48, 18, 24], arbusto: [181, 48, 20, 16], tronco2: [202, 48, 40, 16], tronco3: [0, 87, 60, 16], tronco4: [61, 87, 80, 16], vitoria: [142, 87, 20, 16], vitoria_flor: [163, 87, 20, 16], sofa: [184, 87, 40, 16], geladeira: [0, 104, 40, 16], teto: [41, 104, 40, 16], caixa: [82, 104, 20, 16], porta: [103, 104, 40, 16], loco: [144, 104, 60, 22], vagao: [205, 104, 40, 22], sinal: [0, 127, 14, 26], moeda1: [15, 127, 10, 10], moeda2: [26, 127, 10, 10], moeda3: [37, 127, 10, 10], fruta: [48, 127, 14, 11] };
+var ARV = ['ipe_a', 3, 'ipe_r', 2, 'palmeira', 2.5, 'pedra', 2.5, 'cupim', 1.5, 'arbusto', 3];
+var CARROS = ['carro_v', 'carro_a', 'carro_b', 'carro_t'], PESADOS = ['onibus', 'caminhao'], MOTOS = ['moto'], CARRINHOS = ['carrinho', 'pipoca'], BOIAS = ['sofa', 'geladeira', 'teto', 'caixa', 'porta'];
+var VALE = { moeda: 25, fruta: 50, vaga: 40 };
+// textos do jogo: 0 pausa, 1 novo recorde, 2 faixas, 3 moedas, 4 enchente, 5 anoiteceu, 6 dia de feira, 7 atropelada, 8 caiu na água,
+// 9 a correnteza levou, 10 a onça pegou, 11 o trem, 12 avança (botão A), 13 amanheceu
+var TX = {
+  pt: ['PAUSA', 'NOVO RECORDE!', 'FAIXAS', 'MOEDAS', 'ENCHENTE!', 'ANOITECEU', 'DIA DE FEIRA', 'ATROPELADA!', 'CAIU NA ÁGUA!', 'A CORRENTEZA LEVOU!', 'A ONÇA PEGOU!', 'O TREM PASSOU!', 'AVANÇA', 'AMANHECEU'],
+  en: ['PAUSED', 'NEW HI-SCORE!', 'LANES', 'COINS', 'FLOOD!', 'NIGHT FALLS', 'MARKET DAY', 'RUN OVER!', 'FELL IN THE WATER!', 'SWEPT AWAY!', 'THE JAGUAR GOT YOU!', 'HIT BY THE TRAIN!', 'HOP', 'SUNRISE'],
+  zh: ['暂停', '新纪录！', '车道', '金币', '洪水来了！', '天黑了', '赶集日', '被撞了！', '掉进水里了！', '被水冲走了！', '被美洲豹抓住了！', '被火车撞了！', '前进', '天亮了'],
+  es: ['PAUSA', '¡NUEVO RÉCORD!', 'CARRILES', 'MONEDAS', '¡INUNDACIÓN!', 'ANOCHECE', 'DÍA DE MERCADO', '¡ATROPELLADA!', '¡AL AGUA!', '¡SE LA LLEVÓ LA CORRIENTE!', '¡EL JAGUAR TE ATRAPÓ!', '¡PASÓ EL TREN!', 'AVANZA', 'AMANECE'],
+  de: ['PAUSE', 'NEUER REKORD!', 'BAHNEN', 'MÜNZEN', 'HOCHWASSER!', 'ES WIRD NACHT', 'MARKTTAG', 'ÜBERFAHREN!', 'INS WASSER GEFALLEN!', 'VON DER STRÖMUNG ERFASST!', 'DER JAGUAR HAT DICH!', 'VOM ZUG ERWISCHT!', 'HÜPFEN', 'ES WIRD TAG'],
+  th: ['หยุดชั่วคราว', 'สถิติใหม่!', 'เลน', 'เหรียญ', 'น้ำท่วม!', 'ค่ำแล้ว', 'วันตลาดนัด', 'โดนรถชน!', 'ตกน้ำ!', 'โดนน้ำพัดไป!', 'เสือจากัวร์จับได้!', 'โดนรถไฟชน!', 'กระโดด', 'เช้าแล้ว'],
+  fr: ['PAUSE', 'NOUVEAU RECORD !', 'VOIES', 'PIÈCES', 'INONDATION !', 'LA NUIT TOMBE', 'JOUR DE MARCHÉ', 'ÉCRASÉE !', 'TOMBÉE À L’EAU !', 'EMPORTÉE PAR LE COURANT !', 'LE JAGUAR T’A EUE !', 'LE TRAIN EST PASSÉ !', 'AVANCE', 'LE JOUR SE LÈVE'],
+  ru: ['ПАУЗА', 'НОВЫЙ РЕКОРД!', 'ПОЛОСЫ', 'МОНЕТЫ', 'НАВОДНЕНИЕ!', 'СТЕМНЕЛО', 'ЯРМАРКА', 'ПОД КОЛЁСАМИ!', 'УПАЛА В ВОДУ!', 'УНЕСЛО ТЕЧЕНИЕМ!', 'ЯГУАР ПОЙМАЛ!', 'ПОД ПОЕЗД!', 'ПРЫЖОК', 'РАССВЕТ'],
+  it: ['PAUSA', 'NUOVO RECORD!', 'CORSIE', 'MONETE', 'ALLUVIONE!', 'SCENDE LA NOTTE', 'GIORNO DI MERCATO', 'INVESTITA!', 'CADUTA IN ACQUA!', 'PORTATA VIA DALLA CORRENTE!', 'IL GIAGUARO TI HA PRESA!', 'È PASSATO IL TRENO!', 'AVANZA', 'SPUNTA IL GIORNO'],
+  ja: ['ポーズ', 'ハイスコア更新！', 'レーン', 'コイン', '洪水だ！', '夜になった', '市場の日', 'ひかれた！', '水に落ちた！', '流された！', 'ジャガーにつかまった！', '列車にひかれた！', 'すすむ', '夜が明けた'] };
+var lg = 'pt';
+try { var g0 = localStorage.getItem('acali_idioma'); if (g0 && TX[g0]) lg = g0; else { var p0 = String(navigator.language || 'pt').slice(0, 2).toLowerCase(); if (TX[p0]) lg = p0; } } catch (e) {}
+var T = TX[lg];
+
+// sorteio com semente (mulberry32): tudo o que decide a partida passa por G.rnd ou pelo sorteio da própria faixa; enfeite usa rv
+function mulberry(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+var rv = mulberry(20261207);
+function lim(v, a, b) { return v < a ? a : v > b ? b : v; }
+function ruido(a, b) { var h = Math.imul(a, 374761393) + Math.imul(b, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; }
+function carrega(u) { var i = new Image(); i.src = u; return i; }
+var atlas = carrega('img/arcade-travessia-sprites.png');
+function ok(i) { return i && i.complete && i.naturalWidth > 0; }
+function col(x) { return lim(Math.round(x / CEL), 0, COLS - 1); }
+
+var G = null, acumulado = 0, teclaP = false, semFixa = null, imortal = false, cego = false, pend = [];
+try { var ms = /[?&]semente=(\d+)/.exec(location.search); if (ms) semFixa = +ms[1]; } catch (e) {}
+addEventListener('keydown', function (ev) { if (ev.code === 'KeyP' && !ev.repeat) teclaP = true; });
+
+function novoJogo(A, semente) {
+  var rec = 0; try { rec = +localStorage.getItem('acali_rec_travessia') || 0; } catch (e) {}
+  var r = mulberry(semente >>> 0);
+  G = { semente: semente >>> 0, rnd: r, t: 0, faixas: [], base: 0, corr: 8, ultimo: '', cam: 0, andou: false,
+    p: { x: 8 * CEL, row: INI, hop: null, fila: null, plat: null, off: 0, dir: 'cima', lado: 1, bump: 0, bx: 0, by: 0, aj: 0, segK: null, segT: 0, pouso: 0 },
+    max: 0, bonus: 0, moedas: 0, part: [], pop: [], faixa: null, chuvas: [], chuva: 0, escuro: 0, luz: 0, tremor: 0, zona: '', eNoite: false,
+    proxFeira: 13 + Math.floor(r() * 8), proxEnch: 30 + Math.floor(r() * 10),
+    morte: '', mdir: 1, fimT: 0, fim: false, pausa: false, recAntes: rec,
+    n: { pulos: 0, esbarros: 0, caronas: 0, moedas: 0, frutas: 0, vagas: 0, trens: 0, feiras: 0, enchentes: 0, noites: 0 } };
+  A.vidas = 0; A.pontos = 0; acumulado = 0; pend = [];
+  while (G.faixas.length < 18) geraBloco();
+}
+
+// ---------- faixas: cada bloco põe algumas faixas no alto da lista ----------
+function faixa(r) { return G.faixas[r - G.base]; }
+function dif(r) { return lim((r - INI) / 240, 0, 1); }
+function noiteDe(r) { var f = r % 100; return Math.min(lim((f - 50) / 5, 0, 1), lim((88 - f) / 5, 0, 1)); }   // anoitece na faixa 50, amanhece na 88, e de novo a cada 100
+function sorteia(lista) { var s = 0, i; for (i = 0; i < lista.length; i += 2) s += lista[i + 1]; var r = G.rnd() * s; for (i = 0; i < lista.length; i += 2) { r -= lista[i + 1]; if (r < 0) return lista[i]; } return lista[0]; }
+function novaFaixa(tipo, estilo) {
+  var r = G.base + G.faixas.length, f = { r: r, tipo: tipo, estilo: estilo || '', bloq: null, itens: [], objs: [], vel: 0, per: 0, trem: null, onda: 0, noite: noiteDe(r), rnd: mulberry((G.semente ^ Math.imul(r + 1, 0x9E3779B1)) >>> 0) };
+  G.faixas.push(f); return f;
+}
+function tipoItem(f) { var q = G.rnd(); return f.noite > .5 && q < .75 ? 'vaga' : f.estilo === 'feira' || f.estilo === 'banca' ? 'fruta' : 'moeda'; }
+// campo: um corredor livre (de G.corr até a nova coluna sorteada) atravessa cada faixa, então sempre há por onde subir
+function fCampo(dens, banca) {
+  var f = novaFaixa('campo', banca ? 'banca' : ''), b = f.bloq = [], r = G.rnd, c0 = G.corr, c1 = lim(c0 + Math.floor(r() * 7) - 3, 3, COLS - 4), a = Math.min(c0, c1), z = Math.max(c0, c1), i;
+  for (i = 0; i < COLS; i++) { var q = r(), tp = sorteia(ARV); b[i] = (i < a || i > z) && q < dens * (i === 0 || i === COLS - 1 ? 2.5 : 1) ? tp : 0; }
+  if (banca) for (i = 0; i < COLS; i++) if (b[i]) { if (i + 1 < COLS && b[i + 1]) { b[i] = 'barraca'; b[i + 1] = '-'; i++; } else b[i] = 'caixote'; }
+  G.corr = c1;
+  for (i = 0; i < COLS; i++) { var q2 = r(), tp2 = tipoItem(f); if (!b[i] && dens > 0 && q2 < (f.noite > .5 ? .09 : .05)) f.itens.push({ col: i, tp: tp2, pego: false }); }
+  return f;
+}
+function fRua(dir, d, feira) {
+  var f = novaFaixa('rua', feira ? 'feira' : ''), r = G.rnd, cat, v, x = 0, tg = 1.3 - .5 * d, q = r();
+  if (feira) { cat = CARRINHOS; v = (13 + r() * 9) * (1 + .5 * d); }
+  else { if (q < .22 && d > .04) { cat = MOTOS; v = 95 + r() * 40; } else if (q < .5) { cat = PESADOS; v = 24 + r() * 16; } else { cat = CARROS; v = 40 + r() * 34; } v *= 1 + .8 * d; }
+  while (x < 410) { var n = cat[Math.floor(r() * cat.length)], len = SP[n][2]; f.objs.push({ x: x - MARG, len: len, sp: n }); x += len + Math.max(feira ? 54 : 50, v * tg) + r() * (feira ? 36 : 50); }
+  f.per = x; f.vel = v * dir;
+  var qi = r(), ci = Math.floor(r() * COLS), ti = tipoItem(f); if (qi < (feira ? .7 : .4)) f.itens.push({ col: ci, tp: ti, pego: false });
+  return f;
+}
+function fRio(dir, d, alagada) {
+  var f = novaFaixa('rio', alagada ? 'alagada' : ''), r = G.rnd, x = 0, lenta = !alagada && r() < .3, v = alagada ? (14 + r() * 12) * (1 + .6 * d) : lenta ? 8 + r() * 6 : (16 + r() * 16) * (1 + .7 * d);
+  while (x < 410) {
+    var q = r(), n = alagada ? BOIAS[Math.floor(q * BOIAS.length)] : lenta ? (q < .25 ? 'vitoria_flor' : 'vitoria') : 'tronco' + (2 + Math.floor(q * (d > .6 ? 2 : 3))), len = SP[n][2], o = { x: x - MARG, len: len, sp: n, item: null };
+    var qi = r(), qs = r(), ti = tipoItem(f); if (qi < .13) o.item = { slot: Math.floor(qs * len / CEL), tp: ti === 'fruta' ? 'moeda' : ti, pego: false };
+    f.objs.push(o); x += len + (lenta ? CEL * (1 + Math.floor(r() * 2)) : CEL * (1.2 + r() * (1.2 + d)));
+  }
+  f.per = x; f.vel = v * dir; return f;
+}
+function fTrilho(d) { var f = novaFaixa('trilho'), r = G.rnd; f.trem = { estado: 'livre', t: 1.5 + r() * 4, x: 0, dir: r() < .5 ? -1 : 1, vag: 6 + Math.floor(r() * 3), comp: 0, aviso: 1.3 - .35 * d }; f.trem.comp = 60 + 40 * f.trem.vag; return f; }
+function geraBloco() {
+  var topo = G.base + G.faixas.length, d = dif(topo), r = G.rnd, n, i, dir = r() < .5 ? -1 : 1, tipo;
+  if (topo < 4) { for (i = topo; i < 4; i++) fCampo(i < 3 ? 0 : .08); return; }   // a largada é sossegada
+  if (topo >= G.proxFeira) { tipo = 'feira'; G.proxFeira = topo + 70 + Math.floor(r() * 50); }
+  else if (topo >= G.proxEnch) { tipo = 'ench'; G.proxEnch = topo + 80 + Math.floor(r() * 60); }
+  else { var op = ['rua', 4]; if (topo >= 8) op.push('rio', 3); if (topo >= 18 && G.ultimo !== 'trilho') op.push('trilho', 1.4); tipo = sorteia(op); }
+  if (tipo === 'rua') { n = 1 + Math.floor(r() * (1.7 + 2.3 * d)); for (i = 0; i < n; i++) { fRua(dir, d, false); if (r() < .7) dir = -dir; } }
+  else if (tipo === 'rio') { n = 1 + Math.floor(r() * (1.4 + 1.8 * d)); for (i = 0; i < n; i++) { fRio(dir, d, false); dir = -dir; } }
+  else if (tipo === 'trilho') { n = r() < .25 + .3 * d ? 2 : 1; for (i = 0; i < n; i++) fTrilho(d); }
+  else if (tipo === 'feira') { fCampo(.45, true); n = 2 + Math.floor(r() * 2); for (i = 0; i < n; i++) { fRua(dir, d, true); dir = -dir; } fCampo(.45, true); }
+  else { n = 3 + Math.floor(r() * 2); G.chuvas.push({ a: topo - 9, b: topo + n + 2 }); for (i = 0; i < n; i++) { fRio(dir, d, true); dir = -dir; } }
+  G.ultimo = tipo;
+  n = d < .35 ? 1 + Math.floor(r() * 2.4) : 1 + Math.floor(r() * 1.5);   // descanso de campo entre um perigo e outro
+  for (i = 0; i < n; i++) fCampo((.12 + .2 * d) * (i === 0 ? .45 : 1), false);
+}
+
+// ---------- efeitos e pontos ----------
+function chispa(x, y, q, forca, cores) { for (var i = 0; i < q; i++) { var a = rv() * 2 * PI, v = (.3 + rv() * .7) * forca; G.part.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.abs(Math.sin(a)) * v * .9 + forca * .3, t: .3 + rv() * .4, cor: cores[Math.floor(rv() * cores.length)] }); } }
+function texto(x, r, s, cor) { G.pop.push({ x: x, r: r, txt: s, t: .9, cor: cor }); }
+function coleta(tp, x, r) {
+  G.bonus += VALE[tp]; texto(x + CEL / 2, r, '+' + VALE[tp], tp === 'vaga' ? '#d8ff6a' : tp === 'fruta' ? '#ff8a9a' : '#ffd23f');
+  if (tp === 'moeda') { G.moedas++; G.n.moedas++; } else if (tp === 'fruta') G.n.frutas++; else { G.n.vagas++; G.luz = 9; }
+  chispa(x + CEL / 2, r * CEL + 10, 5, 40, tp === 'vaga' ? ['#d8ff6a', '#ffffff'] : ['#ffd23f', '#fff2a8']);
+}
+function posicao() { var p = G.p, h = p.hop; if (!h) return { x: p.x, row: p.row, k: 0 }; var k = h.t / HOP; return { x: h.x0 + (h.x1 - h.x0) * k, row: k < .5 ? h.r0 : h.r1, k: k }; }
+function morre(c) {
+  if (G.morte || imortal) return; var p = G.p, q = posicao(), f = faixa(q.row);
+  p.x = q.x; p.row = q.row; p.hop = null; p.fila = null; if (c !== 'correnteza') p.plat = null;
+  G.morte = c; G.fimT = c === 'onca' ? 1.5 : 1.25; G.mdir = c === 'trem' ? f.trem.dir : f && f.vel < 0 ? -1 : 1; G.tremor = c === 'agua' ? .1 : .3; G.n['m_' + c] = (G.n['m_' + c] || 0) + 1;
+  if (c === 'agua') chispa(p.x + CEL / 2, p.row * CEL + 8, 18, 70, f && f.estilo === 'alagada' ? ['#c9a878', '#e8d8b8', '#a5835a'] : ['#8fd6f2', '#ffffff', '#3fa0d8']);
+  else if (c === 'carro' || c === 'trem') chispa(p.x + CEL / 2, p.row * CEL + 8, 14, 80, ['#ffffff', '#ffd23f', '#cb9159']);
+}
+
+// ---------- movimento: um pulo por casa, com um comando guardado na fila ----------
+function esbarra(dc, dr) { var p = G.p; p.bump = .12; p.bx = dc; p.by = dr; G.n.esbarros++; }
+function inicia(k) {
+  var p = G.p, dr = k === 'cima' ? 1 : k === 'baixo' ? -1 : 0, dc = k === 'esq' ? -1 : k === 'dir' ? 1 : 0, r1 = p.row + dr, f1 = faixa(r1), x1;
+  p.dir = k; if (dc) p.lado = dc;
+  if (!f1 || r1 < 0) return esbarra(dc, dr);
+  if (dc) { x1 = p.x + dc * CEL; if (x1 < (p.plat ? -6 : 0) || x1 > W - CEL + (p.plat ? 6 : 0)) return esbarra(dc, dr); }
+  else x1 = f1.tipo === 'rio' ? p.x : col(p.x) * CEL;   // de tronco para tronco o pulo é reto; para terra firme, cai na casa mais próxima
+  if (f1.tipo === 'campo' && f1.bloq[col(x1)]) return esbarra(dc, dr);
+  p.hop = { x0: p.x, r0: p.row, x1: x1, r1: r1, t: 0 }; p.plat = null; G.andou = true; G.n.pulos++;
+}
+function comando(k) { var p = G.p; if (p.hop) p.fila = k; else inicia(k); }
+function plataforma(f, cx) { for (var i = 0; i < f.objs.length; i++) { var o = f.objs[i]; if (cx >= o.x - 3 && cx <= o.x + o.len + 3) return o; } return null; }
+function pousa() {
+  var p = G.p, h = p.hop, f = faixa(h.r1), o, i;
+  p.x = h.x1; p.row = h.r1; p.hop = null; p.pouso = .09;
+  if (f.tipo === 'rio') {
+    if (f.estilo === 'alagada') f.onda = 1;
+    o = plataforma(f, p.x + CEL / 2);
+    if (o) {
+      var s = lim(Math.round((p.x - o.x) / CEL), 0, Math.round(o.len / CEL) - 1), nx = o.x + s * CEL;
+      p.aj = p.x - nx; p.plat = o; p.off = s * CEL; p.x = nx; G.n.caronas++;
+      if (o.item && !o.item.pego && o.item.slot === s) { o.item.pego = true; coleta(o.item.tp, p.x, p.row); }
+    } else if (!imortal) { morre('agua'); return; }
+  } else {
+    p.x = col(p.x) * CEL;
+    for (i = 0; i < f.itens.length; i++) if (!f.itens[i].pego && f.itens[i].col === col(p.x)) { f.itens[i].pego = true; coleta(f.itens[i].tp, p.x, p.row); }
+  }
+  if (p.row - INI > G.max) G.max = p.row - INI;
+  if (p.fila) { var k = p.fila; p.fila = null; inicia(k); }
+}
+function andaTrem(f, dt) {
+  var t = f.trem;
+  if (t.estado === 'livre') { t.t -= dt; if (t.t <= 0) { t.estado = 'aviso'; t.t = t.aviso; } }
+  else if (t.estado === 'aviso') { t.t -= dt; if (t.t <= 0) { t.estado = 'passa'; t.x = t.dir > 0 ? -t.comp - 10 : W + 10; } }
+  else { t.x += t.dir * 540 * dt; if (t.dir > 0 ? t.x > W + 10 : t.x + t.comp < -10) { t.estado = 'livre'; t.t = 2.5 + f.rnd() * 5; G.n.trens++; } }
+}
+
+// ---------- um passo fixo de 1/60 s ----------
+function tique(A, tec, cmds) {
+  var dt = PASSO, p = G.p, i, j, f, o;
+  G.t += dt;
+  for (i = 0; i < G.part.length; i++) { o = G.part[i]; o.x += o.vx * dt; o.y += o.vy * dt; o.vy -= 220 * dt; o.t -= dt; }
+  for (i = 0; i < G.pop.length; i++) G.pop[i].t -= dt;
+  G.part = G.part.filter(function (q) { return q.t > 0; }); G.pop = G.pop.filter(function (q) { return q.t > 0; });
+  if (G.part.length > 160) G.part.splice(0, G.part.length - 160);
+  if (G.faixa) { G.faixa.t -= dt; if (G.faixa.t <= 0) G.faixa = null; }
+  G.tremor = Math.max(0, G.tremor - dt); G.luz = Math.max(0, G.luz - dt);
+  p.bump = Math.max(0, p.bump - dt); p.pouso = Math.max(0, p.pouso - dt); p.aj *= .7; if (Math.abs(p.aj) < .5) p.aj = 0;
+  // o mundo anda: veículos, troncos, trens e a água da enchente
+  for (i = 0; i < G.faixas.length; i++) {
+    f = G.faixas[i];
+    if (f.vel) for (j = 0; j < f.objs.length; j++) { o = f.objs[j]; o.x += f.vel * dt; if (o.x >= f.per - MARG) o.x -= f.per; else if (o.x < -MARG) o.x += f.per; }
+    if (f.trem) andaTrem(f, dt);
+    if (f.estilo === 'alagada' && f.onda < 1 && (f.onda > 0 || f.r * CEL - G.cam < H - TETO - 8)) f.onda = Math.min(1, f.onda + dt / 1.3);
+  }
+  if (G.morte) {
+    if (p.plat) p.x = p.plat.x + p.off;
+    G.fimT -= dt; if (G.fimT <= 0) { G.fim = true; A.pontos = G.max * 10 + G.bonus; A.fim(); }
+    return;
+  }
+  for (i = 0; i < cmds.length; i++) comando(cmds[i]);
+  // segurar a direção repete o pulo
+  var seg = tec.cima || tec.A ? 'cima' : tec.baixo ? 'baixo' : tec.esq ? 'esq' : tec.dir ? 'dir' : null;
+  if (seg && seg === p.segK) { p.segT += dt; if (p.segT > .26 && !p.hop) { inicia(seg); p.segT = .22; } } else { p.segK = seg; p.segT = 0; }
+  if (p.hop) { p.hop.t += dt; if (p.hop.t >= HOP - 1e-9) pousa(); }
+  if (G.morte) return;
+  if (!p.hop && p.plat) {   // de carona
+    p.x = p.plat.x + p.off;
+    if (p.x < -9 || p.x > W - CEL + 9) { if (imortal) { p.plat = null; p.x = col(p.x) * CEL; } else { morre('correnteza'); return; } }
+  }
+  var q = posicao(); f = faixa(q.row);
+  if (f.tipo === 'rua') { for (j = 0; j < f.objs.length; j++) { o = f.objs[j]; if (q.x + 15 > o.x + 2 && q.x + 5 < o.x + o.len - 2) { morre('carro'); break; } } }
+  else if (f.trem && f.trem.estado === 'passa' && q.x + 15 > f.trem.x + 2 && q.x + 5 < f.trem.x + f.trem.comp - 2) morre('trem');
+  if (G.morte) return;
+  // câmera: sobe sozinha (cada vez mais depressa) e acompanha quem vai na frente
+  var d = dif(G.max + INI), alvo = (q.row - 4) * CEL;
+  if (G.andou) G.cam += (4.5 + 7.5 * d) * dt;
+  if (alvo > G.cam) G.cam += (alvo - G.cam) * Math.min(1, 5 * dt);
+  var camRow = Math.floor(G.cam / CEL);
+  if (!p.hop && (p.row + .5) * CEL < G.cam + BANDA + 2) { if (imortal) { p.row = camRow + 3; p.plat = null; p.x = col(p.x) * CEL; } else { morre('onca'); return; } }
+  while (G.base + G.faixas.length < camRow + 17) geraBloco();
+  while (G.base < camRow - 2) { G.faixas.shift(); G.base++; }
+  // tempo e hora: chuva da enchente, noite, feira
+  var chove = false; for (i = 0; i < G.chuvas.length; i++) if (q.row >= G.chuvas[i].a && q.row <= G.chuvas[i].b) chove = true;
+  if (G.chuvas.length && G.chuvas[0].b < camRow - 2) G.chuvas.shift();
+  G.chuva += lim((chove ? 1 : 0) - G.chuva, -dt / 1.5, dt / 1.5);
+  G.escuro += lim(noiteDe(q.row) - G.escuro, -dt / 2.5, dt / 2.5);
+  var zona = chove ? 'ench' : f.estilo === 'feira' || f.estilo === 'banca' ? 'feira' : '';
+  if (zona !== G.zona) { G.zona = zona; if (zona === 'ench') { G.faixa = { txt: T[4], t: 2.2, cor: '#8fd6f2' }; G.n.enchentes++; } else if (zona === 'feira') { G.faixa = { txt: T[6], t: 2, cor: '#ffd23f' }; G.n.feiras++; } }
+  var noite = noiteDe(q.row) > .5;
+  if (noite !== G.eNoite) { G.eNoite = noite; if (!G.faixa || G.faixa.t < .5) G.faixa = { txt: T[noite ? 5 : 13], t: 2, cor: noite ? '#b8a8ff' : '#ffd23f' }; if (noite) G.n.noites++; }
+  A.pontos = G.max * 10 + G.bonus;
+}
+
+// ---------- desenho ----------
+function disco(c, x, y, r, cor) { x = Math.round(x); y = Math.round(y); r = Math.max(0, Math.round(r)); c.fillStyle = cor; for (var dy = -r; dy <= r; dy++) { var w = Math.floor(Math.sqrt(r * r - dy * dy) + .5); c.fillRect(x - w, y + dy, w * 2 + 1, 1); } }
+function elipse(c, x, y, rx, ry, cor) { x = Math.round(x); y = Math.round(y); c.fillStyle = cor; for (var dy = -ry; dy <= ry; dy++) { var w = Math.floor(rx * Math.sqrt(1 - dy * dy / (ry * ry + .01)) + .5); c.fillRect(x - w, y + dy, w * 2 + 1, 1); } }
+// sprite com o canto de baixo à esquerda em x, yb
+function spr(c, nome, x, yb, esp) {
+  var s = SP[nome]; x = Math.round(x); yb = Math.round(yb);
+  if (!ok(atlas)) { c.fillStyle = '#7b4a2b'; c.fillRect(x, yb - s[3], s[2], s[3]); return; }
+  if (esp) { c.save(); c.translate(x + s[2], yb - s[3]); c.scale(-1, 1); c.drawImage(atlas, s[0], s[1], s[2], s[3], 0, 0, s[2], s[3]); c.restore(); }
+  else c.drawImage(atlas, s[0], s[1], s[2], s[3], x, yb - s[3], s[2], s[3]);
+}
+function bandeirinhas(c, y, r) {
+  var CORES = ['#e0483c', '#ffd23f', '#3c7be0', '#44a04a', '#ff7ab8'];
+  for (var x = -4; x < W; x += 9) { var k = Math.floor((x + 4) / 9), yy = y + 1 + Math.round(Math.sin((k % 8) / 8 * PI) * 3);
+    c.fillStyle = '#3a2e36'; c.fillRect(x, yy, 9, 1); c.fillStyle = CORES[(k + r) % 5]; c.fillRect(x + 1, yy + 1, 6, 2); c.fillRect(x + 2, yy + 3, 4, 2); c.fillRect(x + 3, yy + 5, 2, 1); }
+}
+function chao(c, f, y, t) {
+  var r = f.r, i, x, ac = faixa(r + 1), ab = faixa(r - 1), tA = ac ? ac.tipo : 'campo', tB = ab ? ab.tipo : 'campo';
+  if (f.tipo === 'campo' && f.estilo !== 'banca') {
+    c.fillStyle = r % 2 ? '#58a846' : '#52a041'; c.fillRect(0, y, W, CEL);
+    for (i = 0; i < 9; i++) { x = Math.floor(ruido(r, i) * W); var q = ruido(i + 20, r), yy = y + 3 + Math.floor(ruido(i, r + 7) * 13);
+      if (q < .55) { c.fillStyle = '#3f8a3a'; c.fillRect(x, yy, 1, 2); c.fillRect(x + 2, yy - 1, 1, 3); c.fillRect(x + 4, yy, 1, 2); }
+      else if (q < .8) { c.fillStyle = '#6cc058'; c.fillRect(x, yy, 3, 1); c.fillRect(x + 1, yy - 1, 1, 1); }
+      else { c.fillStyle = q < .9 ? '#fff2a8' : '#ffb0d0'; c.fillRect(x, yy, 2, 2); c.fillStyle = '#ffd23f'; c.fillRect(x + 1, yy + 1, 1, 1); } }
+  } else if (f.tipo === 'campo' || f.estilo === 'feira') {   // chão de pedra da feira
+    c.fillStyle = f.tipo === 'campo' ? '#b9aa98' : '#a89a8a'; c.fillRect(0, y, W, CEL); c.fillStyle = f.tipo === 'campo' ? '#a39482' : '#948676';
+    for (i = 0; i < 4; i++) { c.fillRect(0, y + i * 5 + 4, W, 1); for (x = (i % 2) * 6 + (r % 3) * 2; x < W; x += 12) c.fillRect(x, y + i * 5, 1, 4); }
+  } else if (f.tipo === 'rua') {
+    c.fillStyle = '#484855'; c.fillRect(0, y, W, CEL); c.fillStyle = '#40404c';
+    for (i = 0; i < 10; i++) c.fillRect(Math.floor(ruido(r, i) * W), y + 2 + Math.floor(ruido(i, r) * 16), 3, 1);
+    if (tA === 'rua' && ac.estilo !== 'feira') { c.fillStyle = '#d8d0a8'; for (x = (r % 2) * 12 - 4; x < W; x += 24) c.fillRect(x, y, 11, 1); } else { c.fillStyle = '#9a9aa8'; c.fillRect(0, y, W, 2); c.fillStyle = '#6e6e7c'; c.fillRect(0, y + 2, W, 1); }
+    if (!(tB === 'rua' && ab.estilo !== 'feira')) { c.fillStyle = '#9a9aa8'; c.fillRect(0, y + CEL - 2, W, 2); }
+  } else if (f.tipo === 'rio') {
+    var alag = f.estilo === 'alagada', frente = alag ? Math.round(f.onda * (W + 30)) - 15 : W, sent = f.vel > 0 ? 1 : -1;
+    if (alag && f.onda < 1) {   // ainda é rua: o asfalto aparece até a água chegar
+      c.fillStyle = '#484855'; c.fillRect(0, y, W, CEL); c.fillStyle = '#d8d0a8'; for (x = (r % 2) * 12 - 4; x < W; x += 24) c.fillRect(x, y, 11, 1);
+    }
+    var lw = alag ? lim(frente, 0, W) : W, x0 = alag && sent < 0 ? W - lw : 0;   // a água da enchente entra pelo lado de onde vem a correnteza
+    if (lw > 0) {
+      c.fillStyle = alag ? (r % 2 ? '#9a7a52' : '#93744d') : (r % 2 ? '#2f86c6' : '#2b7fbd'); c.fillRect(x0, y, lw, CEL);
+      c.fillStyle = alag ? '#b8996c' : '#6fb8e6';
+      for (i = 0; i < 7; i++) { x = ((ruido(r, i) * W + t * f.vel * .6) % W + W) % W; if (x >= x0 && x < x0 + lw - 8) { c.fillRect(Math.floor(x), y + 3 + (i * 5) % 15, 8, 1); c.fillRect(Math.floor(x) + 3, y + 4 + (i * 5) % 15, 3, 1); } }
+      if (alag) { c.fillStyle = '#7a5e3c'; for (x = (r % 2) * 12 - 4; x < W; x += 48) if (x >= x0 && x < x0 + lw - 11) c.fillRect(x, y, 11, 1); }   // a faixa pintada, lá no fundo
+      if (alag && f.onda < 1) { c.fillStyle = '#e8d8b8'; var xf = sent < 0 ? x0 : x0 + lw - 3; for (i = 0; i < CEL; i += 2) c.fillRect(xf + (Math.floor(t * 10 + i) % 3) - 1, y + i, 3, 2); }
+      else {
+        if (tA !== 'rio') { c.fillStyle = alag ? '#6e5436' : '#1f6aa5'; c.fillRect(0, y, W, 2); }
+        if (tB !== 'rio') { c.fillStyle = alag ? '#c9a878' : '#d8c088'; c.fillRect(0, y + CEL - 2, W, 2); c.fillStyle = alag ? '#b8996c' : '#8fd6f2'; for (x = Math.floor(t * 3) % 2 * 4; x < W; x += 8) c.fillRect(x, y + CEL - 3, 4, 1); }
+      }
+    }
+  } else {   // trilho
+    c.fillStyle = '#857868'; c.fillRect(0, y, W, CEL); c.fillStyle = '#74685a';
+    for (i = 0; i < 12; i++) c.fillRect(Math.floor(ruido(r, i) * W), y + 1 + Math.floor(ruido(i, r) * 18), 2, 1);
+    c.fillStyle = '#5a4030'; for (x = 2; x < W; x += 10) c.fillRect(x, y + 3, 4, 14);
+    c.fillStyle = '#4a4450'; c.fillRect(0, y + 7, W, 1); c.fillRect(0, y + 15, W, 1); c.fillStyle = '#d0d0dc'; c.fillRect(0, y + 5, W, 2); c.fillRect(0, y + 13, W, 2);
+    if (f.trem.estado !== 'livre' && Math.floor(t * 8) % 2) { c.fillStyle = 'rgba(255,70,60,.22)'; c.fillRect(0, y, W, CEL); }
+  }
+}
+function desenhaItem(c, tp, x, yb, t, k) {
+  if (tp === 'moeda') { var q = Math.floor(t * 8 + k) % 4; spr(c, q === 0 ? 'moeda1' : q === 2 ? 'moeda3' : 'moeda2', x + 5, yb - 4 - (q === 1 ? 1 : 0)); }
+  else if (tp === 'fruta') spr(c, 'fruta', x + 3, yb - 4 - (Math.floor(t * 4 + k) % 2));
+  else { var vx = Math.round(x + 9 + Math.sin(t * 2.1 + k) * 4), vy = Math.round(yb - 11 + Math.cos(t * 3.3 + k * 2) * 3), ac = Math.sin(t * 5 + k) > -.3;
+    c.fillStyle = '#3a2e36'; c.fillRect(vx - 1, vy, 1, 1); c.fillStyle = ac ? '#f4ffb0' : '#8aa040'; c.fillRect(vx, vy, 2, 2);
+    if (ac) { c.fillStyle = 'rgba(216,255,106,.45)'; c.fillRect(vx - 1, vy - 1, 4, 4); c.fillRect(vx - 2, vy, 6, 2); c.fillRect(vx, vy - 2, 2, 6); } }
+}
+function coisas(c, f, y, t) {
+  var i, o, yb = y + CEL - 1;
+  for (i = 0; i < f.itens.length; i++) { o = f.itens[i]; if (!o.pego) desenhaItem(c, o.tp, o.col * CEL, yb, t, o.col + f.r); }
+  if (f.tipo === 'campo') {
+    for (i = 0; i < COLS; i++) { var b = f.bloq[i]; if (!b || b === '-') continue; var s = SP[b];
+      if (b === 'barraca') spr(c, b, i * CEL, yb); else { elipse(c, i * CEL + 10, yb - 1, 8, 2, 'rgba(20,50,25,.3)'); spr(c, b, i * CEL + 10 - (s[2] >> 1), yb, b !== 'caixote' && ruido(i, f.r) < .5); } }
+    if (f.estilo === 'banca') bandeirinhas(c, y - 9, f.r);
+  } else if (f.tipo === 'rua') {
+    for (i = 0; i < f.objs.length; i++) { o = f.objs[i]; if (o.x > W || o.x + o.len < 0) continue; spr(c, o.sp, o.x, yb - (f.estilo === 'feira' && Math.floor(t * 5 + i) % 2 ? 1 : 0), f.vel < 0); }
+  } else if (f.tipo === 'rio') {
+    var alag = f.estilo === 'alagada', frente = alag ? Math.round(f.onda * (W + 30)) - 15 : W;
+    for (i = 0; i < f.objs.length; i++) { o = f.objs[i]; if (o.x > W || o.x + o.len < 0) continue;
+      if (alag && f.onda < 1 && (f.vel > 0 ? o.x + o.len > frente - 4 : o.x < W - frente + 4)) continue;
+      var bal = Math.floor(t * 2.5 + i * 1.7) % 2; c.fillStyle = alag ? '#b8996c' : '#8fd6f2'; c.fillRect(Math.round(o.x) + 2, yb - 2, o.len - 4, 1);
+      spr(c, o.sp, o.x, yb - 1 - bal, f.vel < 0 && o.sp.indexOf('tronco') === 0);
+      if (o.item && !o.item.pego) desenhaItem(c, o.item.tp, o.x + o.item.slot * CEL, yb - 3 - bal, t, i); }
+  } else {
+    var tr = f.trem, ativo = tr.estado !== 'livre', pis = Math.floor(t * 6) % 2;
+    if (tr.estado === 'passa') {
+      if (tr.dir > 0) { for (i = 0; i < tr.vag; i++) spr(c, 'vagao', tr.x + i * 40, yb); spr(c, 'loco', tr.x + tr.vag * 40, yb); }
+      else { spr(c, 'loco', tr.x, yb, true); for (i = 0; i < tr.vag; i++) spr(c, 'vagao', tr.x + 60 + i * 40, yb, true); }
+    }
+    for (i = 0; i < 2; i++) { var sx = i ? W - 17 : 3; spr(c, 'sinal', sx, yb); if (ativo) { c.fillStyle = '#ff4a3c'; c.fillRect(sx + (pis ? 2 : 9), yb - 14, 3, 3); c.fillStyle = '#ffd0c0'; c.fillRect(sx + (pis ? 2 : 9), yb - 14, 1, 1); } }
+    if (tr.estado === 'aviso' && pis) {   // de que lado ele vem
+      var ax = tr.dir > 0 ? 22 : W - 23, sd = tr.dir; c.fillStyle = '#1a1426'; c.fillRect(ax - 6, y + 3, 13, 13); c.fillStyle = '#ffd23f';
+      for (i = 0; i < 5; i++) c.fillRect(ax - 3 * sd + i * sd, y + 5 + i, 1, 9 - i * 2);
+    }
+  }
+}
+function desenhaCapi(c, t, cam) {
+  var p = G.p, q = posicao(), h = p.hop, y0 = h ? h.r0 : p.row, y1 = h ? h.r1 : p.row, wy = y0 + (y1 - y0) * q.k, z = h ? Math.sin(q.k * PI) * 7 : 0;
+  var x = Math.round(q.x + p.aj), yb = Math.round(H - wy * CEL + cam) - 2;
+  if (p.bump > 0) { x += Math.round(p.bx * 3 * Math.sin(p.bump / .12 * PI)); yb -= Math.round(p.by * 3 * Math.sin(p.bump / .12 * PI)); }
+  if (G.morte === 'agua') { var k = 1 - G.fimT / 1.25; c.fillStyle = '#ffffff'; if (k < .6) { var rr = Math.round(4 + k * 16); c.fillRect(x + 10 - rr, yb - 8, rr * 2, 1); c.fillRect(x + 10 - rr + 3, yb - 5, rr * 2 - 6, 1); } return; }
+  if (G.morte === 'carro' || G.morte === 'trem') {   // a pancada joga a capivara para o lado em que o veículo ia
+    var kv = Math.min(1, (1.25 - G.fimT) / .45), dv = G.morte === 'trem' ? 44 : 24; elipse(c, x + 10 + G.mdir * dv * kv, yb - 1, 8, 2, 'rgba(15,30,20,.3)');
+    spr(c, 'capi_x', lim(x - 1 + Math.round(G.mdir * dv * kv), -4, W - 18), yb - 1 - Math.round(Math.sin(kv * PI) * 14)); return; }
+  if (G.morte === 'onca') return;
+  var f = faixa(q.row), naAgua = f && f.tipo === 'rio';
+  if (!naAgua || h) elipse(c, x + 10, yb - 1, 7 - Math.round(z / 3), 2, 'rgba(15,30,20,.3)');
+  var n = 'capi_' + (p.dir === 'cima' ? 'c' : p.dir === 'baixo' ? 'b' : 'l') + (h ? '2' : '1');
+  spr(c, n, x, yb - Math.round(z) + (p.pouso > 0 ? 1 : 0) - (naAgua && !h ? 3 + Math.floor(t * 2.5) % 2 : 0), p.lado < 0 && n.charAt(5) === 'l');
+}
+var somb = null, sc = null;
+function luz(x, y, r) { disco(sc, x, y, r, 'rgba(0,0,0,.4)'); disco(sc, x, y, r * .72, 'rgba(0,0,0,.55)'); disco(sc, x, y, r * .45, 'rgba(0,0,0,.8)'); }
+function noite(c, t, cam, e) {
+  var i, j, f, o, q = posicao(), h = G.p.hop, wy = h ? h.r0 + (h.r1 - h.r0) * q.k : G.p.row;
+  if (!somb) { somb = document.createElement('canvas'); somb.width = W; somb.height = H; sc = somb.getContext('2d'); }
+  sc.globalCompositeOperation = 'source-over'; sc.clearRect(0, 0, W, H); sc.fillStyle = 'rgba(8,10,46,' + (.66 * e).toFixed(3) + ')'; sc.fillRect(0, 0, W, H);
+  sc.globalCompositeOperation = 'destination-out';
+  luz(q.x + 10, H - wy * CEL + cam - 10, G.luz > 0 ? 62 + Math.min(1, G.luz) * 14 : 46);
+  for (i = 0; i < G.faixas.length; i++) {
+    f = G.faixas[i]; var y = H - (f.r + 1) * CEL + cam; if (y > H || y < -CEL) continue;
+    if (f.tipo === 'rua') for (j = 0; j < f.objs.length; j++) { o = f.objs[j]; if (o.x > W + 20 || o.x + o.len < -20) continue; luz(f.vel > 0 ? o.x + o.len + 9 : o.x - 9, y + 11, f.estilo === 'feira' ? 13 : 17); luz(o.x + o.len / 2, y + 10, 9); }
+    else if (f.trem && f.trem.estado === 'passa') luz(f.trem.dir > 0 ? f.trem.x + f.trem.comp + 14 : f.trem.x - 14, y + 10, 26);
+    else if (f.trem && f.trem.estado === 'aviso') { luz(10, y + 5, 12); luz(W - 10, y + 5, 12); }
+    for (j = 0; j < f.itens.length; j++) if (!f.itens[j].pego) luz(f.itens[j].col * CEL + 10, y + 9, f.itens[j].tp === 'vaga' ? 10 : 6);
+    if (f.tipo === 'rio') for (j = 0; j < f.objs.length; j++) { o = f.objs[j]; if (o.item && !o.item.pego) luz(o.x + o.item.slot * CEL + 10, y + 8, o.item.tp === 'vaga' ? 10 : 6); }
+    if (f.estilo === 'banca') for (j = 0; j < COLS; j++) if (f.bloq[j] === 'barraca') luz(j * CEL + 20, y + 4, 20);
+  }
+  sc.globalCompositeOperation = 'source-over';
+  c.drawImage(somb, 0, 0);
+  // vaga-lumes soltos, só de enfeite
+  for (i = 0; i < 12; i++) { var vx = (ruido(i, 3) * W + Math.sin(t * .7 + i) * 14 + W) % W, vy = ((ruido(i, 9) * H + cam * .6 + Math.cos(t * .9 + i * 2) * 9) % H + H) % H;
+    if (Math.sin(t * 3 + i * 1.9) > .2) { c.fillStyle = 'rgba(216,255,106,' + (.8 * e).toFixed(2) + ')'; c.fillRect(Math.round(vx), Math.round(vy), 1, 1); } }
+}
+function desenhaJogo(A, rel) {
+  var c = A.c, t = G.t, p = G.p, i, f, y, cam = Math.round(G.cam), q = posicao();
+  c.imageSmoothingEnabled = false;
+  c.save(); if (G.tremor > 0) c.translate(Math.round((rv() - .5) * 4), Math.round((rv() - .5) * 4));
+  c.fillStyle = '#52a041'; c.fillRect(0, 0, W, H);
+  for (i = G.faixas.length - 1; i >= 0; i--) { f = G.faixas[i]; y = H - (f.r + 1) * CEL + cam; if (y > H || y < -CEL) continue; chao(c, f, y, t); }
+  for (i = G.faixas.length - 1; i >= 0; i--) {
+    f = G.faixas[i]; y = H - (f.r + 1) * CEL + cam; if (y > H + 20 || y < -CEL) continue;
+    coisas(c, f, y, t);
+    if (f.r === q.row) desenhaCapi(c, t, cam);
+  }
+  for (i = 0; i < G.part.length; i++) { var o = G.part[i]; c.fillStyle = o.cor; c.fillRect(Math.round(o.x), Math.round(H - o.y + cam), 2, 2); }
+  if (G.escuro > .01) noite(c, t, cam, G.escuro);
+  if (G.chuva > .01) {
+    c.fillStyle = 'rgba(40,60,100,' + (.2 * G.chuva).toFixed(3) + ')'; c.fillRect(0, 0, W, H); c.fillStyle = 'rgba(200,225,250,' + (.75 * G.chuva).toFixed(3) + ')';
+    for (i = 0; i < 70; i++) { var rx = ((i * 37 - t * 110 + i * i * 3) % W + W) % W, ry = (i * 53 + t * (380 + (i % 5) * 30)) % H; c.fillRect(Math.floor(rx), Math.floor(ry), 1, 4); c.fillRect(Math.floor(rx) - 1, Math.floor(ry) + 4, 1, 2); }
+  }
+  for (i = 0; i < G.pop.length; i++) { var pp = G.pop[i], py = H - (pp.r + 1) * CEL + cam - Math.round((.9 - pp.t) * 18); A.txt(pp.txt, pp.x + 1, py + 1, '#1a1426', 8, 'center'); A.txt(pp.txt, pp.x, py, pp.cor, 8, 'center'); }
+  // a mata que vem atrás, e a onça nela
+  var dist = ((q.row + .5) * CEL - G.cam - BANDA) / CEL, sobe = G.morte === 'onca' ? 1 + Math.min(1, (1.5 - G.fimT) * 4) * .7 : G.andou ? lim((2.7 - dist) / 1.6, 0, 1) : 0;
+  if (sobe > 0) spr(c, 'onca', lim(Math.round(q.x) - 10, 0, W - 40), H - BANDA + 24 - Math.round(sobe * 14) + (G.morte ? 0 : Math.floor(t * 3) % 2));
+  c.fillStyle = '#0f2a1c'; c.fillRect(0, H - BANDA, W, BANDA);
+  for (i = 0; i < W; i += 5) { var fh = 2 + Math.floor(ruido(i, 4) * 4); c.fillStyle = '#0f2a1c'; c.fillRect(i, H - BANDA - fh, 3, fh); c.fillRect(i + 1, H - BANDA - fh - 1, 1, 1); if (ruido(i, 8) < .4) { c.fillStyle = '#1c4a2e'; c.fillRect(i + 3, H - BANDA - 1, 2, 3); } }
+  c.restore();
+
+  A.txt('▲ ' + G.max, 5, H - 5, '#9fe07a', 8); disco(c, 52, H - 6, 3, '#f2a81d'); disco(c, 52, H - 6, 2, '#ffd23f'); A.txt('' + G.moedas, 58, H - 5, '#ffd23f', 8);
+  if (G.escuro > .5) { disco(c, W - 9, H - 6, 3, '#e8e4ff'); disco(c, W - 7, H - 7, 3, '#0f2a1c'); } else { disco(c, W - 9, H - 6, 3, '#ffd23f'); }
+  if (G.chuva > .5) { c.fillStyle = '#8fd6f2'; c.fillRect(W - 22, H - 9, 1, 3); c.fillRect(W - 19, H - 7, 1, 3); c.fillRect(W - 25, H - 6, 1, 3); }
+  if (!G.fim && G.faixa) { var al = G.faixa.t < .3 ? G.faixa.t / .3 : 1; c.globalAlpha = al; c.fillStyle = 'rgba(7,6,26,.55)'; c.fillRect(0, 30, W, 22); A.txt(G.faixa.txt, W / 2 + 1, 42, '#1a1426', 14, 'center'); A.txt(G.faixa.txt, W / 2, 41, G.faixa.cor, 14, 'center'); c.globalAlpha = 1; }
+  if (G.fim) {   // o quadro de fim de jogo é da base; aqui vai o resumo da travessia
+    c.fillStyle = 'rgba(7,6,26,.78)'; c.fillRect(0, 170, W, H - BANDA - 6 - 170);
+    A.txt(T[{ carro: 7, agua: 8, correnteza: 9, onca: 10, trem: 11 }[G.morte] || 7], W / 2, 182, '#ff4f9a', 11, 'center');
+    A.txt(T[2] + ' ' + G.max + '   ·   ' + T[3] + ' ' + G.moedas, W / 2, 197, '#ffffff', 9, 'center');
+    if (A.pontos > G.recAntes && rel % .6 < .42) A.txt(T[1], W / 2, 212, '#4be3d0', 12, 'center');
+  } else if (G.pausa) { c.fillStyle = 'rgba(7,6,26,.7)'; c.fillRect(0, TETO, W, H); A.txt(T[0], W / 2 + 2, 112, '#15122b', 24, 'center'); A.txt(T[0], W / 2, 110, '#ffd23f', 24, 'center'); if (rel % 1 < .6) A.txt('B', W / 2, 136, '#ff4f9a', 12, 'center'); }
+}
+
+function novaSemente() { return semFixa !== null ? semFixa : ((Date.now() & 0xffffff) * 251 + Math.floor(Math.random() * 1e6)) >>> 0; }
+var AR = Arcade({ id: 'travessia', nome: 'Travessia', cor: '#ffd23f',
+  capa: function (A, t) {   // uma faixa de campo com a capivara pulando atrás das moedas
+    var c = A.c, k = (t * 2.6) % 15, x = Math.floor(k) * 22 - 16 + Math.min(1, (k % 1) * 2.2) * 22, z = Math.sin(Math.min(1, (k % 1) * 2.2) * PI) * 7, i; c.imageSmoothingEnabled = false;
+    c.fillStyle = '#58a846'; c.fillRect(0, 100, A.W, 18); c.fillStyle = '#484855'; c.fillRect(0, 118, A.W, 18); c.fillStyle = '#9a9aa8'; c.fillRect(0, 118, A.W, 2); c.fillRect(0, 134, A.W, 2);
+    c.save(); c.beginPath(); c.rect(0, 95, A.W, 41); c.clip();
+    c.fillStyle = '#d8d0a8'; for (i = 0; i < A.W; i += 24) c.fillRect(i, 127, 11, 1);
+    spr(c, 'onibus', A.W - (t * 46) % (A.W + 120), 135, true);
+    spr(c, 'arbusto', 22, 117); spr(c, 'pedra', 276, 117); spr(c, 'cupim', 214, 118);
+    for (i = 4; i < 13; i += 2) if (i * 22 - 10 > x + 14) spr(c, Math.floor(t * 8 + i) % 4 === 0 ? 'moeda1' : 'moeda2', i * 22 - 10, 112);
+    elipse(c, x + 10, 115, 7, 2, 'rgba(15,30,20,.3)'); spr(c, (k % 1) < .45 ? 'capi_l2' : 'capi_l1', x, 116 - Math.round(z));
+    c.restore();
+    A.txt('A · ' + T[12] + '     B · ' + T[0], A.W / 2, 193, '#8f88c2', 8, 'center'); },
+  inicia: function (A) { teclaP = false; novoJogo(A, novaSemente()); },
+  passo: function (A, dt) {
+    ['cima', 'A', 'baixo', 'esq', 'dir'].forEach(function (k) { if (A.apertou(k)) pend.push(k === 'A' ? 'cima' : k); });
+    if (A.apertou('B') || teclaP) G.pausa = !G.pausa; teclaP = false;
+    if (G.pausa || G.fim) { pend = []; return; }
+    acumulado += dt; var k = 0;
+    while (acumulado >= PASSO && k < 4 && !G.fim) { tique(A, A.tec, pend); pend = []; acumulado -= PASSO; k++; }
+    if (k === 4) acumulado = 0;
+  },
+  desenha: function (A, t) { desenhaJogo(A, t); } });
+
+// Teste de fumaça: roda partidas aceleradas sem esperar o relógio. No console:
+//   Travessia.simula(20000, 7)                   -> 20 mil quadros com entradas sorteadas, a partir da semente 7
+//   Travessia.simula(60000, 7, { bot: true })    -> um piloto simples que espera a vez, pega carona e contorna árvore
+//   Travessia.simula(90000, 7, { bot: true, imortal: true })  -> nada mata, para ir longe e ver todas as faixas
+//   Travessia.simula(60000, 7, { bot: true, cego: true })     -> o piloto não olha o trem nem a beira do rio (para ver essas mortes)
+//   Travessia.estado()                           -> resumo da partida que está na tela
+// mapa do trecho de campo que contém a faixa r: quantos pulos faltam de cada casa até o topo do trecho (undefined = sem saída)
+function mapa(r) {
+  var r1 = r, r2 = r, f, i, c;
+  while ((f = faixa(r1 - 1)) && f.tipo === 'campo') r1--;
+  while ((f = faixa(r2 + 1)) && f.tipo === 'campo') r2++;
+  var n = r2 - r1 + 1, d = [], fila = [];
+  for (i = 0; i < n; i++) d.push([]);
+  for (c = 0; c < COLS; c++) if (!faixa(r2).bloq[c]) { d[n - 1][c] = 0; fila.push([n - 1, c]); }
+  while (fila.length) { var q = fila.shift(), v = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    for (i = 0; i < 4; i++) { var a = q[0] + v[i][0], b = q[1] + v[i][1]; if (a < 0 || a >= n || b < 0 || b >= COLS || d[a][b] !== undefined || faixa(r1 + a).bloq[b]) continue; d[a][b] = d[q[0]][q[1]] + 1; fila.push([a, b]); } }
+  return { r1: r1, r2: r2, d: d };
+}
+// a casa (faixa r, canto esquerdo em x) fica segura do instante t0 ao t1, contados a partir de agora?
+function seguro(r, x, t0, t1) {
+  var f = faixa(r), i, k, o; if (!f || r < 0 || (r + .5) * CEL < G.cam + BANDA + 16) return false;
+  if (x < 0 || x > W - CEL) return false;
+  if (f.tipo === 'campo') return !f.bloq[col(x)];
+  if (f.tipo === 'trilho') return cego || f.trem.estado === 'livre' && f.trem.t > t1 + .2;
+  if (f.tipo === 'rua') { for (i = 0; i < f.objs.length; i++) for (k = -1; k <= 1; k++) { o = f.objs[i]; var a = o.x + k * f.per, a0 = a + f.vel * t0, a1 = a + f.vel * t1; if (Math.max(a0, a1) + o.len + 2 > x + 3 && Math.min(a0, a1) - 2 < x + 17) return false; } return true; }
+  for (i = 0; i < f.objs.length; i++) { o = f.objs[i]; var e = o.x + f.vel * t0; if (x + 10 >= e + 1 && x + 10 <= e + o.len - 1) return cego || (f.vel > 0 ? x < W - 50 : x > 30); }
+  return false;
+}
+function piloto() {
+  var p = G.p; if (p.hop || G.morte) return null;
+  var r = p.row, f = faixa(r), f1 = faixa(r + 1), x = p.x, c = col(x), xs = f1.tipo === 'rio' ? x : c * CEL, m, d, i;
+  var aperto = (r + .5) * CEL - G.cam < 3.4 * CEL, jan = aperto ? .2 : .5;
+  var sobe = seguro(r + 1, xs, HOP * .5, HOP + jan);
+  if (f1.tipo === 'campo') { m = mapa(r + 1); if (m.d[r + 1 - m.r1][c] === undefined) sobe = false; }
+  if (f.tipo === 'campo') {
+    m = mapa(r); d = m.d[r - m.r1];
+    if (f1.tipo === 'campo') {
+      var melhor = d[c] === undefined ? 1e9 : d[c], cmd = null, v = m.d[r + 1 - m.r1][c];
+      if (v !== undefined && v < melhor) { melhor = v; cmd = 'cima'; }
+      if (c > 0 && d[c - 1] !== undefined && d[c - 1] < melhor) { melhor = d[c - 1]; cmd = 'esq'; }
+      if (c < COLS - 1 && d[c + 1] !== undefined && d[c + 1] < melhor) { melhor = d[c + 1]; cmd = 'dir'; }
+      if (!cmd && r > m.r1 && !faixa(r - 1).bloq[c]) cmd = 'baixo';
+      return cmd;
+    }
+    if (sobe) return 'cima';
+    if (f1.tipo === 'rio') for (i = 1; i <= 3; i++) {   // procura um tronco passando ao lado
+      if (c - i >= 0 && !f.bloq[c - 1] && seguro(r + 1, (c - i) * CEL, HOP * (i + 1), 0)) return 'esq';
+      if (c + i < COLS && !f.bloq[c + 1] && seguro(r + 1, (c + i) * CEL, HOP * (i + 1), 0)) return 'dir'; }
+    return null;
+  }
+  if (sobe) return 'cima';
+  var aqui = cego || (f.tipo === 'rio' ? (f.vel > 0 ? x < W - 50 : x > 30) : seguro(r, x, 0, .45));
+  if (f1.tipo === 'campo' && f.tipo !== 'rio') {   // em cima tem árvore: anda de lado até uma casa que tenha saída
+    m = mapa(r + 1); d = m.d[r + 1 - m.r1];
+    for (i = 1; i < COLS; i++) { var e = d[c - i] !== undefined ? -1 : d[c + i] !== undefined ? 1 : 0; if (e) { if (seguro(r, x + e * CEL, 0, HOP + .4)) return e < 0 ? 'esq' : 'dir'; break; } }
+  }
+  var fb = faixa(r - 1), xb = fb && fb.tipo === 'rio' ? x : c * CEL;
+  if (!aqui) {
+    if (f.tipo === 'rio') { var s = f.vel > 0 ? -1 : 1; if (seguro(r, x + s * CEL, HOP, 0) || p.plat && p.off + s * CEL >= 0 && p.off + s * CEL < p.plat.len) return s < 0 ? 'esq' : 'dir'; if (seguro(r - 1, xb, HOP * .5, HOP + .3)) return 'baixo'; }
+    else { if (seguro(r - 1, xb, HOP * .5, HOP + .4)) return 'baixo'; if (seguro(r, x - CEL, 0, HOP + .35)) return 'esq'; if (seguro(r, x + CEL, 0, HOP + .35)) return 'dir'; }
+  }
+  return null;
+}
+// todo trecho de campo que está na lista tem saída por cima a partir da sua primeira faixa?
+function semSaida() {
+  var n = 0, i, f, ant = '';
+  for (i = 0; i < G.faixas.length; i++) { f = G.faixas[i]; if (f.tipo === 'campo' && ant !== 'campo') { var m = mapa(f.r); if (!m.d[f.r - m.r1].some(function (v) { return v !== undefined; })) n++; } ant = f.tipo; }
+  return n;
+}
+window.Travessia = {
+  estado: function () { if (!G) return null; var p = G.p, f = faixa(p.row); return { semente: G.semente, faixas: G.max, moedas: G.moedas, bonus: G.bonus, x: Math.round(p.x), row: p.row, chao: f ? f.tipo + (f.estilo ? '/' + f.estilo : '') : '', carona: !!p.plat, cam: Math.round(G.cam), noite: +G.escuro.toFixed(2), chuva: +G.chuva.toFixed(2), pausa: G.pausa, morte: G.morte, fim: G.fim, n: G.n }; },
+  jogo: function () { return G; },
+  simula: function (quadros, semente, op) {
+    op = op || {}; var ri = mulberry((semente || 1) ^ 0x51ed270b), acabou = false, tec = {}, i, j;
+    var F = { W: W, H: H, c: AR.c, tec: tec, pontos: 0, vidas: 0, t: AR.t, txt: AR.txt, apertou: function () { return false; }, fim: function () { acabou = true; } };
+    var r = { quadros: 0, partidas: 1, faixasMax: 0, pontosMax: 0, listaMax: 0, partMax: 0, semSaida: 0, noiteMax: 0, chuvaMax: 0, mortes: {}, tipos: {}, sprites: {}, assinatura: 0 }, soma = {};
+    function junta() { for (var k in G.n) soma[k] = (soma[k] || 0) + G.n[k]; }
+    imortal = !!op.imortal; cego = !!op.cego; novoJogo(F, semente || 1);
+    try {
+      for (i = 0; i < quadros; i++) {
+        var cmds = [];
+        if (op.bot) { var cm = piloto(); if (cm) cmds.push(cm); }
+        else { var q = ri(); if (q < .05) cmds.push('cima'); else if (q < .062) cmds.push('esq'); else if (q < .074) cmds.push('dir'); else if (q < .08) cmds.push('baixo'); if (i % 40 === 0) { var q2 = ri(); tec.cima = q2 < .12; tec.esq = q2 > .95; } }
+        tique(F, tec, cmds); r.quadros++;
+        var p = G.p; if (isNaN(p.x) || isNaN(G.cam) || isNaN(F.pontos) || !faixa(p.row)) throw new Error('estado ruim no quadro ' + i);
+        if (i % 30 === 0) { for (j = 0; j < G.faixas.length; j++) { var f = G.faixas[j]; r.tipos[f.tipo + (f.estilo ? '/' + f.estilo : '')] = 1; if (f.objs.length) r.sprites[f.objs[0].sp] = 1; } r.semSaida += semSaida(); }
+        r.faixasMax = Math.max(r.faixasMax, G.max); r.pontosMax = Math.max(r.pontosMax, F.pontos); r.listaMax = Math.max(r.listaMax, G.faixas.length); r.partMax = Math.max(r.partMax, G.part.length + G.pop.length + G.chuvas.length);
+        r.noiteMax = Math.max(r.noiteMax, G.escuro); r.chuvaMax = Math.max(r.chuvaMax, G.chuva);
+        r.assinatura = (r.assinatura * 31 + F.pontos + Math.round(p.x * 4) + p.row * 7 + G.faixas.length * 3 + Math.round(G.cam)) % 2147483647;
+        if (op.desenha && i % op.desenha === 0) desenhaJogo(F, i / 60);
+        if (acabou) { r.mortes[G.morte] = (r.mortes[G.morte] || 0) + 1; junta(); r.partidas++; acabou = false; novoJogo(F, (semente || 1) + r.partidas); }
+      }
+      junta(); for (var k in soma) r[k] = soma[k];
+      r.tipos = Object.keys(r.tipos).sort().join(','); r.sprites = Object.keys(r.sprites).sort().join(',');
+    } finally { imortal = false; cego = false; }
+    return r;
+  } };
+</script>
+</html>

@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Pescaria · AcaliGames Arcade</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap">
+<style>html, body { height: 100%; margin: 0; background: #000; overflow: hidden; } body { display: grid; place-items: center; } canvas { image-rendering: pixelated; touch-action: none; display: block; }</style>
+<body>
+<script src="arcade.js"></script>
+<script>
+'use strict';
+// PESCARIA: um dia de pesca em 8 lançamentos, visto de lado. Antes de lançar, esquerda e direita levam a canoa;
+// A lança. Na DESCIDA o anzol desvia de tudo (esquerda/direita): o primeiro bicho em que encostar encerra a descida.
+// Na SUBIDA o anzol fisga o que encostar, até o limite; A puxa mais rápido. Na superfície os peixes viram pontos,
+// e os pontos enchem a caixa de melhorias: quando enche, escolhe-se entre duas (linha, anzol, isca).
+// Perigos: piranha (na subida come um peixe do anzol), água-viva (corta a linha: perde o lançamento),
+// peixe-espada (avisa de que lado vem e atravessa a tela na altura em que o anzol vai estar: fuja do meio ou mude o ritmo da subida), correntes (empurram o anzol) e o boto, que perto da
+// superfície mira o anzol e dá botes em linha reta para levar o melhor peixe. Ideias da casa: o dia anda (amanhecer, sol alto, pôr do sol,
+// noite) e à noite os peixes de luz sobem e valem o dobro; lá embaixo é escuro e só se vê o clarão do anzol e os
+// bichos luminosos; três da mesma espécie em seguida fazem uma fieira (daí em diante valem o dobro); há um baú no naufrágio.
+// A água de cada lançamento é sorteada a partir de uma semente: arcade-pesca.html?semente=1234
+var W = 320, H = 240, TETO = 13, PASSO = 1 / 60, PI = Math.PI, MPX = 8, CHAO_M = 232, LANCES = 8, SUPY = 72;   // MPX: pixels por metro
+// recortes do atlas (img/arcade-pesca-sprites.png, feito por arte-fonte/arcade-pesca/gera.py): x, y, largura, altura
+var SP = {"lambari0": [0, 0, 13, 10], "lambari1": [14, 0, 13, 10], "tucunare0": [28, 0, 21, 13], "tucunare1": [50, 0, 21, 13], "pacu0": [72, 0, 18, 16], "pacu1": [91, 0, 18, 16], "dourado0": [110, 0, 23, 13], "dourado1": [134, 0, 23, 13], "pirarucu0": [158, 0, 36, 13], "pirarucu1": [195, 0, 36, 13], "lume0": [232, 0, 17, 15], "lume1": [0, 17, 17, 15], "vidrilho0": [18, 17, 20, 12], "vidrilho1": [39, 17, 20, 12], "piranha0": [60, 17, 15, 14], "piranha1": [76, 17, 15, 14], "medusa0": [92, 17, 15, 19], "medusa1": [108, 17, 15, 19], "boto0": [124, 17, 42, 21], "boto1": [167, 17, 42, 21], "espada": [0, 39, 48, 17], "bau": [49, 39, 17, 14], "barco": [67, 39, 52, 31], "anzol": [120, 39, 8, 11], "icLinha": [129, 39, 16, 16], "icAnzol": [146, 39, 14, 16], "icIsca": [161, 39, 16, 15], "naufragio": [0, 71, 156, 70]};
+// espécies: v = pontos; de/ate = faixa de profundidade em metros; peso = quanto aparece; v0/v1 = velocidade; rx/ry = meia caixa de toque;
+// raro = a isca atrai; luz = brilha no escuro (à noite sobe e vale o dobro); perigo = não se pesca
+var ES = {
+  lambari:  { v: 10,  de: 3,   ate: 48,  peso: 6,   v0: 26, v1: 54, rx: 5,  ry: 2, q: 1 },
+  tucunare: { v: 25,  de: 14,  ate: 85,  peso: 4,   v0: 14, v1: 38, rx: 8,  ry: 3, q: 1 },
+  pacu:     { v: 40,  de: 36,  ate: 125, peso: 3,   v0: 10, v1: 28, rx: 7,  ry: 5, q: 1 },
+  dourado:  { v: 100, de: 24,  ate: 115, peso: .45, v0: 50, v1: 80, rx: 9,  ry: 3, q: 1, raro: 1 },
+  pirarucu: { v: 80,  de: 72,  ate: 175, peso: 2,   v0: 8,  v1: 22, rx: 15, ry: 3, q: 1 },
+  lume:     { v: 120, de: 105, ate: 232, peso: 3,   v0: 10, v1: 30, rx: 6,  ry: 4, q: 1, luz: 1 },
+  vidrilho: { v: 250, de: 140, ate: 232, peso: .5,  v0: 36, v1: 60, rx: 8,  ry: 3, q: 1, raro: 1, luz: 1 },
+  bau:      { v: 400, peso: 0, rx: 7, ry: 5 },
+  piranha:  { perigo: 'morde', de: 26, ate: 150, peso: 1.6, v0: 44, v1: 76, rx: 5, ry: 4, q: 1 },
+  medusa:   { perigo: 'corta', de: 48, ate: 232, peso: 1.1, v0: 4,  v1: 12, rx: 5, ry: 6, q: 1 } };
+var TIPOS = ['lambari', 'tucunare', 'pacu', 'dourado', 'pirarucu', 'lume', 'vidrilho', 'piranha', 'medusa'];
+var MAXNV = { linha: 5, anzol: 5, isca: 4 };
+function linhaDe(n) { return Math.min(CHAO_M - 4, 45 + 38 * n); }   // 45, 83, 121, 159, 197 e 228 m (o chão fica a 232)
+var NAU = { x: 150, y: 126 * MPX };   // canto de cima do naufrágio, no mundo
+// textos próprios do jogo: 0 pausa, 1 novo recorde, 2 lançamento, 3 lança (botão A), 4 fim da linha, 5 linha cortada, 6 mordida,
+// 7 o boto levou, 8 fieira, 9 fundo (bônus de profundidade), 10 escolha a melhoria, 11 linha, 12 anzol, 13 isca,
+// 14 noite, 15 fim do dia, 16 melhor lançamento, 17 anzol cheio, 18 puxa (botão A), 19 golpe do peixe-espada, 20 atrai raros, 21 peixes, 22 tesouro
+var TX = {
+  pt: ['PAUSA', 'NOVO RECORDE!', 'LANÇAMENTO', 'LANÇA', 'FIM DA LINHA', 'LINHA CORTADA!', 'NHAC!', 'O BOTO LEVOU!', 'FIEIRA', 'FUNDO', 'ESCOLHA A MELHORIA', 'LINHA', 'ANZOL', 'ISCA', 'NOITE: PEIXES DE LUZ x2', 'FIM DO DIA', 'MELHOR LANÇAMENTO', 'CHEIO!', 'PUXA', 'ESPADADA!', 'ATRAI RAROS', 'PEIXES', 'TESOURO!'],
+  en: ['PAUSED', 'NEW HI-SCORE!', 'CAST', 'CAST', 'END OF THE LINE', 'LINE CUT!', 'CHOMP!', 'THE BOTO TOOK IT!', 'STRING', 'DEPTH', 'PICK AN UPGRADE', 'LINE', 'HOOK', 'BAIT', 'NIGHT: GLOWING FISH x2', 'END OF THE DAY', 'BEST CAST', 'FULL!', 'REEL IN', 'SLASHED!', 'LURES RARE FISH', 'FISH', 'TREASURE!'],
+  zh: ['暂停', '新纪录！', '抛竿', '抛竿', '线放完了', '线断了！', '咔嚓！', '被河豚抢走了！', '连串', '深度', '选择升级', '鱼线', '鱼钩', '鱼饵', '夜晚：发光鱼 x2', '一天结束', '最佳一竿', '满了！', '收线', '被剑鱼撞了！', '吸引稀有鱼', '条鱼', '宝藏！'],
+  es: ['PAUSA', '¡NUEVO RÉCORD!', 'LANCE', 'LANZA', 'FIN DEL SEDAL', '¡SEDAL CORTADO!', '¡ÑAM!', '¡EL BOTO SE LO LLEVÓ!', 'SARTA', 'FONDO', 'ELIGE LA MEJORA', 'SEDAL', 'ANZUELO', 'CEBO', 'NOCHE: PECES DE LUZ x2', 'FIN DEL DÍA', 'MEJOR LANCE', '¡LLENO!', 'RECOGE', '¡ESTOCADA!', 'ATRAE RAROS', 'PECES', '¡TESORO!'],
+  de: ['PAUSE', 'NEUER REKORD!', 'WURF', 'AUSWERFEN', 'SCHNUR ZU ENDE', 'SCHNUR GERISSEN!', 'HAPPS!', 'DER BOTO HAT IHN!', 'SERIE', 'TIEFE', 'WÄHLE EIN UPGRADE', 'SCHNUR', 'HAKEN', 'KÖDER', 'NACHT: LEUCHTFISCHE x2', 'DER TAG IST UM', 'BESTER WURF', 'VOLL!', 'EINHOLEN', 'AUFGESPIESST!', 'LOCKT SELTENE AN', 'FISCHE', 'SCHATZ!'],
+  th: ['หยุดชั่วคราว', 'สถิติใหม่!', 'เหวี่ยงเบ็ด', 'เหวี่ยง', 'สุดสายเบ็ด', 'สายขาด!', 'งับ!', 'โลมาแม่น้ำเอาไปแล้ว!', 'ต่อเนื่อง', 'ความลึก', 'เลือกอัปเกรด', 'สายเบ็ด', 'ตะขอ', 'เหยื่อ', 'กลางคืน: ปลาเรืองแสง x2', 'หมดวัน', 'เหวี่ยงที่ดีที่สุด', 'เต็มแล้ว!', 'ดึงขึ้น', 'โดนแทง!', 'ล่อปลาหายาก', 'ตัว', 'สมบัติ!'],
+  fr: ['PAUSE', 'NOUVEAU RECORD !', 'LANCER', 'LANCE', 'BOUT DE LA LIGNE', 'LIGNE COUPÉE !', 'CROC !', 'LE BOTO L’A PRIS !', 'SÉRIE', 'FOND', 'CHOISIS L’AMÉLIORATION', 'LIGNE', 'HAMEÇON', 'APPÂT', 'NUIT : POISSONS LUMINEUX x2', 'FIN DE LA JOURNÉE', 'MEILLEUR LANCER', 'PLEIN !', 'REMONTE', 'ESTOCADE !', 'ATTIRE LES RARES', 'POISSONS', 'TRÉSOR !'],
+  ru: ['ПАУЗА', 'НОВЫЙ РЕКОРД!', 'ЗАБРОС', 'ЗАБРОС', 'ЛЕСКА КОНЧИЛАСЬ', 'ЛЕСКА ОБОРВАНА!', 'ХРУМ!', 'БОТО УТАЩИЛ!', 'СЕРИЯ', 'ГЛУБИНА', 'ВЫБЕРИ УЛУЧШЕНИЕ', 'ЛЕСКА', 'КРЮЧОК', 'НАЖИВКА', 'НОЧЬ: СВЕТЯЩИЕСЯ РЫБЫ x2', 'ДЕНЬ ОКОНЧЕН', 'ЛУЧШИЙ ЗАБРОС', 'ПОЛНЫЙ!', 'ТЯНИ', 'УДАР МЕЧОМ!', 'МАНИТ РЕДКИХ', 'РЫБ', 'КЛАД!'],
+  it: ['PAUSA', 'NUOVO RECORD!', 'LANCIO', 'LANCIA', 'FINE DELLA LENZA', 'LENZA TAGLIATA!', 'GNAM!', 'IL BOTO L’HA PRESO!', 'FILZA', 'FONDO', 'SCEGLI IL POTENZIAMENTO', 'LENZA', 'AMO', 'ESCA', 'NOTTE: PESCI LUMINOSI x2', 'FINE DELLA GIORNATA', 'MIGLIOR LANCIO', 'PIENO!', 'RECUPERA', 'STOCCATA!', 'ATTIRA I RARI', 'PESCI', 'TESORO!'],
+  ja: ['ポーズ', 'ハイスコア更新！', 'キャスト', '投げる', '糸がいっぱい', '糸が切れた！', 'ガブッ！', 'ボトに取られた！', '連続', '深さ', 'パワーアップを選ぼう', '糸', '針', 'エサ', '夜：光る魚 x2', '一日の終わり', 'ベストキャスト', 'いっぱい！', '巻く', 'カジキの一撃！', 'レア魚を寄せる', '匹', 'お宝！'] };
+var lg = 'pt';
+try { var g0 = localStorage.getItem('acali_idioma'); if (g0 && TX[g0]) lg = g0; else { var p0 = String(navigator.language || 'pt').slice(0, 2).toLowerCase(); if (TX[p0]) lg = p0; } } catch (e) {}
+var T = TX[lg];
+
+// sorteio com semente (mulberry32): tudo o que decide a partida passa por G.rnd; o que é só enfeite usa rv
+function mulberry(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+var rv = mulberry(20261207);
+function lim(v, a, b) { return v < a ? a : v > b ? b : v; }
+function ruido(a, b) { var h = Math.imul(a, 374761393) + Math.imul(b, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; }
+function carrega(u) { var i = new Image(); i.src = u; return i; }
+var atlas = carrega('img/arcade-pesca-sprites.png');
+function ok(i) { return i && i.complete && i.naturalWidth > 0; }
+
+var G = null, acumulado = 0, teclaP = false, semFixa = null, imortal = false;
+try { var ms = /[?&]semente=(\d+)/.exec(location.search); if (ms) semFixa = +ms[1]; } catch (e) {}
+addEventListener('keydown', function (ev) { if (ev.code === 'KeyP' && !ev.repeat) teclaP = true; });
+
+function custo() { var n = G.nMelh; return 50 + 35 * n + 5 * n * n; }
+function vai(f) { G.fase = f; G.tFase = 0; }
+function novoJogo(A, semente) {
+  var rec = 0; try { rec = +localStorage.getItem('acali_rec_pesca') || 0; } catch (e) {}
+  G = { semente: semente >>> 0, rnd: mulberry(semente >>> 0), t: 0, lance: 0, total: 0, melhor: 0, caixa: 0, nv: { linha: 0, anzol: 0, isca: 0 }, nMelh: 0,
+    bx: W / 2 - 20, z: { x: 0, y: 5, inv: 0 }, cam: -SUPY, fase: 'barco', tFase: 0, bichos: [], correntes: [], espadas: [], boto: { estado: '' }, pegos: [], ops: [], sel: 0,
+    part: [], pop: [], faixa: null, tremor: 0, fim: false, fimT: 0, pausa: false, recAntes: rec, antE: false, antD: false, puxa: 0,
+    n: { fisgados: 0, mordidas: 0, cortes: 0, botos: 0, roubos: 0, espadas: 0, espadadas: 0, fieiras: 0, baus: 0, raros: 0, melhorias: 0, fimLinha: 0, fundoMax: 0 } };
+  A.vidas = 0; A.pontos = 0; acumulado = 0;
+  novoLance();
+}
+
+// ---------- a água de um lançamento ----------
+function pesoDe(tp, m) {
+  var e = ES[tp], de = e.luz && G.noite ? e.de * .5 : e.de; if (m < de || m > e.ate) return 0;
+  var p = e.peso * Math.min(1, .35 + (m - de) / 12);
+  if (e.perigo) p *= (1 + m / 150) * (1 + .06 * G.lance);
+  if (e.raro) p *= 1 + .7 * G.nv.isca;
+  return p;
+}
+function cria(tp, x, y, vx) { var f = { tp: tp, x: lim(x, 18, W - 18), y: y, yy: y, vx: vx, fa: G.rnd() * 6.28, morto: false }; G.bichos.push(f); return f; }
+function geraAgua() {
+  var r = G.rnd, fundo = Math.min(G.linha + 16, CHAO_M - 4), m = 6, i;
+  G.bichos = []; G.correntes = []; G.espadas = [];
+  while (m < fundo) {
+    var d = m / CHAO_M, soma = 0, ps = [];
+    for (i = 0; i < TIPOS.length; i++) { ps[i] = pesoDe(TIPOS[i], m); soma += ps[i]; }
+    var q = r() * soma, tp = TIPOS[0];
+    for (i = 0; i < TIPOS.length; i++) { q -= ps[i]; if (q < 0) { tp = TIPOS[i]; break; } }
+    var e = ES[tp], vx = (e.v0 + r() * (e.v1 - e.v0)) * (1 + d * .35) * (r() < .5 ? -1 : 1), x = 20 + r() * (W - 40), y = m * MPX;
+    cria(tp, x, y, vx);
+    if (tp === 'lambari' && r() < .6) cria(tp, x - 15, y + 6, vx);   // cardume
+    if (tp === 'medusa' && r() < .4) cria(tp, (x + 70 + r() * 50) % (W - 40) + 20, y + (r() - .5) * 20, -vx);   // águas-vivas andam em bando
+    if (tp === 'piranha' && r() < .5) cria(tp, x - 17, y + 7, vx);
+    m += (2.1 + .25 * d) * (.75 + r() * .5) / (1 + .035 * G.lance);
+  }
+  for (m = 38; m + 30 < fundo; m += 40) if (r() < .65) G.correntes.push({ y0: (m + r() * 24) * MPX, alt: 44, f: (42 + m * .25) * (r() < .5 ? -1 : 1) });
+  for (m = 88; m < fundo - 4; m += 30 + r() * 14) G.espadas.push({ y: (m + r() * 8) * MPX, yd: 0, estado: 'espera', t: 0, x: 0, lado: 1, bateu: 0 });
+  if (fundo * MPX > NAU.y + 46) cria('bau', NAU.x + 86, NAU.y + 37, 0);
+}
+function novoLance() {
+  G.pegos = []; G.lancePts = 0; G.profMax = 0; G.cortada = false; G.ic = 0; G.tc = 0; G.bonus = 0; G.seq = 0; G.ultTp = ''; G.cheioAv = 0; G.puxa = 0;
+  G.noite = G.lance >= 6; G.linha = linhaDe(G.nv.linha); G.cap = 3 + 2 * G.nv.anzol;
+  geraAgua();
+  G.botoVem = G.lance >= 1 && G.rnd() < .7; G.boto = { estado: '' };
+  G.z.y = 5; G.z.x = G.bx + 21; G.z.inv = 0; vai('barco');
+  if (G.lance === 6) G.faixa = { txt: T[14], t: 3, cor: '#9fe8ff' };
+}
+
+// ---------- efeitos ----------
+function texto(x, y, s, cor, g) { G.pop.push({ x: x, y: y, txt: s, t: g ? 1.4 : .9, cor: cor, g: g }); if (G.pop.length > 30) G.pop.shift(); }
+function bolhas(x, y, q, f) { for (var i = 0; i < q; i++) G.part.push({ x: x + (rv() - .5) * 8, y: y + (rv() - .5) * 6, vx: (rv() - .5) * f, vy: -10 - rv() * f, t: .4 + rv() * .7, cor: rv() < .5 ? '#d8f6ff' : '#8fd0ff' }); }
+
+// ---------- regras ----------
+function fisga(f) {
+  var e = ES[f.tp], v = e.v * (e.luz && G.noite ? 2 : 1), z = G.z;
+  if (f.tp === G.ultTp) G.seq++; else { G.seq = 1; G.ultTp = f.tp; }
+  var mult = G.seq >= 3 ? 2 : 1;
+  if (G.seq === 3) { G.n.fieiras++; texto(z.x, z.y - 22, T[8] + ' x2', '#ff7ab8', 1); }
+  G.pegos.push({ tp: f.tp, v: v, mult: mult }); f.morto = true; G.n.fisgados++;
+  if (e.raro) G.n.raros++;
+  if (f.tp === 'bau') { G.n.baus++; texto(z.x, z.y - 12, T[22], '#ffd23f', 1); } else texto(z.x, z.y - 10, '+' + v * mult, e.luz ? '#9fe8ff' : '#ffd23f');
+  bolhas(z.x, z.y, 6, 30);
+}
+function corta() {
+  G.pegos = []; G.cortada = true; G.n.cortes++; G.tremor = .35; G.seq = 0; G.ultTp = '';
+  G.faixa = { txt: T[5], t: 1.6, cor: '#ff4f9a' }; bolhas(G.z.x, G.z.y, 14, 50); vai('cortou');
+}
+function corrente(y) { for (var i = 0; i < G.correntes.length; i++) { var k = G.correntes[i]; if (y >= k.y0 && y < k.y0 + k.alt) return k.f; } return 0; }
+function colide(sobe) {
+  var z = G.z, rh = sobe ? 4 + G.nv.anzol : 3, i, f, e;
+  for (i = 0; i < G.bichos.length; i++) {
+    f = G.bichos[i]; if (f.morto) continue; var dy = f.yy - z.y, dx = f.x - z.x, ady = Math.abs(dy), adx = Math.abs(dx); if (ady > 70) continue; e = ES[f.tp];
+    if (sobe && e.raro && G.nv.isca && adx < 120 && adx > 2 && G.pegos.length < G.cap) { f.x -= (dx > 0 ? 1 : -1) * Math.min(adx, 16 * G.nv.isca * PASSO); f.vx = Math.abs(f.vx) * (dx > 0 ? -1 : 1); }   // a isca chama os raros
+    if (adx >= e.rx + rh || ady >= e.ry + rh) continue;
+    if (!e.perigo) {
+      if (!sobe) { if (imortal) continue; fisga(f); vai('sobe'); return; }
+      if (G.pegos.length < G.cap) fisga(f); else if (!G.cheioAv) { G.cheioAv = 1; texto(z.x, z.y - 12, T[17], '#ffffff', 1); }
+      continue; }
+    if (imortal || z.inv > 0) continue;
+    if (e.perigo === 'corta') { corta(); return; }
+    z.inv = .7; G.n.mordidas++; G.tremor = .15; texto(z.x, z.y - 12, T[6], '#ff4f9a', 1);
+    if (!sobe) { vai('sobe'); return; }
+    if (G.pegos.length) { G.pegos.pop(); G.seq = 0; G.ultTp = ''; }
+  }
+}
+function andaEspadas(dt) {
+  var z = G.z, i, s;
+  for (i = 0; i < G.espadas.length; i++) {
+    s = G.espadas[i];
+    if (s.estado === 'espera') { if (Math.abs(z.y - s.y) < 72) { s.estado = 'aviso'; s.t = .8; s.lado = G.rnd() < .5 ? -1 : 1; s.bateu = 0; G.n.espadas++;
+      s.yd = z.y + (G.fase === 'desce' ? 58 + Math.min(30, z.y / MPX * .13) : -50) * 1.35; } }   // mira onde o anzol vai estar quando ele cruzar o meio da tela
+    else if (s.estado === 'aviso') { s.t -= dt; if (s.t <= 0) { s.estado = 'corre'; s.x = s.lado > 0 ? -26 : W + 26; } }
+    else if (s.estado === 'corre') {
+      s.x += s.lado * 250 * dt;
+      if (!s.bateu && !imortal && z.inv <= 0 && Math.abs(z.x - s.x) < 21 && Math.abs(z.y - s.yd) < 8) {
+        s.bateu = 1; z.inv = .7; G.n.espadadas++; G.tremor = .3; texto(z.x, z.y - 14, T[19], '#ff4f9a', 1); bolhas(z.x, z.y, 10, 60);
+        if (G.fase === 'desce') vai('sobe'); else { G.pegos.length -= Math.ceil(G.pegos.length / 2); G.seq = 0; G.ultTp = ''; } }
+      if (s.x < -30 || s.x > W + 30) { s.estado = 'descansa'; s.t = 3.5; }
+    } else { s.t -= dt; if (s.t <= 0) s.estado = 'espera'; }
+  }
+}
+function andaBoto(dt) {
+  var b = G.boto, z = G.z, dx, dy, d;
+  if (!b.estado) {
+    if (G.fase === 'sobe' && G.botoVem && z.y < 36 * MPX && z.y > 14 * MPX && G.pegos.length >= 2) {
+      G.botoVem = false; b.lado = z.x < W / 2 ? 1 : -1; b.x = b.lado > 0 ? W + 24 : -24; b.y = z.y - 50; b.estado = 'mira'; b.t = .9; b.botes = G.lance >= 4 ? 3 : 2; b.leva = ''; b.vx = -b.lado; G.n.botos++;
+      G.faixa = { txt: 'BOTO!', t: 1.1, cor: '#ff9ac8' }; }
+    return; }
+  if (b.estado === 'mira') {   // encosta, olha para o anzol e avisa o bote
+    if (G.fase !== 'sobe' || !G.pegos.length) { b.estado = 'foge'; return; }
+    var ax = b.lado > 0 ? W - 34 : 34; if (Math.abs(b.x - ax) > 2 && (b.x < 30 || b.x > W - 30)) b.x += (ax > b.x ? 1 : -1) * 90 * dt;
+    b.y += lim(z.y - 24 - b.y, -70 * dt, 70 * dt); b.vx = z.x - b.x; b.t -= dt;
+    if (b.t <= 0) { d = Math.hypot(z.x - b.x, z.y - b.y) / 185; dx = z.x - b.x; dy = z.y + 6 - (z.vy || 50) * d - b.y; d = Math.hypot(dx, dy) || 1; b.dx = dx / d; b.dy = dy / d; b.t = Math.min(1.3, (d + 60) / 185); b.estado = 'bote'; b.vx = dx; }
+  } else if (b.estado === 'bote') {
+    b.x += b.dx * 185 * dt; b.y += b.dy * 185 * dt; b.t -= dt;
+    if (G.fase === 'sobe' && G.pegos.length && !imortal && Math.hypot(z.x - b.x, z.y + 6 - b.y) < 12) {   // leva o melhor peixe
+      var m = 0, i; for (i = 1; i < G.pegos.length; i++) if (G.pegos[i].v * G.pegos[i].mult > G.pegos[m].v * G.pegos[m].mult) m = i;
+      b.leva = G.pegos[m].tp; G.pegos.splice(m, 1); G.seq = 0; G.ultTp = ''; G.n.roubos++; b.estado = 'foge'; b.lado = b.dx > 0 ? 1 : -1; G.faixa = { txt: T[7], t: 1.5, cor: '#ff9ac8' }; bolhas(z.x, z.y, 8, 40);
+    } else if (b.t <= 0) { b.botes--; if (b.botes > 0 && G.fase === 'sobe') { b.estado = 'mira'; b.t = .55; b.lado = b.x > W / 2 ? 1 : -1; } else { b.estado = 'foge'; b.lado = b.dx > 0 ? 1 : -1; } }
+  } else { b.x += b.lado * 130 * dt; b.y += 14 * dt; b.vx = b.lado; if (b.x < -40 || b.x > W + 40) b.estado = ''; }
+}
+function fechaLance(A) {
+  G.total += G.lancePts; G.melhor = Math.max(G.melhor, G.lancePts); G.caixa += G.lancePts; G.lance++; A.pontos = G.total;
+  if (G.lance >= LANCES) { G.fimT = .5; vai('fimdia'); return; }
+  var pode = ['linha', 'anzol', 'isca'].filter(function (k) { return G.nv[k] < MAXNV[k]; });
+  if (G.caixa >= custo() && pode.length) {
+    if (pode.length > 2) pode.splice(Math.floor(G.rnd() * 3), 1);
+    G.ops = pode; G.sel = 0; vai('escolhe');
+  } else novoLance();
+}
+
+// ---------- um passo fixo de 1/60 s ----------
+function tique(A, tec, apA) {
+  var dt = PASSO, z = G.z, i, f, o;
+  G.t += dt; G.tFase += dt;
+  var apE = !!tec.esq && !G.antE, apD = !!tec.dir && !G.antD; G.antE = !!tec.esq; G.antD = !!tec.dir;
+  for (i = 0; i < G.part.length; i++) { o = G.part[i]; o.x += o.vx * dt; o.y += o.vy * dt; o.t -= dt; if (o.y < 1) o.t = 0; }
+  for (i = 0; i < G.pop.length; i++) { G.pop[i].t -= dt; G.pop[i].y -= 14 * dt; }
+  G.part = G.part.filter(function (p) { return p.t > 0; }); G.pop = G.pop.filter(function (p) { return p.t > 0; });
+  if (G.part.length > 160) G.part.splice(0, G.part.length - 160);
+  if (rv() < .1) { var by = G.cam + H + 4; if (by > 20) G.part.push({ x: 14 + rv() * (W - 28), y: by, vx: 0, vy: -18 - rv() * 22, t: 4, cor: rv() < .5 ? '#bfe9ff' : '#7fb8e8' }); }
+  if (G.faixa) { G.faixa.t -= dt; if (G.faixa.t <= 0) G.faixa = null; }
+  G.tremor = Math.max(0, G.tremor - dt); z.inv = Math.max(0, z.inv - dt);
+  if (G.fimT > 0) { G.fimT -= dt; if (G.fimT <= 0) { G.fim = true; A.pontos = G.total; A.fim(); } return; }
+  if (G.fim) return;
+  // os bichos nadam de um lado para o outro
+  for (i = 0; i < G.bichos.length; i++) {
+    f = G.bichos[i]; if (f.morto || f.tp === 'bau') continue;
+    f.x += f.vx * dt; if (f.x < 18) f.vx = Math.abs(f.vx); else if (f.x > W - 18) f.vx = -Math.abs(f.vx);
+    f.yy = f.y + (f.tp === 'medusa' ? Math.sin(G.t * 1.8 + f.fa) * 9 : Math.sin(G.t * 2.5 + f.fa) * 1.5);
+  }
+  var dir = (tec.dir ? 1 : 0) - (tec.esq ? 1 : 0);
+  if (G.fase === 'barco') {
+    G.bx = lim(G.bx + dir * 70 * dt, 34, W - 40); z.x = G.bx + 21; z.y = 5;
+    if (apA && G.tFase > .25) { vai('desce'); bolhas(z.x, 4, 8, 40); }
+  } else if (G.fase === 'desce') {
+    var m = z.y / MPX;
+    z.x = lim(z.x + (dir * 112 + corrente(z.y)) * dt, 14, W - 14);
+    z.y += (58 + Math.min(30, m * .13)) * dt;
+    if (z.y >= G.linha * MPX) { z.y = G.linha * MPX; G.n.fimLinha++; texto(z.x, z.y - 12, T[4], '#ffffff', 1); vai('sobe'); }
+    else { andaEspadas(dt); colide(false); }
+    G.profMax = Math.max(G.profMax, Math.floor(z.y / MPX)); G.n.fundoMax = Math.max(G.n.fundoMax, G.profMax);
+  } else if (G.fase === 'sobe') {
+    if (apA || tec.A) G.puxa = .45; else G.puxa = Math.max(0, G.puxa - dt);
+    z.x = lim(z.x + (dir * 104 + corrente(z.y)) * dt, 14, W - 14);
+    z.vy = 50 * (G.puxa > 0 ? 2.3 : 1); z.y -= z.vy * dt;
+    andaEspadas(dt); colide(true);
+    if (G.fase === 'sobe' && z.y <= 5) { z.y = 5; z.x = G.bx + 21; bolhas(z.x, 4, 10, 50); vai('conta'); }
+  } else if (G.fase === 'cortou') {
+    z.y += 26 * dt; if (G.tFase > 1.4) { z.y = 5; z.x = G.bx + 21; vai('conta'); }
+  } else if (G.fase === 'conta') {
+    G.tc += dt;
+    if (G.ic < G.pegos.length) { if (G.tc >= .16) { G.tc = 0; o = G.pegos[G.ic++]; G.lancePts += o.v * o.mult; texto(G.bx, -34, '+' + o.v * o.mult, o.mult > 1 ? '#ff7ab8' : '#ffd23f'); } }
+    else if (!G.bonus) { if (G.tc >= .3) { G.bonus = 1; G.tc = 0; if (!G.cortada) G.lancePts += G.profMax; } }
+    else if (G.tc > 1.8 || (apA && G.tc > .35)) { fechaLance(A); return; }
+    A.pontos = G.total + G.lancePts;
+  } else if (G.fase === 'escolhe') {
+    if (apE) G.sel = 0; if (apD && G.ops.length > 1) G.sel = 1;
+    if (apA && G.tFase > .4) { var k = G.ops[G.sel]; G.caixa -= custo(); G.nv[k]++; G.nMelh++; G.n.melhorias++; novoLance(); }
+  }
+  andaBoto(dt);
+  // câmera: na descida mostra mais o que vem embaixo; na subida, o que vem em cima
+  var alvo = G.fase === 'desce' ? z.y - 88 : G.fase === 'sobe' ? z.y - 150 : G.fase === 'cortou' ? G.cam : -SUPY;
+  alvo = lim(alvo, -SUPY, CHAO_M * MPX + 27 - H);
+  G.cam += (alvo - G.cam) * Math.min(1, (G.fase === 'conta' || G.fase === 'barco' ? 7 : 4) * dt);
+}
+
+// ---------- desenho ----------
+function hexa(s) { return [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)]; }
+function rgb(a, k) { k = k === undefined ? 1 : k; return 'rgb(' + (a[0] * k | 0) + ',' + (a[1] * k | 0) + ',' + (a[2] * k | 0) + ')'; }
+function mistura(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+var AGUA = [[0, [52, 176, 204]], [30, [32, 128, 178]], [70, [23, 90, 148]], [120, [14, 50, 104]], [170, [9, 26, 66]], [232, [5, 10, 34]], [400, [4, 8, 26]]];
+function corAgua(m) {
+  for (var i = 1; i < AGUA.length; i++) if (m <= AGUA[i][0]) { var a = AGUA[i - 1], b = AGUA[i], cor = mistura(a[1], b[1], (m - a[0]) / (b[0] - a[0])); if (G && G.noite && m < 70) cor = mistura([10, 22, 62], cor, .35 + .65 * m / 70); else if (G && G.lance === 5 && m < 30) cor = mistura([120, 96, 150], cor, .5 + .5 * m / 30); return cor; }
+  return AGUA[AGUA.length - 1][1];
+}
+// céu de cada lançamento: topo, horizonte, mata da outra margem, nuvem
+var CEU = [['#4a3f8a', '#f7a070', '#3a2f5a', '#ffc8a8'], ['#4f95e0', '#c8ecf8', '#2f6a4a', '#ffffff'], ['#3f8ae0', '#b0e0f5', '#2a6a44', '#ffffff'], ['#3384e0', '#a6dcf5', '#2a6a44', '#ffffff'],
+  ['#4a8ad8', '#c0e2ee', '#2f6a4a', '#fff4d8'], ['#5a4596', '#ff9a5c', '#3a2a50', '#ffb890'], ['#151a4c', '#4a3878', '#141838', '#3a3f80'], ['#07061a', '#1c2058', '#0a0e28', '#2a2f68']].map(function (l) { return l.map(hexa); });
+function disco(c, x, y, r, cor) { x = Math.round(x); y = Math.round(y); r = Math.max(0, Math.round(r)); c.fillStyle = cor; for (var dy = -r; dy <= r; dy++) { var w = Math.floor(Math.sqrt(r * r - dy * dy) + .5); c.fillRect(x - w, y + dy, w * 2 + 1, 1); } }
+// sprite centrado em x, y; esp = espelhado; gira em radianos
+function spr(c, nome, x, y, esp, gira, esc) {
+  var s = SP[nome]; x = Math.round(x); y = Math.round(y); esc = esc || 1;
+  if (!ok(atlas)) { c.fillStyle = '#ffd23f'; c.fillRect(x - (s[2] >> 1), y - (s[3] >> 1), s[2], s[3]); return; }
+  if (esp || gira || esc !== 1) { c.save(); c.translate(x, y); if (gira) c.rotate(gira); c.scale(esp ? -esc : esc, esc); c.drawImage(atlas, s[0], s[1], s[2], s[3], -(s[2] >> 1), -(s[3] >> 1), s[2], s[3]); c.restore(); }
+  else c.drawImage(atlas, s[0], s[1], s[2], s[3], x - (s[2] >> 1), y - (s[3] >> 1), s[2], s[3]);
+}
+function desenhaCeu(c, sy0, rel) {
+  var L = Math.min(7, G.lance), ce = CEU[L], i, x;
+  c.fillStyle = rgb(ce[0]); c.fillRect(0, 0, W, Math.max(0, sy0 - 48));
+  for (i = 0; i < 6; i++) { c.fillStyle = rgb(mistura(ce[0], ce[1], i / 5)); c.fillRect(0, sy0 - 48 + i * 8, W, 8); }
+  if (L >= 6) {   // estrelas e lua
+    for (i = 0; i < 26; i++) { c.fillStyle = (i + Math.floor(rel * 2)) % 5 ? '#c8d0ff' : '#ffffff'; c.fillRect(Math.floor(ruido(i, 3) * W), sy0 - 56 + Math.floor(ruido(i, 5) * 44), 1, 1); }
+    disco(c, 252, sy0 - 40, 7, '#f4f0d0'); disco(c, 255, sy0 - 42, 6, rgb(mistura(ce[0], ce[1], .25)));
+  } else {        // o sol anda pelo céu ao longo do dia
+    var sx = 26 + L / 5 * 268, sy = sy0 - 12 - Math.sin(L / 5 * PI) * 30;
+    disco(c, sx, sy, 8, L === 0 || L === 5 ? '#ffb060' : '#ffe36a'); disco(c, sx, sy, 6, L === 0 || L === 5 ? '#ffe0a0' : '#fff6c0');
+  }
+  c.fillStyle = rgb(ce[3]);
+  for (i = 0; i < 3; i++) { x = Math.floor((i * 127 + rel * (3 + i)) % (W + 70)) - 50; var y = sy0 - 46 + i * 11; c.fillRect(x, y, 30, 3); c.fillRect(x + 6, y - 2, 16, 2); c.fillRect(x + 4, y + 3, 20, 1); }
+  c.fillStyle = rgb(ce[2]);   // a mata da outra margem
+  for (x = 0; x < W; x += 4) { var hh = 3 + Math.floor(ruido(x >> 2, 7) * 5) + (ruido(x >> 5, 9) > .55 ? 3 : 0); c.fillRect(x, sy0 - hh, 4, hh); }
+  c.fillStyle = rgb(mistura(ce[2], ce[1], .35)); for (x = 0; x < W; x += 4) if (ruido(x >> 2, 11) > .6) c.fillRect(x + 1, sy0 - 3 - Math.floor(ruido(x >> 2, 7) * 5), 2, 1);
+}
+function largParede(r, lado) { return Math.round((5 + Math.floor(ruido(r, lado * 13 + 1) * 6) + (ruido(r >> 2, lado + 40) > .7 ? 3 : 0)) * Math.min(1, (r + 1) / 6)); }
+function desenhaFundo(c, cam, t, sy0) {
+  var wy, sy, i, x, y, m, cor;
+  for (wy = Math.floor((cam + TETO) / 6) * 6; wy < cam + H; wy += 6) { c.fillStyle = rgb(corAgua(Math.max(0, wy) / MPX)); c.fillRect(0, wy - cam, W, 6); }
+  if (sy0 > TETO) desenhaCeu(c, sy0, t);
+  // raios de sol
+  if (!G.noite && sy0 > -300) { c.fillStyle = '#ffffff'; for (i = 0; i < 5; i++) { var x0 = i * 74 + 10 + Math.sin(t * .4 + i * 2) * 8; for (y = 0; y < 300; y += 6) { sy = sy0 + y; if (sy < TETO - 6 || sy > H) continue; c.globalAlpha = .07 * (1 - y / 300); c.fillRect(Math.round(x0 + y * .3), sy, 16 - (i % 2) * 6, 6); } } c.globalAlpha = 1; }
+  // enfeites ao longe: cardumes em silhueta nas águas médias, plâncton que pisca no fundo
+  var ix0 = 0, iy0 = Math.floor(cam / 48);
+  for (var iy = iy0; iy <= iy0 + 5; iy++) { if (iy < 0) continue; for (var ix = ix0; ix < 6; ix++) {
+    var rr = ruido(ix, iy); m = iy * 48 / MPX; x = ix * 56 + Math.floor(ruido(iy, ix + 7) * 40); y = iy * 48 + Math.floor(ruido(ix + 3, iy + 11) * 36) - cam;
+    if (m > 12 && m < 120 && rr < .3) { var px = (x + t * (4 + rr * 20)) % (W + 30) - 15; c.fillStyle = rgb(corAgua(m), .82); for (i = 0; i < 4; i++) { c.fillRect(Math.round(px + i * 7 - (i % 2) * 3), Math.round(y + (i % 2) * 5 + (i > 1 ? 3 : 0)), 4, 2); c.fillRect(Math.round(px + i * 7 - (i % 2) * 3) - 2, Math.round(y + (i % 2) * 5 + (i > 1 ? 3 : 0)), 1, 2); } }
+    if (m > 85) for (i = 0; i < 3; i++) { var k = Math.sin(t * (1 + i * .7) + rr * 40 + i * 2); if (k < 0) continue; c.fillStyle = i === 1 ? '#4be3d0' : i === 2 ? '#ff7ab8' : '#9fe8ff'; c.globalAlpha = k * Math.min(1, (m - 85) / 40) * .8; c.fillRect(x + Math.floor(ruido(ix + i, iy + 20) * 50), y + Math.floor(ruido(ix + 30, iy + i) * 44), 1, 1); }
+    c.globalAlpha = 1; } }
+  // a laje e o naufrágio
+  sy = NAU.y - cam;
+  if (sy > -90 && sy < H + 10) {
+    cor = corAgua(134);
+    for (x = 132; x < W; x += 6) { var hh = 9 + Math.floor(ruido(x, 77) * 8) + Math.floor((x - 132) / 14); c.fillStyle = rgb(cor, .55); c.fillRect(x, sy + 62, 6, hh); c.fillStyle = rgb(cor, .8); c.fillRect(x, sy + 62, 6, 2); }
+    if (ok(atlas)) { var s = SP.naufragio; c.drawImage(atlas, s[0], s[1], s[2], s[3], NAU.x, sy, s[2], s[3]); }
+    if (Math.floor(t * 2) % 2) { c.fillStyle = '#4be3d0'; c.fillRect(NAU.x + 112, sy + 32, 1, 1); c.fillRect(NAU.x + 123, sy + 33, 1, 1); }
+  }
+  // o chão do fundo, com anêmonas de luz
+  sy = CHAO_M * MPX - cam;
+  if (sy < H + 10) {
+    c.fillStyle = '#0c1438'; c.fillRect(0, sy + 4, W, H);
+    for (x = 0; x < W; x += 8) { var a = Math.floor(ruido(x, 5) * 7); c.fillStyle = '#121c4a'; c.fillRect(x, sy + 2 - a, 8, a + 4); c.fillStyle = '#1b2a66'; c.fillRect(x, sy + 2 - a, 8, 1); }
+    for (i = 0; i < 9; i++) { x = 22 + i * 34 + Math.floor(ruido(i, 91) * 14); var al = 6 + Math.floor(ruido(i, 92) * 8), on = Math.sin(t * 2 + i) * 1.5; c.fillStyle = '#1f6a78'; c.fillRect(x, sy - al, 1, al + 2); c.fillRect(x + 3, sy - al + 3, 1, al - 1);
+      c.fillStyle = i % 3 ? '#4be3d0' : '#ff7ab8'; c.fillRect(x - 1 + Math.round(on), sy - al - 2, 3, 2); c.fillRect(x + 2 - Math.round(on), sy - al + 1, 3, 2); c.globalAlpha = .18; disco(c, x + 1, sy - al - 1, 6, i % 3 ? '#4be3d0' : '#ff7ab8'); c.globalAlpha = 1; }
+  }
+  // paredões dos dois lados
+  for (wy = Math.max(0, Math.floor(cam / 8) * 8); wy < cam + H; wy += 8) {
+    var r = wy >> 3; m = wy / MPX; cor = corAgua(m); sy = wy - cam;
+    for (var lado = 0; lado < 2; lado++) {
+      var w = largParede(r, lado); if (!w) continue; x = lado ? W - w : 0;
+      c.fillStyle = rgb(cor, .5); c.fillRect(x, sy, w, 8); c.fillStyle = rgb(cor, .72); c.fillRect(lado ? x : w - 1, sy, 1, 8);
+      var q = ruido(r, lado + 60);
+      if (m < 45 && q > .45) { c.fillStyle = q > .75 ? '#3fae6a' : '#2a8a5a'; c.fillRect(lado ? x - 1 : w, sy + 2, 1, 5); c.fillRect(lado ? x - 2 : w + 1, sy + 1 + Math.round(Math.sin(t * 2 + r)), 1, 3); }
+      else if (m > 95 && q > .62) { c.fillStyle = q > .82 ? '#ff7ab8' : '#4be3d0'; c.globalAlpha = .45 + .45 * Math.sin(t * 2.2 + r); c.fillRect(lado ? x + 1 : w - 3, sy + 3, 2, 2); c.globalAlpha = 1; }
+    }
+  }
+}
+function desenhaBicho(c, f, cam, t) {
+  var e = ES[f.tp], x = f.x, y = f.yy - cam, q = e.q ? Math.floor(t * (f.tp === 'medusa' ? 2.5 : 6) + f.fa) % 2 : 0;
+  if (f.tp === 'bau') { spr(c, 'bau', x, y); if (Math.floor(t * 3) % 3 === 0) { c.fillStyle = '#fff6c0'; c.fillRect(x - 5, y - 9, 1, 3); c.fillRect(x - 6, y - 8, 3, 1); } return; }
+  if (e.luz || (f.tp === 'medusa' && f.y > 100 * MPX)) { c.globalAlpha = .13 + .05 * Math.sin(t * 3 + f.fa); disco(c, x, y, 11, e.luz ? '#7ff0ff' : '#ff9ad0'); c.globalAlpha = 1; }
+  spr(c, f.tp + q, x, y, f.tp !== 'medusa' && f.vx < 0);
+}
+function claro(f) { var e = ES[f.tp]; return e.luz || f.tp === 'medusa' || f.tp === 'bau'; }
+function desenhaJogo(A, rel) {
+  var c = A.c, t = G.t, z = G.z, i, o, f, cam = Math.round(G.cam), sy0 = -cam, x, y;
+  G.A = A; c.imageSmoothingEnabled = false;
+  c.save(); if (G.tremor > 0) c.translate(Math.round((rv() - .5) * 4), Math.round((rv() - .5) * 4));
+  desenhaFundo(c, cam, t, sy0);
+  // correntes: riscos que correm para o lado que empurram
+  for (i = 0; i < G.correntes.length; i++) { o = G.correntes[i]; y = o.y0 - cam; if (y > H || y + o.alt < TETO) continue; c.fillStyle = '#ffffff';
+    for (var k = 0; k < 16; k++) { var cx = ((k * 53 + t * o.f * 1.6) % (W + 40) + W + 40) % (W + 40) - 20, cy = y + 3 + (k * 17) % (o.alt - 6); c.globalAlpha = .16 + (k % 3) * .08; c.fillRect(Math.round(cx), Math.round(cy), 10 + (k % 4) * 3, 1); }
+    c.globalAlpha = .5; for (k = 0; k < 4; k++) { cx = 40 + k * 80; var s = o.f > 0 ? 1 : -1, ax = Math.round(cx + s * ((t * 30) % 20)), ay = Math.round(y + o.alt / 2); c.fillRect(ax, ay, 2, 1); c.fillRect(ax - s, ay - 1, 2, 1); c.fillRect(ax - s, ay + 1, 2, 1); c.fillRect(ax - 2 * s, ay - 2, 2, 1); c.fillRect(ax - 2 * s, ay + 2, 2, 1); }
+    c.globalAlpha = 1; }
+  // bichos sem luz própria, peixe-espada e boto
+  for (i = 0; i < G.bichos.length; i++) { f = G.bichos[i]; y = f.yy - cam; if (f.morto || y < -14 || y > H + 14 || claro(f)) continue; desenhaBicho(c, f, cam, t); }
+  for (i = 0; i < G.espadas.length; i++) { o = G.espadas[i]; if (o.estado === 'corre') { y = Math.round(o.yd - cam); spr(c, 'espada', o.x, y, o.lado < 0); c.fillStyle = '#d8f6ff'; c.globalAlpha = .4; c.fillRect(Math.round(o.x - o.lado * 60) - 17, y, 34, 1); c.fillRect(Math.round(o.x - o.lado * 48) - 10, y + 3, 20, 1); c.globalAlpha = 1; } }
+  var b = G.boto; if (b.estado) { var by = b.y - cam, bq = Math.floor(t * 7) % 2; spr(c, 'boto' + bq, b.x, by, b.vx < 0); if (b.leva) spr(c, b.leva === 'bau' ? 'bau' : b.leva + '0', b.x + (b.vx < 0 ? -22 : 22), by + 2, b.vx < 0); }
+  // o escuro do fundo: só fica claro em volta do anzol
+  var R = 46, hx = Math.round(z.x), hy = Math.round(z.y - cam);
+  if ((cam + H) / MPX > 122) for (y = TETO - (TETO % 4); y < H; y += 4) {
+    var al = lim(((y + cam) / MPX - 122) / 70, 0, 1) * .84; if (al <= 0) continue; c.fillStyle = 'rgba(2,4,18,' + al.toFixed(2) + ')';
+    var dy = y + 2 - hy, w = Math.abs(dy) < R ? Math.floor(Math.sqrt(R * R - dy * dy) / 4) * 4 : 0;
+    if (!w) c.fillRect(0, y, W, 4); else { c.fillRect(0, y, Math.max(0, hx - w), 4); c.fillRect(hx + w, y, Math.max(0, W - hx - w), 4); c.fillStyle = 'rgba(2,4,18,' + (al * .45).toFixed(2) + ')'; if (w > 12) { c.fillRect(hx - w, y, 8, 4); c.fillRect(hx + w - 8, y, 8, 4); } }
+  }
+  for (i = 0; i < G.bichos.length; i++) { f = G.bichos[i]; y = f.yy - cam; if (f.morto || y < -14 || y > H + 14 || !claro(f)) continue; desenhaBicho(c, f, cam, t); }
+  for (i = 0; i < G.espadas.length; i++) { o = G.espadas[i]; if (o.estado === 'aviso' && Math.floor(t * 10) % 2) { x = o.lado > 0 ? 9 : W - 9; y = Math.round(o.yd - cam); c.fillStyle = '#07061a'; c.fillRect(x - 6, y - 8, 12, 16); c.fillStyle = '#ff4f9a'; c.fillRect(x - 5, y - 7, 10, 14); c.fillStyle = '#ffffff'; c.fillRect(x - 1, y - 5, 2, 6); c.fillRect(x - 1, y + 3, 2, 2); c.fillStyle = '#ff4f9a'; for (var kk = 0; kk < 5; kk++) c.fillRect(x + o.lado * (8 + kk * 5), y, 3, 1); } }
+  // canoa, linha, anzol e a fieira pendurada
+  var bob = Math.round(Math.sin(t * 2.2) * 1), tx = Math.round(G.bx) + 21, ty = sy0 - 23 + bob;
+  if (sy0 > -20) {
+    spr(c, 'barco', G.bx, sy0 - 10 + bob);
+    if (G.noite) { c.globalAlpha = .3; disco(c, G.bx + 14, sy0 - 16 + bob, 4, '#ffb040'); c.globalAlpha = 1; c.fillStyle = '#fff6c0'; c.fillRect(Math.round(G.bx) + 14, sy0 - 16 + bob, 1, 1); }
+    c.fillStyle = G.noite ? '#7f9ad8' : '#e8fbff'; for (x = 0; x < W; x += 8) { var on = Math.floor(t * 3 + x * .13) % 3; c.fillRect(x + on, sy0, 5, 1); }
+    c.fillStyle = G.noite ? '#3f5aa0' : '#bfeaf5'; for (x = 4; x < W; x += 16) c.fillRect(x + (Math.floor(t * 2) % 4), sy0 + 3, 6, 1);
+  }
+  if (G.fase !== 'cortou') { c.fillStyle = '#e8eef8'; var y1 = Math.max(TETO, ty), den = (hy - 4 - ty) || 1; for (y = y1; y < hy - 4; y++) { var kq = (y - ty) / den; c.fillRect(Math.round(tx + (hx - tx) * Math.pow(kq, 1.6)), y, 1, 1); } }
+  if (!(z.inv > 0 && Math.floor(t * 16) % 2)) spr(c, 'anzol', hx, hy);
+  if (G.fase === 'sobe') for (i = 0; i < G.pegos.length; i++) { o = G.pegos[i]; spr(c, o.tp === 'bau' ? 'bau' : o.tp + (Math.floor(t * 8 + i) % 2), hx + ((i % 3) - 1) * 5, hy + 12 + Math.floor(i / 3) * 8, false, o.tp === 'bau' ? 0 : -PI / 2 + Math.sin(t * 9 + i * 1.7) * .22); }
+  for (i = 0; i < G.part.length; i++) { o = G.part[i]; c.fillStyle = o.cor; c.fillRect(Math.round(o.x), Math.round(o.y - cam), o.t > 3 ? 2 : 1, o.t > 3 ? 2 : 1); }
+  for (i = 0; i < G.pop.length; i++) { var p = G.pop[i], qx = lim(p.x, 34, W - 34), qy = Math.max(TETO + 10, p.y - cam); A.txt(p.txt, qx + 1, qy + 1, '#07061a', p.g ? 11 : 8, 'center'); A.txt(p.txt, qx, qy, p.cor, p.g ? 11 : 8, 'center'); }
+  c.restore();
+
+  if (!G.fim && G.faixa) { A.txt(G.faixa.txt, W / 2 + 1, 31, '#07061a', 14, 'center'); A.txt(G.faixa.txt, W / 2, 30, G.faixa.cor, 14, 'center'); }
+  if (G.fase === 'barco' && !G.fim && !G.pausa) {
+    A.txt(T[2] + ' ' + (G.lance + 1) + '/' + LANCES, W / 2 + 1, 113, '#07061a', 15, 'center'); A.txt(T[2] + ' ' + (G.lance + 1) + '/' + LANCES, W / 2, 112, '#ffffff', 15, 'center');
+    if (rel % 1 < .6) { A.txt('◄ ►    A · ' + T[3], W / 2 + 1, 133, '#07061a', 10, 'center'); A.txt('◄ ►    A · ' + T[3], W / 2, 132, '#ffd23f', 10, 'center'); }
+  }
+  if (G.fase === 'sobe' && G.tFase < 2.2 && rel % .5 < .32 && !G.pausa) { A.txt('A · ' + T[18], W / 2 + 1, H - 23, '#07061a', 9, 'center'); A.txt('A · ' + T[18], W / 2, H - 24, '#ffd23f', 9, 'center'); }
+  // painel de baixo: profundidade e linha, peixes no anzol, lançamentos do dia e a caixa de melhorias
+  c.fillStyle = 'rgba(7,6,26,.82)'; c.fillRect(0, H - 13, W, 13);
+  var prof = G.fase === 'desce' || G.fase === 'sobe' || G.fase === 'cortou' ? Math.floor(z.y / MPX) : 0;
+  A.txt(prof + '/' + G.linha + ' m', 5, H - 6, '#ffffff', 9);
+  c.fillStyle = G.pegos.length >= G.cap ? '#ff4f9a' : '#4be3d0'; c.fillRect(82, H - 9, 6, 4); c.fillRect(80, H - 10, 2, 2); c.fillRect(80, H - 6, 2, 2); c.fillRect(81, H - 8, 1, 2);
+  A.txt(G.pegos.length + '/' + G.cap, 92, H - 6, G.pegos.length >= G.cap ? '#ff4f9a' : '#4be3d0', 9);
+  for (i = 0; i < LANCES; i++) { c.fillStyle = i < G.lance ? '#4a4380' : i === G.lance ? (rel % .6 < .4 ? '#ffd23f' : '#a88a20') : i >= 6 ? '#3f5ac8' : '#8f88c2'; c.fillRect(132 + i * 8, H - 9, 6, 5); }
+  var cu = custo(), kc = lim(G.caixa / cu, 0, 1); c.fillStyle = '#ffd23f'; c.fillRect(208, H - 11, 1, 9); c.fillRect(204, H - 7, 9, 1); c.fillRect(206, H - 9, 5, 5);
+  c.fillStyle = '#2a2650'; c.fillRect(218, H - 9, 96, 5); c.fillStyle = kc >= 1 ? (rel % .4 < .2 ? '#ffffff' : '#ffd23f') : '#ff9a3c'; c.fillRect(218, H - 9, Math.round(96 * kc), 5);
+
+  if (G.fase === 'conta' && !G.fim) {   // a contagem dos peixes na superfície
+    c.fillStyle = 'rgba(7,6,26,.8)'; c.fillRect(30, 100, W - 60, 92); c.fillStyle = '#4be3d0'; c.fillRect(30, 100, W - 60, 1); c.fillRect(30, 191, W - 60, 1);
+    A.txt(T[2] + ' ' + (G.lance + 1) + '/' + LANCES, W / 2, 111, '#8f88c2', 9, 'center');
+    if (G.cortada) A.txt(T[5], W / 2, 138, '#ff4f9a', 13, 'center');
+    for (i = 0; i < G.ic; i++) { o = G.pegos[i]; var col = i % 7, lin = Math.floor(i / 7); x = 58 + col * 34; y = 130 + lin * 17; spr(c, o.tp === 'bau' ? 'bau' : o.tp + '0', x, y, false, 0, ES[o.tp].rx > 12 ? .8 : 1); if (o.mult > 1) A.txt('x2', x + 9, y + 6, '#ff7ab8', 7, 'center'); }
+    if (G.bonus && !G.cortada) A.txt(T[9] + ' ' + G.profMax + ' m   +' + G.profMax, W / 2, 166, '#9fe8ff', 9, 'center');
+    A.txt('+' + G.lancePts, W / 2, 181, '#ffd23f', 14, 'center');
+  }
+  if (G.fase === 'escolhe' && !G.fim) {
+    c.fillStyle = 'rgba(7,6,26,.86)'; c.fillRect(20, 56, W - 40, 150); c.fillStyle = '#ffd23f'; c.fillRect(20, 56, W - 40, 1); c.fillRect(20, 205, W - 40, 1);
+    A.txt(T[10], W / 2, 70, '#ffd23f', 12, 'center');
+    for (i = 0; i < G.ops.length; i++) {
+      var op = G.ops[i], cxx = G.ops.length === 1 ? W / 2 : 95 + i * 130, selec = i === G.sel, nvv = G.nv[op];
+      c.fillStyle = selec ? '#ffd23f' : '#4a4380'; c.fillRect(cxx - 56, 84, 112, 104); c.fillStyle = selec ? '#1c1a48' : '#121030'; c.fillRect(cxx - 54, 86, 108, 100);
+      spr(c, op === 'linha' ? 'icLinha' : op === 'anzol' ? 'icAnzol' : 'icIsca', cxx, 108, false, 0, 2);
+      A.txt(T[op === 'linha' ? 11 : op === 'anzol' ? 12 : 13], cxx, 136, selec ? '#ffffff' : '#8f88c2', 12, 'center');
+      for (var j = 0; j < MAXNV[op]; j++) { c.fillStyle = j < nvv ? '#4be3d0' : j === nvv ? (selec && rel % .5 < .3 ? '#ffffff' : '#ffd23f') : '#3a3170'; c.fillRect(cxx - MAXNV[op] * 4 + j * 8, 148, 6, 4); }
+      A.txt(op === 'linha' ? G.linha + ' > ' + linhaDe(nvv + 1) + ' m' : op === 'anzol' ? G.cap + ' > ' + (G.cap + 2) + ' ' + T[21] : T[20], cxx, 166, selec ? '#ffd23f' : '#8f88c2', 9, 'center');
+      if (selec && rel % .6 < .4) A.txt('A', cxx, 179, '#ff4f9a', 10, 'center');
+    }
+    if (G.ops.length > 1) A.txt('◄ ►', W / 2, 197, '#8f88c2', 9, 'center');
+  }
+  if (G.fim) {   // o quadro de fim de jogo é da base; aqui vai o resumo do dia
+    c.fillStyle = 'rgba(7,6,26,.8)'; c.fillRect(0, 170, W, 52);
+    A.txt(T[15], W / 2, 182, '#ffd23f', 11, 'center');
+    A.txt(T[16] + ' ' + G.melhor + '   ·   ' + T[9] + ' ' + G.n.fundoMax + ' m', W / 2, 197, '#ffffff', 9, 'center');
+    if (A.pontos > G.recAntes && rel % .6 < .42) A.txt(T[1], W / 2, 212, '#4be3d0', 12, 'center');
+  } else if (G.pausa) { c.fillStyle = 'rgba(7,6,26,.7)'; c.fillRect(0, TETO, W, H); A.txt(T[0], W / 2 + 2, 112, '#15122b', 24, 'center'); A.txt(T[0], W / 2, 110, '#ffd23f', 24, 'center'); if (rel % 1 < .6) A.txt('B', W / 2, 136, '#ff4f9a', 12, 'center'); }
+}
+
+function novaSemente() { return semFixa !== null ? semFixa : ((Date.now() & 0xffffff) * 251 + Math.floor(Math.random() * 1e6)) >>> 0; }
+var AR = Arcade({ id: 'pesca', nome: 'Pescaria', cor: '#7fe8ff',
+  capa: function (A, t) {   // uma faixa de rio com a canoa e uns peixes passando
+    var c = A.c, i; c.imageSmoothingEnabled = false;
+    c.fillStyle = '#2f9ec4'; c.fillRect(0, 116, A.W, 9); c.fillStyle = '#237fb0'; c.fillRect(0, 125, A.W, 9); c.fillStyle = '#1a5f98'; c.fillRect(0, 134, A.W, 7);
+    c.fillStyle = '#e8fbff'; for (i = 0; i < A.W; i += 8) c.fillRect(i + Math.floor(t * 3 + i * .13) % 3, 116, 5, 1);
+    spr(c, 'barco', 160, 106 + Math.round(Math.sin(t * 2.2)));
+    c.fillStyle = '#e8eef8'; c.fillRect(181, 96, 1, 33); spr(c, 'anzol', 181, 132);
+    var nomes = ['tucunare', 'lambari', 'dourado', 'pacu', 'lambari'];
+    for (i = 0; i < 5; i++) { var x = (t * (18 + i * 7) + i * 80) % (A.W + 40) - 20, e = i % 2; spr(c, nomes[i] + (Math.floor(t * 6 + i) % 2), e ? A.W - x : x, 123 + i * 3, !!e); }
+    A.txt('A · ' + T[3] + ' / ' + T[18] + '     B · ' + T[0], A.W / 2, 193, '#8f88c2', 8, 'center'); },
+  inicia: function (A) { teclaP = false; novoJogo(A, novaSemente()); },
+  passo: function (A, dt) {
+    var a = A.apertou('A');
+    if (A.apertou('B') || teclaP) G.pausa = !G.pausa; teclaP = false;
+    if (G.pausa || G.fim) return;
+    acumulado += dt; var k = 0;
+    while (acumulado >= PASSO && k < 4 && !G.fim) { tique(A, A.tec, a); a = false; acumulado -= PASSO; k++; }
+    if (k === 4) acumulado = 0;
+  },
+  desenha: function (A, t) { desenhaJogo(A, t); } });
+
+// Teste de fumaça: roda dias de pesca acelerados sem esperar o relógio. No console:
+//   Pesca.simula(20000, 7)                   -> 20 mil quadros com entradas sorteadas, a partir da semente 7
+//   Pesca.simula(60000, 7, { bot: true })    -> um piloto simples que desvia na descida e busca peixe na subida
+//   Pesca.simula(60000, 7, { bot: true, cego: true })   -> o piloto não desvia dos perigos (para ver corte, mordida, roubo e espadada)
+//   Pesca.simula(90000, 7, { bot: true, imortal: true })  -> nada o para: desce sempre até o fim da linha (pref: 'linha' escolhe sempre essa melhoria)
+//   Pesca.estado()                           -> resumo da partida que está na tela
+var PD = 0, PREF = '';
+function piloto(tec, q, cego) {
+  var z = G.z, fase = G.fase, i, f, e, s; tec.esq = tec.dir = tec.A = false;
+  if (fase === 'barco' || fase === 'conta') return q % 12 === 0;
+  if (fase === 'escolhe') { if (q % 40 === 10 && G.ops.length > 1 && (PREF ? G.ops.indexOf(PREF) === 1 : (G.lance + G.nMelh) % 2)) tec.dir = true; return q % 40 === 30; }
+  if (fase !== 'desce' && fase !== 'sobe') return false;
+  var sobe = fase === 'sobe', sg = sobe ? -1 : 1, vel = sobe ? 50 : 70, foge = 0, perto = 1e9, alvo = null, pa = 1e9, cheio = G.pegos.length >= G.cap;
+  for (i = 0; i < G.bichos.length; i++) {
+    f = G.bichos[i]; if (f.morto) continue; e = ES[f.tp]; var dy = (f.yy - z.y) * sg; if (dy < -8 || dy > 84) continue;
+    var px = lim(f.x + f.vx * Math.max(0, dy) / vel, 18, W - 18);
+    if (e.perigo && cego) continue;
+    if (f.tp === 'bau' && sobe && !cheio && dy > -8) { pa = -1; alvo = f.x; continue; }
+    if (e.perigo || !sobe) { if (Math.abs(px - z.x) < e.rx + 15 && dy < perto) { perto = dy; foge = z.x >= px ? 1 : -1; } }
+    else if (!cheio && dy < pa && Math.abs(px - z.x) < 120) { pa = dy; alvo = px; }
+  }
+  for (i = 0; i < G.espadas.length; i++) { s = G.espadas[i]; if ((s.estado === 'aviso' || s.estado === 'corre') && !foge && !cego) { var ax = s.lado > 0 ? W - 22 : 22; if (Math.abs(ax - z.x) > 6) foge = ax > z.x ? 1 : -1; } }
+  if (foge) { if (z.x < 26) foge = 1; else if (z.x > W - 26) foge = -1; }
+  else if (alvo !== null && Math.abs(alvo - z.x) > 3) foge = alvo > z.x ? 1 : -1;
+  if (q % 9 === 0) PD = foge;   // demora uns 150 ms para mudar de ideia, como gente
+  if (PD) tec[PD > 0 ? 'dir' : 'esq'] = true;
+  if (sobe && G.boto.estado === 'bote' && !cego) return false;   // solta a linha na hora do bote: o boto passa por cima
+  if (sobe && (cheio || (G.boto.estado === 'mira' && !cego))) { tec.A = true; return true; }
+  return false;
+}
+window.Pesca = {
+  estado: function () { if (!G) return null; var z = G.z; return { semente: G.semente, fase: G.fase, lance: G.lance, total: G.total, lancePts: G.lancePts, x: Math.round(z.x), prof: Math.floor(z.y / MPX), linha: G.linha, cap: G.cap, pegos: G.pegos.length, caixa: G.caixa, custo: custo(), nv: G.nv, ops: G.ops, sel: G.sel, bichos: G.bichos.length, boto: G.boto.estado, pausa: G.pausa, fim: G.fim, n: G.n }; },
+  jogo: function () { return G; },
+  simula: function (quadros, semente, op) {
+    op = op || {}; var ri = mulberry((semente || 1) ^ 0x51ed270b), acabou = false, tec = {}, a = false, i, j;
+    var F = { W: W, H: H, c: AR.c, tec: tec, pontos: 0, vidas: 0, t: AR.t, txt: AR.txt, apertou: function () { return false; }, fim: function () { acabou = true; } };
+    var r = { quadros: 0, dias: 0, pontosMax: 0, pontosMin: 1e9, somaPontos: 0, bichosMax: 0, partMax: 0, popMax: 0, linhaMax: 0, capMax: 0, tipos: {}, fases: {}, assinatura: 0 }, soma = {};
+    function junta() { for (var k in G.n) soma[k] = k === 'fundoMax' ? Math.max(soma[k] || 0, G.n[k]) : (soma[k] || 0) + G.n[k]; }
+    imortal = !!op.imortal; PREF = op.pref || ''; PD = 0; novoJogo(F, semente || 1);
+    try {
+      for (i = 0; i < quadros; i++) {
+        if (op.bot) a = piloto(tec, i, op.cego);
+        else { if (i % 14 === 0) { var q = ri(); tec.esq = q < .35; tec.dir = q >= .35 && q < .7; tec.A = ri() < .3; } a = ri() < .06; }
+        tique(F, tec, a); r.quadros++;
+        var z = G.z; if (isNaN(z.x) || isNaN(z.y) || isNaN(F.pontos) || isNaN(G.cam) || isNaN(G.boto.x || 0) || isNaN(G.caixa)) throw new Error('NaN no quadro ' + i);
+        if (i % 30 === 0) { for (j = 0; j < G.bichos.length; j++) r.tipos[G.bichos[j].tp] = 1; if (G.espadas.length) r.tipos.espada = 1; if (G.correntes.length) r.tipos.corrente = 1; }
+        r.fases[G.fase] = 1; r.bichosMax = Math.max(r.bichosMax, G.bichos.length); r.partMax = Math.max(r.partMax, G.part.length); r.popMax = Math.max(r.popMax, G.pop.length); r.linhaMax = Math.max(r.linhaMax, G.linha); r.capMax = Math.max(r.capMax, G.cap);
+        r.assinatura = (r.assinatura * 31 + F.pontos + Math.round(z.x * 8) + Math.round(z.y) + G.bichos.length * 3 + G.pegos.length * 7 + G.lance) % 2147483647;
+        if (op.desenha && i % op.desenha === 0) desenhaJogo(F, i / 60);
+        if (acabou) { r.dias++; r.pontosMax = Math.max(r.pontosMax, G.total); r.pontosMin = Math.min(r.pontosMin, G.total); r.somaPontos += G.total; junta(); acabou = false; novoJogo(F, (semente || 1) + r.dias); }
+      }
+      junta(); for (var k in soma) r[k] = soma[k];
+      r.tipos = Object.keys(r.tipos).sort().join(','); r.fases = Object.keys(r.fases).sort().join(',');
+    } finally { imortal = false; }
+    return r;
+  } };
+</script>
+</html>

@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Lanterna · AcaliGames Arcade</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap">
+<style>html, body { height: 100%; margin: 0; background: #000; overflow: hidden; } body { display: grid; place-items: center; } canvas { image-rendering: pixelated; touch-action: none; display: block; }</style>
+<body>
+<script src="arcade.js"></script>
+<script>
+'use strict';
+// LANTERNA: labirinto no escuro. Só se enxerga o círculo de luz, que encolhe com o tempo; brasas reacendem.
+// Criaturas de cinza rondam no escuro: os olhos brilham um pouco antes de a luz alcançá-las.
+// Setas andam (de ladrilho em ladrilho; segurando um lado no corredor, o personagem vira assim que abrir passagem),
+// A solta um clarão (gasta luz; espanta as criaturas por perto e desfaz as que estiverem coladas), B (ou P) pausa.
+// Achar a escada desce para um andar maior e com mais criaturas. Acaba quando a luz apaga ou uma criatura pega.
+// Ideias próprias: (1) fuligem: o que a luz já tocou fica como um mapa bem apagado no escuro;
+// (2) luz forte chama atenção: quanto maior o círculo, de mais longe as criaturas percebem;
+// (3) clarão à queima-roupa desfaz a criatura num monte de cinza que larga uma brasinha (e depois se refaz);
+// (4) fagulha-guia: ao pegar uma brasa, uma fagulha voa na direção da escada.
+// Para repetir uma partida: arcade-lanterna.html?semente=1234
+var W = 320, H = 240, TETO = 13, RODAPE = 12, VH = H - TETO - RODAPE, PASSO = 1 / 60, LD = 16, VEL = 80;
+var DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0], NOME = ['cima', 'dir', 'baixo', 'esq'];
+// textos próprios: 0 pausa, 1 novo recorde, 2 andar, 3 luz, 4 a luz apagou, 5 pego, 6 clarão, 7 brasas, 8 bônus de tempo, 9 luz fraca
+var TX = {
+  pt: ['PAUSA', 'NOVO RECORDE!', 'ANDAR', 'LUZ', 'A LUZ APAGOU', 'A CINZA TE PEGOU', 'CLARÃO', 'BRASAS', 'BÔNUS DE TEMPO', 'LUZ FRACA'],
+  en: ['PAUSED', 'NEW HI-SCORE!', 'FLOOR', 'LIGHT', 'THE LIGHT WENT OUT', 'THE ASH GOT YOU', 'FLARE', 'EMBERS', 'TIME BONUS', 'LOW LIGHT'],
+  zh: ['暂停', '新纪录！', '层', '光', '灯火熄灭了', '被灰烬抓住了', '闪光', '余烬', '时间奖励', '灯火微弱'],
+  es: ['PAUSA', '¡NUEVO RÉCORD!', 'PISO', 'LUZ', 'LA LUZ SE APAGÓ', 'LA CENIZA TE ATRAPÓ', 'DESTELLO', 'BRASAS', 'BONO DE TIEMPO', 'LUZ DÉBIL'],
+  de: ['PAUSE', 'NEUER REKORD!', 'EBENE', 'LICHT', 'DAS LICHT IST ERLOSCHEN', 'DIE ASCHE HAT DICH', 'LICHTBLITZ', 'GLUT', 'ZEITBONUS', 'SCHWACHES LICHT'],
+  th: ['หยุดชั่วคราว', 'สถิติใหม่!', 'ชั้น', 'แสง', 'แสงดับแล้ว', 'เถ้าถ่านจับได้แล้ว', 'แสงวาบ', 'ถ่านไฟ', 'โบนัสเวลา', 'แสงริบหรี่'],
+  fr: ['PAUSE', 'NOUVEAU RECORD !', 'ÉTAGE', 'LUMIÈRE', 'LA LUMIÈRE S\'EST ÉTEINTE', 'LA CENDRE T\'A ATTRAPÉ', 'ÉCLAT', 'BRAISES', 'BONUS DE TEMPS', 'LUMIÈRE FAIBLE'],
+  ru: ['ПАУЗА', 'НОВЫЙ РЕКОРД!', 'ЭТАЖ', 'СВЕТ', 'СВЕТ ПОГАС', 'ПЕПЕЛ НАСТИГ ТЕБЯ', 'ВСПЫШКА', 'УГЛИ', 'БОНУС ЗА ВРЕМЯ', 'СВЕТ СЛАБЕЕТ'],
+  it: ['PAUSA', 'NUOVO RECORD!', 'PIANO', 'LUCE', 'LA LUCE SI È SPENTA', 'LA CENERE TI HA PRESO', 'BAGLIORE', 'BRACI', 'BONUS TEMPO', 'LUCE DEBOLE'],
+  ja: ['ポーズ', 'ハイスコア更新！', '階', 'あかり', 'あかりが消えた', '灰につかまった', '閃光', '残り火', 'タイムボーナス', 'あかりが弱い'] };
+var lg = 'pt';
+try { var g0 = localStorage.getItem('acali_idioma'); if (g0 && TX[g0]) lg = g0; else { var p0 = String(navigator.language || 'pt').slice(0, 2).toLowerCase(); if (TX[p0]) lg = p0; } } catch (e) {}
+var T = TX[lg];
+
+// sorteio com semente (mulberry32): tudo o que decide a partida passa por G.rnd; o que é só enfeite usa rv
+function mulberry(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+var rv = mulberry(20261207);
+function lim(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+// ---------- arte em código: paleta de cinzas frios + laranja de brasa ----------
+var PAL = { 0: '#0b0c10', 1: '#14161c', g: '#1c1f27', 2: '#262933', 3: '#363a47', 4: '#4b5060', 5: '#6b7183', 6: '#9aa0b0', 7: '#c9cdd6',
+  a: '#5a1f0c', b: '#a63a10', c: '#e8651a', d: '#ff9a2e', e: '#ffd27a', f: '#fff3c9' };
+var BREU = '#050609';
+function tela(w, h) { var k = document.createElement('canvas'); k.width = w; k.height = h; return k; }
+function sprite(l, esp) {
+  var w = l[0].length, h = l.length, k = tela(w, h), x = k.getContext('2d'), i, j, ch;
+  for (j = 0; j < h; j++) for (i = 0; i < w; i++) { ch = l[j].charAt(esp ? w - 1 - i : i); if (ch !== '.' && PAL[ch]) { x.fillStyle = PAL[ch]; x.fillRect(i, j, 1, 1); } }
+  return k;
+}
+// andarilho encapuzado com a lanterna na mão (12 x 16): corpo + dois jeitos de perna
+var M = {
+  frente: ['....3443....', '...345543...', '..34566543..', '..34100143..', '..34161643..', '..33411433..', '.2334444332.', '.2345555432.', '.234555543d.', '.23455554cec', '.23455554dfd', '..3445544c..', '..34455443..'],
+  costas: ['....3443....', '...344443...', '..34455443..', '..34455443..', '..34444443..', '..33444433..', '.2334444332.', '.2344444432.', '.234444443d.', '.23444444cec', '.23344443dfd', '..3344443c..', '..33444433..'],
+  lado: ['....3443....', '...345543...', '..3455654...', '..3451014...', '..3451614...', '..3341143...', '..2344443...', '..23455433..', '..234554335d', '..23455443ce', '..23455443df', '..2344544.c.', '..2344544...'],
+  pe1: ['..233..332..', '..22....22..', '............'], pe2: ['..233..33...', '..22...332..', '.......22...'],
+  pl1: ['..233.33....', '..22..22....', '............'], pl2: ['...2333.....', '...2222.....', '............'],
+  // criatura de cinza (14 x 14): massa de cinza com olhos de brasa; dois quadros (a barra se desfaz)
+  cria: ['.....4554.....', '...45666654...', '..4566666654..', '.456666666654.', '.456dd66dd654.', '.456ed66de654.', '45666666666654', '45666311366654', '45666111166654', '.4566666666543', '.4556656665543'],
+  cr1: ['..45.565.454..', '..4...54..4...', '.......4......'], cr2: ['..454.56.545..', '...4..45...4..', '......4.......'],
+  monte: ['....45......', '..456654.5..', '.45666665543', '455665566554'],
+  brasa: [['........', '...d....', '..dec...', '..cfd...', '.bcedb..', '.abccba.', '..1aa1..', '........'], ['....d...', '...e....', '..dfc...', '.bcedb..', '.bdfcb..', '.abccba.', '..1aa1..', '........'], ['........', '..d.....', '...ed...', '..cfec..', '.bcfdb..', '.abccba.', '..1aa1..', '........']],
+  brasinha: [['.d..', 'cec.', 'bcb.', '....'], ['..d.', '.ec.', 'bcb.', '....']] };
+var SPR = {
+  jog: [[sprite(M.costas.concat(M.pe1)), sprite(M.costas.concat(M.pe2))], [sprite(M.lado.concat(M.pl1)), sprite(M.lado.concat(M.pl2))],
+    [sprite(M.frente.concat(M.pe1)), sprite(M.frente.concat(M.pe2))], [sprite(M.lado.concat(M.pl1), true), sprite(M.lado.concat(M.pl2), true)]],
+  cria: [sprite(M.cria.concat(M.cr1)), sprite(M.cria.concat(M.cr2))], monte: sprite(M.monte),
+  brasa: [sprite(M.brasa[0]), sprite(M.brasa[1]), sprite(M.brasa[2])], brasinha: [sprite(M.brasinha[0]), sprite(M.brasinha[1])] };
+// ladrilhos (16 x 16): 0-3 chão de laje, 4-5 topo do muro, 6 frente do muro, 7 escada
+var LAD = tela(128, 16);
+(function () {
+  var x = LAD.getContext('2d'), r = mulberry(77), k, i, o;
+  function px(cor, a, b, w, h) { x.fillStyle = PAL[cor]; x.fillRect(a, b, w || 1, h || 1); }
+  for (k = 0; k < 4; k++) { o = k * 16; px('g', o, 0, 16, 16);
+    px(1, o, 0, 16, 1); px(1, o, 8, 16, 1); px(1, o + (k % 2 ? 5 : 11), 0, 1, 8); px(1, o + (k % 2 ? 12 : 4), 8, 1, 8);
+    for (i = 0; i < 6; i++) px(r() < .5 ? 2 : 1, o + 1 + Math.floor(r() * 14), 1 + Math.floor(r() * 14));
+    if (k === 3) { px(1, o + 7, 10, 1, 2); px(1, o + 8, 12, 1, 2); px(1, o + 9, 14, 1, 1); px(2, o + 2, 3, 2, 1); } }
+  for (k = 4; k < 6; k++) { o = k * 16; px(4, o, 0, 16, 16); px(5, o, 0, 16, 1); px(5, o, 0, 1, 16); px(3, o + 15, 0, 1, 16); px(3, o, 15, 16, 1);
+    for (i = 0; i < 7; i++) px(r() < .5 ? 5 : 3, o + 2 + Math.floor(r() * 12), 2 + Math.floor(r() * 12));
+    if (k === 5) { px(3, o + 4, 5, 3, 1); px(3, o + 6, 6, 1, 3); px(3, o + 10, 9, 2, 1); } }
+  o = 96; px(4, o, 0, 16, 5); px(5, o, 0, 16, 1); px(6, o, 4, 16, 1); px(3, o, 5, 16, 11);
+  px(1, o, 8, 16, 1); px(1, o, 12, 16, 1); px(1, o + 5, 5, 1, 3); px(1, o + 13, 5, 1, 3); px(1, o + 1, 9, 1, 3); px(1, o + 9, 9, 1, 3); px(1, o + 5, 13, 1, 2); px(1, o + 13, 13, 1, 2);
+  px(2, o, 6, 16, 1); px(0, o, 15, 16, 1);
+  o = 112; px(0, o, 0, 16, 16); px(4, o, 0, 16, 1); px(4, o, 0, 1, 16); px(4, o + 15, 0, 1, 16);
+  for (i = 0; i < 5; i++) { px(6 - i, o + 2, 1 + i * 3, 12, 2); px(0, o + 2, 3 + i * 3, 12, 1); px(Math.max(1, 4 - i), o + 2 + i, 1 + i * 3, 1, 2); }
+})();
+// máscara de luz: um disco recortado com pontilhado (Bayer 4x4) na borda, feito uma vez por raio e guardado
+var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], MASC = {};
+function mascara(r) {
+  if (MASC[r]) return MASC[r];
+  var d = 2 * r, k = tela(d, d), x = k.getContext('2d'), im = x.createImageData ? x.createImageData(d, d) : null, i, j;
+  if (im && im.data) {
+    var p = im.data;
+    for (j = 0; j < d; j++) for (i = 0; i < d; i++) {
+      var ax = i + .5 - r, ay = j + .5 - r, q = Math.sqrt(ax * ax + ay * ay) / r, f = q < .5 ? 1 : q >= 1 ? 0 : 1 - (q - .5) / .5;
+      if (f > (BAYER[(j & 3) * 4 + (i & 3)] + .5) / 16) p[(j * d + i) * 4 + 3] = 255;
+    }
+    x.putImageData(im, 0, 0);
+  }
+  return MASC[r] = k;
+}
+var mapa = tela(16, 16), mem = tela(16, 16), esc = tela(W, VH);
+
+var G = null, acumulado = 0, teclaP = false, semFixa = null, imortal = false;
+try { var ms = /[?&]semente=(\d+)/.exec(location.search); if (ms) semFixa = +ms[1]; } catch (e) {}
+addEventListener('keydown', function (ev) { if (ev.code === 'KeyP' && !ev.repeat) teclaP = true; });
+
+function novoJogo(A, semente) {
+  var rec = 0; try { rec = +localStorage.getItem('acali_rec_lanterna') || 0; } catch (e) {}
+  G = { semente: semente >>> 0, rnd: mulberry(semente >>> 0), t: 0, andar: 0, luz: 100, pts: 0, brasas: 0,
+    p: { tx: 0, ty: 0, px: 0, py: 0, dir: 2, mov: -1, anda: false, prog: 0, seg: [false, false, false, false], ord: [0, 0, 0, 0], cont: 0, quer: -1, querT: 0 },
+    gw: 0, gh: 0, g: null, dm: null, visto: null, cr: [], br: [], part: [], pop: [], esc: { tx: 0, ty: 0 },
+    flash: 0, espera: 0, intro: 0, tAndar: 0, par: 0, bonus: 0, alerta: false,
+    fim: false, fimT: 0, causa: '', pausa: false, recAntes: rec,
+    n: { andares: 0, brasas: 0, brasinhas: 0, claroes: 0, espantadas: 0, desfeitas: 0, cacas: 0, inalcancavel: 0 } };
+  A.vidas = 0; A.pontos = 0; acumulado = 0;
+  geraAndar();
+}
+function raio() { return 16 + .68 * G.luz; }
+function livre(x, y) { return x >= 0 && y >= 0 && x < G.gw && y < G.gh && G.g[y * G.gw + x] === 0; }
+// distância em passos a partir de um ladrilho (busca em largura); -1 = não chega
+function distancias(tx, ty, out) {
+  var gw = G.gw, g = G.g, n = g.length, fila = G.fila, a = 0, b = 0, i, d, k, v;
+  for (i = 0; i < n; i++) out[i] = -1;
+  k = ty * gw + tx; out[k] = 0; fila[b++] = k;
+  while (a < b) { k = fila[a++]; v = out[k] + 1;
+    for (d = 0; d < 4; d++) { i = k + DX[d] + DY[d] * gw; if (g[i] === 0 && out[i] < 0) { out[i] = v; fila[b++] = i; } } }
+  return out;
+}
+
+// ---------- andar: labirinto por semente (escavação em profundidade + algumas voltas abertas) ----------
+function geraAndar() {
+  var n = ++G.andar, r = G.rnd, cw = Math.min(9 + (n - 1), 21), ch = Math.min(6 + Math.floor((n - 1) * .75), 15);
+  var gw = 2 * cw + 1, gh = 2 * ch + 1, g = new Uint8Array(gw * gh), i, d, x, y, nx, ny, op;
+  for (i = 0; i < g.length; i++) g[i] = 1;
+  var vis = new Uint8Array(cw * ch), pilha = [], ix = Math.floor(r() * cw), iy = Math.floor(r() * ch);
+  x = ix; y = iy; vis[y * cw + x] = 1; g[(2 * y + 1) * gw + 2 * x + 1] = 0; pilha.push(x, y);
+  while (pilha.length) {
+    y = pilha[pilha.length - 1]; x = pilha[pilha.length - 2]; op = [];
+    for (d = 0; d < 4; d++) { nx = x + DX[d]; ny = y + DY[d]; if (nx >= 0 && ny >= 0 && nx < cw && ny < ch && !vis[ny * cw + nx]) op.push(d); }
+    if (!op.length) { pilha.length -= 2; continue; }
+    d = op[Math.floor(r() * op.length)]; nx = x + DX[d]; ny = y + DY[d]; vis[ny * cw + nx] = 1;
+    g[(2 * y + 1 + DY[d]) * gw + 2 * x + 1 + DX[d]] = 0; g[(2 * ny + 1) * gw + 2 * nx + 1] = 0; pilha.push(nx, ny);
+  }
+  // abre parte dos becos e mais algumas paredes: com voltas dá para despistar criatura
+  function abre(cx, cy) { var o = []; for (var e = 0; e < 4; e++) { var ux = cx + DX[e], uy = cy + DY[e]; if (ux >= 0 && uy >= 0 && ux < cw && uy < ch && g[(2 * cy + 1 + DY[e]) * gw + 2 * cx + 1 + DX[e]] === 1) o.push(e); }
+    if (o.length) { var e2 = o[Math.floor(r() * o.length)]; g[(2 * cy + 1 + DY[e2]) * gw + 2 * cx + 1 + DX[e2]] = 0; } }
+  for (y = 0; y < ch; y++) for (x = 0; x < cw; x++) { var ab = 0; for (d = 0; d < 4; d++) if (g[(2 * y + 1 + DY[d]) * gw + 2 * x + 1 + DX[d]] === 0) ab++; if (ab === 1 && r() < .5) abre(x, y); }
+  for (i = Math.floor(cw * ch * .05); i > 0; i--) abre(Math.floor(r() * cw), Math.floor(r() * ch));
+
+  G.gw = gw; G.gh = gh; G.g = g; G.dm = new Int16Array(gw * gh); G.botDm = new Int16Array(gw * gh); G.botAlvo = -1; G.fila = new Int32Array(gw * gh); G.visto = new Uint8Array(gw * gh);
+  var P = G.p; P.tx = 2 * ix + 1; P.ty = 2 * iy + 1; P.px = P.tx * LD + 8; P.py = P.ty * LD + 8; P.anda = false; P.prog = 0; P.mov = -1; P.dir = 2; P.querT = 0;
+  distancias(P.tx, P.ty, G.dm);
+  // escada: a célula mais distante da partida
+  var cel = [], longe = 0;
+  for (y = 0; y < ch; y++) for (x = 0; x < cw; x++) { if (x === ix && y === iy) continue; i = (2 * y + 1) * gw + 2 * x + 1; cel.push(i); if (G.dm[i] > longe) { longe = G.dm[i]; G.esc.tx = 2 * x + 1; G.esc.ty = 2 * y + 1; } }
+  var ie = G.esc.ty * gw + G.esc.tx;
+  for (i = cel.length - 1; i > 0; i--) { d = Math.floor(r() * (i + 1)); x = cel[i]; cel[i] = cel[d]; cel[d] = x; }
+  G.br = []; G.cr = []; G.part = []; G.pop = [];
+  var nb = Math.round(cw * ch / 14) + 1, nc = Math.min(12, 1 + Math.floor(n * .75)), longeMin = Math.min(12, Math.floor(longe * .4));
+  for (i = 0; i < cel.length && G.br.length < nb; i++) if (cel[i] !== ie) G.br.push({ tx: cel[i] % gw, ty: Math.floor(cel[i] / gw), peq: false });
+  for (; i < cel.length && G.cr.length < nc; i++) if (cel[i] !== ie && G.dm[cel[i]] >= longeMin) { x = cel[i] % gw; y = Math.floor(cel[i] / gw);
+    G.cr.push({ tx: x, ty: y, px: x * LD + 8, py: y * LD + 8, dir: 0, anda: false, prog: 0, est: 'ronda', t: 0 }); }
+  if (G.dm[ie] < 0) G.n.inalcancavel++;
+  for (i = 0; i < G.br.length; i++) if (G.dm[G.br[i].ty * gw + G.br[i].tx] < 0) G.n.inalcancavel++;
+  for (i = 0; i < g.length; i++) if (g[i] === 0 && G.dm[i] < 0) { G.n.inalcancavel++; break; }
+  G.velCr = VEL * Math.min(.9, .5 + .035 * n); G.gasto = 1.7 + .1 * Math.min(n, 14);
+  G.tAndar = 0; G.par = 12 + cw * ch * .35; G.intro = n > 1 ? .7 : .4; G.flash = 0; G.espera = 0;
+  pintaMapa(); marca(raio());
+}
+function pintaMapa() {
+  var gw = G.gw, gh = G.gh, g = G.g, x, y, c = mapa.getContext('2d'), m = mem.getContext('2d'), ru = mulberry(G.semente + G.andar * 131);
+  mapa.width = mem.width = gw * LD; mapa.height = mem.height = gh * LD;
+  c.imageSmoothingEnabled = false;
+  for (y = 0; y < gh; y++) for (x = 0; x < gw; x++) {
+    var k;
+    if (g[y * gw + x] === 1) k = (y + 1 < gh && g[(y + 1) * gw + x] === 0) ? 6 : (ru() < .25 ? 5 : 4); else k = Math.floor(ru() * 4);
+    if (x === G.esc.tx && y === G.esc.ty) k = 7;
+    c.drawImage(LAD, k * 16, 0, 16, 16, x * LD, y * LD, 16, 16);
+    if (g[y * gw + x] === 0 && y > 0 && g[(y - 1) * gw + x] === 1) { c.fillStyle = 'rgba(5,6,9,.5)'; c.fillRect(x * LD, y * LD, 16, 2); c.fillStyle = 'rgba(5,6,9,.25)'; c.fillRect(x * LD, y * LD + 2, 16, 2); }
+  }
+  m.fillStyle = BREU; m.fillRect(0, 0, mem.width, mem.height);
+}
+// fuligem: o que a luz tocou fica marcado, bem apagado, no mapa do escuro
+function marca(R) {
+  var P = G.p, gw = G.gw, gh = G.gh, g = G.g, m = null, k = Math.ceil(R / LD), x, y, R2 = (R - 6) * (R - 6);
+  for (y = Math.max(0, P.ty - k); y <= Math.min(gh - 1, P.ty + k); y++) for (x = Math.max(0, P.tx - k); x <= Math.min(gw - 1, P.tx + k); x++) {
+    var i = y * gw + x; if (G.visto[i]) continue;
+    var ax = x * LD + 8 - P.px, ay = y * LD + 8 - P.py; if (ax * ax + ay * ay > R2) continue;
+    G.visto[i] = 1; if (!m) m = mem.getContext('2d');
+    if (x === G.esc.tx && y === G.esc.ty) { m.fillStyle = '#17181f'; m.fillRect(x * LD, y * LD, 16, 16); m.fillStyle = '#3a3d4a'; m.fillRect(x * LD + 3, y * LD + 3, 10, 2); m.fillRect(x * LD + 3, y * LD + 7, 10, 2); m.fillRect(x * LD + 3, y * LD + 11, 10, 2); }
+    else if (g[i] === 0) { m.fillStyle = '#0c0d12'; m.fillRect(x * LD, y * LD, 16, 16); }
+    else if (y + 1 < gh && g[i + gw] === 0) { m.fillStyle = '#1a1c24'; m.fillRect(x * LD, y * LD, 16, 5); m.fillStyle = '#12141a'; m.fillRect(x * LD, y * LD + 5, 16, 11); }
+    else { m.fillStyle = '#1a1c24'; m.fillRect(x * LD, y * LD, 16, 16); }
+  }
+}
+function fagulha(x, y, vx, vy, t, cor) { if (G.part.length < 120) G.part.push({ x: x, y: y, vx: vx, vy: vy, t: t, t0: t, cor: cor }); }
+function texto(x, y, s, cor) { if (G.pop.length >= 12) G.pop.shift(); G.pop.push({ x: x, y: y, s: s, cor: cor, t: 1 }); }
+function morre(A, causa) { if (G.fimT > 0 || G.fim) return; G.fimT = 1.1; G.causa = causa; }
+
+// ---------- um passo da simulação (1/60 s) ----------
+function decide(P) {
+  var d, e = -1, m = -1, mo = 0, algum = false, rec = -1, ro = 0;
+  if (P.querT > 0 && livre(P.tx + DX[P.quer], P.ty + DY[P.quer])) { e = P.quer; P.querT = 0; }
+  else {
+    for (d = 0; d < 4; d++) if (P.seg[d]) { algum = true; if (P.ord[d] > ro) { ro = P.ord[d]; rec = d; } if (P.ord[d] > mo && livre(P.tx + DX[d], P.ty + DY[d])) { mo = P.ord[d]; m = d; } }
+    if (m >= 0) e = m; else if (algum && P.mov >= 0 && livre(P.tx + DX[P.mov], P.ty + DY[P.mov])) e = P.mov;
+  }
+  if (e >= 0) { P.dir = P.mov = e; P.anda = true; P.prog = 0; distancias(P.tx + DX[e], P.ty + DY[e], G.dm); }
+  else { P.mov = -1; if (rec >= 0) P.dir = rec; }
+}
+function chegou(A) {
+  var P = G.p, i, b;
+  marca(raio());
+  for (i = G.br.length - 1; i >= 0; i--) { b = G.br[i]; if (b.tx === P.tx && b.ty === P.ty) {
+    G.br.splice(i, 1); G.luz = Math.min(100, G.luz + (b.peq ? 9 : 24)); G.pts += b.peq ? 10 : 25;
+    if (b.peq) G.n.brasinhas++; else { G.brasas++; G.n.brasas++; }
+    texto(P.px, P.py - 14, '+' + (b.peq ? 10 : 25), PAL.e);
+    // fagulha-guia: voa na direção da escada
+    var ax = G.esc.tx * LD + 8 - P.px, ay = G.esc.ty * LD + 8 - P.py, q = Math.sqrt(ax * ax + ay * ay) || 1;
+    if (!b.peq) for (var k = 0; k < 3; k++) fagulha(P.px, P.py - 4, ax / q * (58 + k * 14), ay / q * (58 + k * 14), .9, k ? PAL.d : PAL.f);
+    for (k = 0; k < 5; k++) fagulha(P.px, P.py - 2, (rv() - .5) * 40, -10 - rv() * 30, .4 + rv() * .3, PAL.c);
+  } }
+  if (P.tx === G.esc.tx && P.ty === G.esc.ty) {
+    var bt = Math.max(0, Math.round((G.par - G.tAndar) * 3)); G.bonus = bt; G.pts += 100 + 10 * G.andar + bt; G.n.andares++;
+    G.luz = Math.min(100, G.luz + 12); geraAndar();
+  }
+}
+function tique(A, tec, a) {
+  var dt = PASSO, P = G.p, i, d, C; G.t += dt;
+  for (i = G.part.length - 1; i >= 0; i--) { var f = G.part[i]; f.t -= dt; f.x += f.vx * dt; f.y += f.vy * dt; if (f.t <= 0) G.part.splice(i, 1); }
+  for (i = G.pop.length - 1; i >= 0; i--) { G.pop[i].t -= dt; G.pop[i].y -= 14 * dt; if (G.pop[i].t <= 0) G.pop.splice(i, 1); }
+  if (G.flash > 0) G.flash -= dt; if (G.espera > 0) G.espera -= dt;
+  if (G.fimT > 0) { G.fimT -= dt; if (G.fimT <= 0) { G.fim = true; A.pontos = G.pts; A.fim(); } return; }
+  // teclas: a mais recente manda; um toque rápido fica guardado um instante
+  for (d = 0; d < 4; d++) { var h = !!tec[NOME[d]]; if (h && !P.seg[d]) { P.ord[d] = ++P.cont; P.quer = d; P.querT = .3; } P.seg[d] = h; }
+  if (G.intro > 0) { G.intro -= dt; A.pontos = G.pts; return; }
+  if (P.querT > 0) P.querT -= dt;
+  G.tAndar += dt;
+  if (!P.anda) decide(P);
+  if (P.anda) {
+    P.prog += VEL * dt / LD;
+    if (P.prog >= 1) { var resto = P.prog - 1, an = G.andar; P.tx += DX[P.dir]; P.ty += DY[P.dir]; P.anda = false; P.prog = 0; P.px = P.tx * LD + 8; P.py = P.ty * LD + 8;
+      chegou(A); if (G.andar !== an) { A.pontos = G.pts; return; } decide(P); if (P.anda) P.prog = resto; }
+  }
+  P.px = (P.tx + DX[P.dir] * P.prog) * LD + 8; P.py = (P.ty + DY[P.dir] * P.prog) * LD + 8;
+  if (!P.anda) { P.px = P.tx * LD + 8; P.py = P.ty * LD + 8; }
+  // luz
+  G.luz -= G.gasto * dt; if (imortal && G.luz < 30) G.luz = 30;
+  if (G.luz <= 0) { G.luz = 0; morre(A, 'apagou'); }
+  // clarão
+  if (a && G.espera <= 0 && G.luz > 16 && G.fimT <= 0) {
+    G.luz -= 14; G.flash = .45; G.espera = .9; G.n.claroes++; marca(raio() + 40);
+    for (i = 0; i < G.cr.length; i++) { C = G.cr[i]; if (C.est === 'cinza') continue; var q = Math.hypot(C.px - P.px, C.py - P.py);
+      if (q < 34) { C.est = 'cinza'; C.t = 7; C.anda = false; C.prog = 0; C.px = C.tx * LD + 8; C.py = C.ty * LD + 8; G.n.desfeitas++; G.pts += 15; texto(C.px, C.py - 12, '+15', PAL[7]);
+        if (G.br.length < 60 && !(C.tx === P.tx && C.ty === P.ty)) G.br.push({ tx: C.tx, ty: C.ty, peq: true });
+        for (d = 0; d < 10; d++) fagulha(C.px, C.py - 4, (rv() - .5) * 60, (rv() - .7) * 50, .5 + rv() * .5, d % 3 ? PAL[6] : PAL[5]); }
+      else if (q < 88) { C.est = 'foge'; C.t = 3.5; G.n.espantadas++; } }
+    for (d = 0; d < 14; d++) { var ang = d / 14 * 6.2832; fagulha(P.px, P.py - 4, Math.cos(ang) * 90, Math.sin(ang) * 90, .3, d % 2 ? PAL.e : PAL.d); }
+  }
+  // criaturas: rondam; percebem de mais longe quanto maior a luz; perseguem pelo caminho mais curto
+  var gw = G.gw, alc = 2 + raio() / 13; G.alerta = false;
+  for (i = 0; i < G.cr.length; i++) { C = G.cr[i];
+    if (C.est === 'cinza') { C.t -= dt; if (C.t <= 0) C.est = 'ronda'; continue; }
+    if (C.est === 'foge') { C.t -= dt; if (C.t <= 0) C.est = 'ronda'; }
+    if (!C.anda) {
+      var dc = G.dm[C.ty * gw + C.tx];
+      if (C.est !== 'foge') { if (dc >= 0 && dc <= alc) { if (C.est !== 'caca') { C.est = 'caca'; G.n.cacas++; } } else if (C.est === 'caca' && dc > alc + 3) C.est = 'ronda'; }
+      var melhor = -1, mv = 0, op = 0, lista = [];
+      for (d = 0; d < 4; d++) { if (!livre(C.tx + DX[d], C.ty + DY[d])) continue; var v = G.dm[(C.ty + DY[d]) * gw + C.tx + DX[d]];
+        if (C.est === 'caca') { if (melhor < 0 || v < mv) { melhor = d; mv = v; } }
+        else if (C.est === 'foge') { if (melhor < 0 || v > mv) { melhor = d; mv = v; } }
+        else { op++; if (d !== (C.dir + 2) % 4) lista.push(d); } }
+      if (C.est === 'ronda') melhor = lista.length ? lista[Math.floor(G.rnd() * lista.length)] : (op ? (C.dir + 2) % 4 : -1);
+      if (C.est === 'caca' && dc === 0) melhor = -1;
+      if (melhor >= 0) { C.dir = melhor; C.anda = true; C.prog = 0; }
+    }
+    if (C.anda) { C.prog += G.velCr * (C.est === 'caca' ? 1 : C.est === 'foge' ? 1.5 : .6) * dt / LD;
+      if (C.prog >= 1) { C.tx += DX[C.dir]; C.ty += DY[C.dir]; C.anda = false; C.prog = 0; } }
+    C.px = (C.tx + (C.anda ? DX[C.dir] * C.prog : 0)) * LD + 8; C.py = (C.ty + (C.anda ? DY[C.dir] * C.prog : 0)) * LD + 8;
+    if (C.est === 'caca') G.alerta = true;
+    if (C.est !== 'foge' && !imortal && Math.abs(C.px - P.px) + Math.abs(C.py - P.py) < 11) { C.pegou = true; morre(A, 'pego'); }
+  }
+  A.pontos = G.pts;
+}
+
+// ---------- desenho ----------
+function desenhaJogo(A, rel) {
+  var c = A.c, P = G.p, i, C, q; c.imageSmoothingEnabled = false;
+  var lw = G.gw * LD, lh = G.gh * LD;
+  var camx = lw <= W ? -((W - lw) >> 1) : Math.round(lim(P.px - W / 2, 0, lw - W));
+  var camy = lh <= VH ? -((VH - lh) >> 1) : Math.round(lim(P.py - VH / 2, 0, lh - VH));
+  var ox = -camx, oy = TETO - camy, jx = Math.round(P.px) + ox, jy = Math.round(P.py) + oy;
+  var R = raio(), R0 = R;
+  if (G.flash > 0) R += 44 * (G.flash / .45);
+  if (G.intro > 0) R *= 1 - lim(G.intro / .7, 0, 1) * .85;
+  if (G.fimT > 0 || G.fim) R *= lim(G.fimT / 1.1, 0, 1) * (G.causa === 'pego' ? .6 : 1);
+  var rr = 2 * Math.round((R + Math.sin(G.t * 13) + Math.sin(G.t * 7.3) * .8) / 2);
+  c.fillStyle = BREU; c.fillRect(0, TETO, W, H - TETO);
+  c.save(); c.beginPath(); c.rect(0, TETO, W, VH); c.clip();
+  c.drawImage(mapa, ox, oy);
+  for (i = 0; i < G.br.length; i++) { var b = G.br[i], bx = b.tx * LD + 8 + ox, by = b.ty * LD + 8 + oy; if (bx < -8 || by < 0 || bx > W + 8 || by > H) continue;
+    if (b.peq) c.drawImage(SPR.brasinha[Math.floor(G.t * 7 + i) % 2], bx - 2, by - 1); else c.drawImage(SPR.brasa[Math.floor(G.t * 8 + i * 1.7) % 3], bx - 4, by - 5); }
+  for (i = 0; i < G.cr.length; i++) { C = G.cr[i]; var cx = Math.round(C.px) + ox, cy = Math.round(C.py) + oy; if (cx < -16 || cy < 0 || cx > W + 16 || cy > H + 16) continue;
+    if (C.est === 'cinza') c.drawImage(SPR.monte, cx - 6 + (C.t < 1.5 ? Math.floor(G.t * 20) % 2 : 0), cy + 1);
+    else { if (C.est === 'foge') c.globalAlpha = .6; c.drawImage(SPR.cria[Math.floor(G.t * 5 + i) % 2], cx - 7, cy - 10 + (Math.floor(G.t * 3 + i) % 2)); c.globalAlpha = 1; } }
+  if (!(G.fim && G.causa === 'pego')) c.drawImage(SPR.jog[P.dir][P.anda ? Math.floor(G.t * 9) % 2 : 0], jx - 6, jy - 12);
+  // calor da luz
+  if (rr >= 8) { c.fillStyle = 'rgba(255,138,42,.05)'; c.beginPath(); c.arc(jx, jy - 4, rr * .9, 0, 6.2832); c.fill(); c.beginPath(); c.arc(jx, jy - 4, rr * .5, 0, 6.2832); c.fill(); }
+  // escuro: fuligem (o que já foi visto) + furo da luz
+  var e = esc.getContext('2d'); e.imageSmoothingEnabled = false;
+  e.globalCompositeOperation = 'source-over'; e.fillStyle = BREU; e.fillRect(0, 0, W, VH); e.drawImage(mem, ox, -camy);
+  if (rr >= 8) { e.globalCompositeOperation = 'destination-out'; e.drawImage(mascara(Math.min(rr, 140)), jx - Math.min(rr, 140), jy - 4 - TETO - Math.min(rr, 140)); e.globalCompositeOperation = 'source-over'; }
+  c.drawImage(esc, 0, TETO);
+  // por cima do escuro: brasas ao longe, olhos, fagulhas
+  for (i = 0; i < G.br.length; i++) { b = G.br[i]; if (b.peq) continue; q = Math.hypot(b.tx * LD + 8 - P.px, b.ty * LD + 8 - P.py);
+    if (q > R - 4 && q < R0 + 80 && Math.floor(G.t * 6 + i * 2.3) % 3) { c.fillStyle = q < R0 + 40 ? PAL.b : PAL.a; c.fillRect(b.tx * LD + 8 + ox, b.ty * LD + 9 + oy, 1, 1); } }
+  for (i = 0; i < G.cr.length; i++) { C = G.cr[i]; if (C.est === 'cinza') continue; q = Math.hypot(C.px - P.px, C.py - P.py);
+    if (q < R0 + 38 && (G.t * 1.3 + i * .37) % 1 > .08) { cx = Math.round(C.px) + ox; cy = Math.round(C.py) + oy + (Math.floor(G.t * 3 + i) % 2);
+      c.fillStyle = q > R ? (q > R0 + 20 ? PAL.b : PAL.c) : PAL.d; c.fillRect(cx - 3, cy - 6, 2, 2); c.fillRect(cx + 2, cy - 6, 2, 2);
+      if (q <= R0 + 20) { c.fillStyle = PAL.e; c.fillRect(cx - 3, cy - 5, 1, 1); c.fillRect(cx + 3, cy - 5, 1, 1); } } }
+  for (i = 0; i < G.part.length; i++) { var f = G.part[i]; if (f.t < f.t0 * .3 && Math.floor(G.t * 30) % 2) continue; c.fillStyle = f.cor; c.fillRect(Math.round(f.x) + ox, Math.round(f.y) + oy, 1, 1); }
+  if (G.flash > 0) { c.strokeStyle = 'rgba(255,210,122,' + (G.flash / .45 * .5).toFixed(2) + ')'; c.lineWidth = 2; c.beginPath(); c.arc(jx, jy - 4, 88 * (1 - G.flash / .45) + 6, 0, 6.2832); c.stroke(); }
+  c.restore();
+  for (i = 0; i < G.pop.length; i++) { var o = G.pop[i]; A.txt(o.s, Math.round(o.x) + ox, Math.round(o.y) + oy, o.cor, 8, 'center'); }
+  // rodapé: luz, andar, vigia, brasas
+  var yb = H - RODAPE; c.fillStyle = '#07080c'; c.fillRect(0, yb, W, RODAPE); c.fillStyle = PAL[2]; c.fillRect(0, yb, W, 1);
+  c.drawImage(SPR.brasa[Math.floor(G.t * 8) % 3], 2, yb + 2);
+  var fraca = G.luz < 22, pisca = Math.floor(G.t * 6) % 2;
+  c.fillStyle = PAL[2]; c.fillRect(13, yb + 4, 72, 5); c.fillStyle = fraca ? (pisca ? PAL.e : PAL.b) : G.luz > 50 ? PAL.d : PAL.c; c.fillRect(13, yb + 4, Math.round(72 * G.luz / 100), 5);
+  c.fillStyle = PAL[0]; c.fillRect(13 + Math.round(72 * .16), yb + 4, 1, 5);
+  A.txt(T[2] + ' ' + G.andar, W / 2, yb + 7, PAL[6], 9, 'center');
+  var al = G.alerta && !G.fim; c.fillStyle = al ? (pisca ? PAL.d : PAL.c) : PAL[3];   // olho: alguma criatura te percebeu
+  c.fillRect(W - 76, yb + 5, 9, 3); c.fillRect(W - 74, yb + 4, 5, 5); c.fillStyle = al ? PAL.f : PAL[1]; c.fillRect(W - 73, yb + 5, 3, 3);
+  c.drawImage(SPR.brasa[0], W - 42, yb + 2); A.txt('× ' + G.brasas, W - 32, yb + 7, PAL.e, 9);
+  if (fraca && pisca && !G.fim && !G.pausa) A.txt(T[9], W / 2, TETO + 9, PAL.e, 9, 'center');
+  if (G.intro > 0 && !G.fim) {
+    A.txt(T[2] + ' ' + G.andar, W / 2 + 1, 97, PAL[0], 20, 'center'); A.txt(T[2] + ' ' + G.andar, W / 2, 96, PAL.d, 20, 'center');
+    if (G.andar > 1) A.txt('+' + (100 + 10 * (G.andar - 1)) + (G.bonus ? '   ' + T[8] + ' +' + G.bonus : ''), W / 2, 116, PAL.e, 9, 'center');
+  }
+  if (G.fim) {   // o quadro de fim de jogo é da base; aqui vai o resumo
+    c.fillStyle = 'rgba(7,6,26,.78)'; c.fillRect(0, 170, W, 52);
+    A.txt(G.causa === 'pego' ? T[5] : T[4], W / 2, 182, PAL.d, 11, 'center');
+    A.txt(T[2] + ' ' + G.andar + '   ·   ' + T[7] + ' ' + G.brasas, W / 2, 197, '#ffffff', 9, 'center');
+    if (A.pontos > G.recAntes && rel % .6 < .42) A.txt(T[1], W / 2, 212, '#4be3d0', 12, 'center');
+  } else if (G.pausa) { c.fillStyle = 'rgba(5,6,9,.72)'; c.fillRect(0, TETO, W, H); A.txt(T[0], W / 2 + 2, 112, PAL[0], 24, 'center'); A.txt(T[0], W / 2, 110, PAL.d, 24, 'center'); if (rel % 1 < .6) A.txt('B', W / 2, 136, PAL.e, 12, 'center'); }
+}
+
+function novaSemente() { return semFixa !== null ? semFixa : ((Date.now() & 0xffffff) * 251 + Math.floor(Math.random() * 1e6)) >>> 0; }
+var AR = Arcade({ id: 'lanterna', nome: 'Lanterna', cor: '#ff9a2e',
+  capa: function (A, t) {   // uma faixa de escuro: o andarilho com sua luz e dois pares de olhos
+    var c = A.c, x = 40 + (t * 26) % 240, r = 2 * Math.round((24 + Math.sin(t * 13)) / 2), i; c.imageSmoothingEnabled = false;
+    c.fillStyle = BREU; c.fillRect(0, 100, A.W, 36);
+    c.save(); c.beginPath(); c.rect(0, 100, A.W, 36); c.clip();
+    for (i = 0; i < 20; i++) c.drawImage(LAD, (i * 7 % 4) * 16, 0, 16, 16, i * 16, 116, 16, 16);
+    for (i = 0; i < 20; i++) c.drawImage(LAD, 96, 0, 16, 16, i * 16, 100, 16, 16);
+    c.drawImage(SPR.brasa[Math.floor(t * 8) % 3], 268, 121); c.drawImage(SPR.jog[1][Math.floor(t * 9) % 2], Math.round(x) - 6, 114);
+    var e = esc.getContext('2d'); e.globalCompositeOperation = 'source-over'; e.fillStyle = BREU; e.fillRect(0, 0, A.W, 36);
+    e.globalCompositeOperation = 'destination-out'; e.drawImage(mascara(r), Math.round(x) - r, 20 - r); e.globalCompositeOperation = 'source-over';
+    c.drawImage(esc, 0, 0, A.W, 36, 0, 100, A.W, 36);
+    for (i = 0; i < 2; i++) { var ex = (x + 70 + i * 120) % 300 + 10; if ((t * 1.1 + i * .4) % 1 > .1 && Math.abs(ex - x) > r) { c.fillStyle = PAL.c; c.fillRect(Math.round(ex), 120, 2, 2); c.fillRect(Math.round(ex) + 5, 120, 2, 2); } }
+    if (Math.floor(t * 6) % 3 && Math.abs(272 - x) > r) { c.fillStyle = PAL.b; c.fillRect(272, 126, 1, 1); }
+    c.restore();
+    A.txt('A · ' + T[6] + '     B · ' + T[0], A.W / 2, 193, '#8f88c2', 8, 'center'); },
+  inicia: function (A) { teclaP = false; novoJogo(A, novaSemente()); },
+  passo: function (A, dt) {
+    var a = A.apertou('A');
+    if (A.apertou('B') || teclaP) G.pausa = !G.pausa; teclaP = false;
+    if (G.pausa || G.fim) return;
+    acumulado += dt; var k = 0;
+    while (acumulado >= PASSO && k < 4 && !G.fim) { tique(A, A.tec, a); a = false; acumulado -= PASSO; k++; }
+    if (k === 4) acumulado = 0;
+  },
+  desenha: function (A, t) { desenhaJogo(A, t); } });
+
+// Teste de fumaça: roda partidas aceleradas sem esperar o relógio. No console:
+//   Lanterna.simula(20000, 7)                   -> 20 mil quadros com entradas sorteadas, a partir da semente 7
+//   Lanterna.simula(60000, 7, { bot: true })    -> um piloto simples: busca brasa quando a luz cai, senão vai à escada; clarão no aperto
+//   Lanterna.simula(90000, 7, { bot: true, imortal: true })  -> a luz não apaga e ninguém pega, para descer fundo
+//   Lanterna.estado()                           -> resumo da partida que está na tela
+function piloto(tec) {
+  var P = G.p, gw = G.gw, i, d, alvo = G.esc.ty * gw + G.esc.tx, perto = 1e9;
+  var x = P.anda ? P.tx + DX[P.dir] : P.tx, y = P.anda ? P.ty + DY[P.dir] : P.ty;
+  for (i = 0; i < G.br.length; i++) { var k = G.br[i].ty * gw + G.br[i].tx, v = G.dm[k]; if (v >= 0 && v < perto && (G.luz < 60 || v <= 5)) { perto = v; alvo = k; } }
+  if (alvo !== G.botAlvo) { G.botAlvo = alvo; distancias(alvo % gw, Math.floor(alvo / gw), G.botDm); }
+  var m = -1, mv = G.botDm[y * gw + x];
+  for (d = 0; d < 4; d++) if (livre(x + DX[d], y + DY[d])) { v = G.botDm[(y + DY[d]) * gw + x + DX[d]]; if (v >= 0 && v < mv) { mv = v; m = d; } }
+  tec.cima = tec.dir = tec.baixo = tec.esq = false; if (m >= 0) tec[NOME[m]] = true;
+  for (i = 0; i < G.cr.length; i++) { var C = G.cr[i]; if (C.est === 'caca' && G.luz > 30 && Math.hypot(C.px - P.px, C.py - P.py) < 30) return true; }
+  return false;
+}
+window.Lanterna = {
+  estado: function () { if (!G) return null; var P = G.p; return { semente: G.semente, andar: G.andar, luz: Math.round(G.luz), pontos: G.pts, brasas: G.brasas, tx: P.tx, ty: P.ty, dir: P.dir, escada: [G.esc.tx, G.esc.ty], tamanho: [G.gw, G.gh],
+    criaturas: G.cr.map(function (C) { return C.est + '@' + C.tx + ',' + C.ty; }), brasasNoAndar: G.br.length, pausa: G.pausa, fim: G.fim, causa: G.causa, n: G.n }; },
+  jogo: function () { return G; },
+  simula: function (quadros, semente, op) {
+    op = op || {}; var ri = mulberry((semente || 1) ^ 0x51ed270b), acabou = false, tec = {}, a = false, i, j;
+    var F = { W: W, H: H, c: AR.c, tec: tec, pontos: 0, vidas: 0, t: AR.t, txt: AR.txt, apertou: function () { return false; }, fim: function () { acabou = true; } };
+    var r = { quadros: 0, partidas: 1, andarMax: 0, pontosMax: 0, pegos: 0, apagou: 0, criaMax: 0, brMax: 0, partMax: 0, ladrilhosMax: 0, assinatura: 0 }, soma = {};
+    function junta() { for (var k in G.n) soma[k] = (soma[k] || 0) + G.n[k]; }
+    imortal = !!op.imortal; novoJogo(F, semente || 1);
+    try {
+      for (i = 0; i < quadros; i++) {
+        if (op.bot) a = piloto(tec);
+        else { if (i % 14 === 0) { var q = ri(); tec.esq = q < .25; tec.dir = q >= .25 && q < .5; tec.baixo = q >= .5 && q < .75; tec.cima = q >= .75; } a = ri() < .01; }
+        tec.A = a; tique(F, tec, a); r.quadros++;
+        var P = G.p; if (isNaN(P.px) || isNaN(P.py) || isNaN(G.luz) || isNaN(F.pontos)) throw new Error('NaN no quadro ' + i);
+        if (!livre(P.tx, P.ty)) throw new Error('jogador dentro da parede no quadro ' + i);
+        for (j = 0; j < G.cr.length; j++) if (!livre(G.cr[j].tx, G.cr[j].ty) || isNaN(G.cr[j].px)) throw new Error('criatura fora do caminho no quadro ' + i);
+        r.andarMax = Math.max(r.andarMax, G.andar); r.pontosMax = Math.max(r.pontosMax, F.pontos); r.criaMax = Math.max(r.criaMax, G.cr.length); r.brMax = Math.max(r.brMax, G.br.length);
+        r.partMax = Math.max(r.partMax, G.part.length + G.pop.length); r.ladrilhosMax = Math.max(r.ladrilhosMax, G.gw * G.gh);
+        var sc = 0; for (j = 0; j < G.cr.length; j++) sc += Math.round(G.cr[j].px) + Math.round(G.cr[j].py) * 3;
+        r.assinatura = (r.assinatura * 31 + F.pontos + Math.round(P.px * 8) + Math.round(P.py) + Math.round(G.luz * 16) + G.br.length * 3 + sc) % 2147483647;
+        if (op.desenha && i % op.desenha === 0) desenhaJogo(F, i / 60);
+        if (acabou) { if (G.causa === 'pego') r.pegos++; else r.apagou++; junta(); r.partidas++; acabou = false; novoJogo(F, (semente || 1) + r.partidas); }
+      }
+      junta(); for (var k in soma) r[k] = soma[k];
+    } finally { imortal = false; }
+    return r;
+  } };
+</script>
+</html>

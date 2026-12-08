@@ -57,6 +57,9 @@ button { font: inherit; color: inherit; }
 .jogos { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.2cqh; }
 .jogos button { display: flex; align-items: baseline; gap: 2.5cqh; width: 100%; background: none; border: 0; padding: .4cqh 1cqh; cursor: pointer; font: 700 min(5.6cqh, 5.4cqw)/1.1 var(--f-pixel); color: var(--laranja); text-shadow: inherit; text-transform: uppercase; text-align: left; letter-spacing: .05em; }
 .jogos button i { font-style: normal; visibility: hidden; }
+.menu .meio { gap: 1.6cqh; } .jogos li[hidden] { display: none; }
+.seta { background: none; border: 0; padding: .2cqh 6cqh; cursor: pointer; font: 700 min(5cqh, 5cqw)/1 var(--f-pixel); color: var(--amarelo); text-shadow: inherit; }
+.seta:hover, .seta:focus-visible { color: #fff; } .seta.fim { opacity: .3; }
 .jogos button.on { color: #ffe08a; } .jogos button.on i { visibility: visible; animation: cursor .8s steps(2) infinite; }
 @keyframes cursor { 50% { opacity: 0; } }
 .menu .pe { width: 100%; display: flex; justify-content: space-between; align-items: flex-end; font-size: 4.2cqh; color: var(--amarelo); }
@@ -118,7 +121,7 @@ button { font: inherit; color: inherit; }
       <div class="menu" id="menu">
         <div class="topo"><span>1UP</span><span>2UP</span></div>
         <div class="rec"><span data-t="rec"></span><b id="rec">0000000</b></div>
-        <div class="meio"><h1 data-t="escolha"></h1><ul class="jogos" id="jogos"></ul></div>
+        <div class="meio"><h1 data-t="escolha"></h1><button type="button" class="seta" id="sobe" aria-label="▲">▲</button><ul class="jogos" id="jogos"></ul><button type="button" class="seta" id="desce" aria-label="▼">▼</button></div>
         <div class="pe"><span class="carimbo" id="tipo"><span></span></span><span data-t="livre"></span></div>
       </div>
     </div>
@@ -166,6 +169,16 @@ var JOGOS = [
   { id: 'chapeuzinho', n: CH[lg] || CH.pt, tp: 'mini', url: 'https://itch.io/embed-upload/20855898?color=07061a' },
   { id: 'flight', n: 'Flight Blaster', tp: 'mini', url: 'arcade-flight.html', local: true },
   { id: 'ski', n: 'Ski', tp: 'mini', url: 'arcade-ski.html', local: true },
+  { id: 'ritmo', n: 'Orbit 138 Ao Vivo', tp: 'mini', url: 'arcade-ritmo.html', local: true },
+  { id: 'arena', n: 'Specimens Arena', tp: 'mini', url: 'arcade-arena.html', local: true },
+  { id: 'lanterna', n: 'Lanterna', tp: 'mini', url: 'arcade-lanterna.html', local: true },
+  { id: 'selva', n: 'Selva', tp: 'mini', url: 'arcade-selva.html', local: true },
+  { id: 'estrada', n: 'Estrada', tp: 'mini', url: 'arcade-estrada.html', local: true },
+  { id: 'rebate', n: 'Rebate', tp: 'mini', url: 'arcade-rebate.html', local: true },
+  { id: 'travessia', n: 'Travessia', tp: 'mini', url: 'arcade-travessia.html', local: true },
+  { id: 'cobrinha', n: 'Cobrinha', tp: 'mini', url: 'arcade-cobrinha.html', local: true },
+  { id: 'pesca', n: 'Pescaria', tp: 'mini', url: 'arcade-pesca.html', local: true },
+  { id: 'pinball', n: 'Pinball', tp: 'mini', url: 'arcade-pinball.html', local: true },
   { id: 'empilha', n: 'Blocos', tp: 'mini', url: 'arcade-empilha.html', local: true },
   { id: 'bosque', n: 'ComeCome', tp: 'mini', url: 'arcade-bosque.html', local: true },
   { id: 'enxame', n: 'Enxame', tp: 'mini', url: 'arcade-enxame.html', local: true } ];
@@ -177,9 +190,12 @@ function rotulos() {
   ba.firstChild.textContent = !quadro ? t.jogar : local() ? 'A' : t.reini; bb.classList.toggle('fraco', !local());
   Q('#dica').textContent = !quadro ? t.d_menu : local() ? t.d_local : t.d_jogo;
 }
+var PAG = 5, ini = 0;   // a tela mostra PAG jogos por vez; as setas ▲ ▼ rolam a lista
 function escolhe(i) {
   sel = (i + JOGOS.length) % JOGOS.length; var j = JOGOS[sel], r = null;
-  itens.forEach(function (b, k) { b.classList.toggle('on', k === sel); });
+  if (sel < ini) ini = sel; if (sel >= ini + PAG) ini = sel - PAG + 1;
+  itens.forEach(function (b, k) { b.classList.toggle('on', k === sel); b.parentNode.hidden = k < ini || k >= ini + PAG; });
+  Q('#sobe').classList.toggle('fim', ini === 0); Q('#desce').classList.toggle('fim', ini + PAG >= JOGOS.length);
   if (j.local) try { r = +localStorage.getItem('acali_rec_' + j.id) || 0; } catch (e) { r = 0; }
   Q('#rec').textContent = r === null ? '-------' : ('0000000' + r).slice(-7);
   Q('#tipo').className = 'carimbo c-' + j.tp; Q('#tipo').firstChild.textContent = t['tp_' + j.tp];
@@ -192,6 +208,10 @@ JOGOS.forEach(function (j, i) {
   b.addEventListener('focus', function () { escolhe(i); });
   li.appendChild(b); Q('#jogos').appendChild(li); itens.push(b);
 });
+
+Q('#sobe').addEventListener('click', function () { escolhe(sel - 1); });
+Q('#desce').addEventListener('click', function () { escolhe(sel + 1); });
+if (JOGOS.length <= PAG) { Q('#sobe').hidden = true; Q('#desce').hidden = true; }
 
 function joga(i) {
   var j = JOGOS[i]; if (!j) return; sai();

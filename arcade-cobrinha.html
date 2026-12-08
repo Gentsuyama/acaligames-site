@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Cobrinha · AcaliGames Arcade</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap">
+<style>html, body { height: 100%; margin: 0; background: #000; overflow: hidden; } body { display: grid; place-items: center; } canvas { image-rendering: pixelated; touch-action: none; display: block; }</style>
+<body>
+<script src="arcade.js"></script>
+<script>
+'use strict';
+// COBRINHA: a cobra anda sozinha pelo quintal; as 4 direções viram (guarda até 2 comandos para curvas rápidas e nunca
+// inverte sobre si), A é a arrancada (anda 2x enquanto houver fôlego, e os pontos valem em dobro), B (ou P) pausa.
+// Comer cresce; bater na parede ou em si mesma acaba a partida (há um instante de tolerância para virar no último momento).
+// Ideias próprias: a cada fase cumprida abre uma TOCA; a cobra entra por ela e sai em outro quintal (paredes sorteadas
+// pela semente, portais nas bordas em alguns, mais rápido), de PELE NOVA, desenrolando o corpo de dentro do buraco.
+// A fruta dourada faz a cobra trocar de pele: ela encolhe e a pele velha fica no chão, e passar por cima rende pontos.
+// O rato foge da cobra e, se ninguém o incomoda, vai roubar a fruta. Morango vale mais quanto antes for comido.
+// Para repetir uma partida: arcade-cobrinha.html?semente=1234
+var W = 320, H = 240, TETO = 13, PASSO = 1 / 60, CEL = 12, COLS = 26, ROWS = 17, OX = 4, OY = 17, FW = COLS * CEL, FH = ROWS * CEL, SX = 2, SY = 8;
+var DX = [1, 0, -1, 0], DY = [0, 1, 0, -1], NOMEDIR = { dir: 0, baixo: 1, esq: 2, cima: 3 };   // 0 direita, 1 baixo, 2 esquerda, 3 cima
+// textos: 0 pausa, 1 novo recorde, 2 fase, 3 arrancada, 4 combo, 5 toca aberta, 6 portais, 7 mais rápido, 8 rato, 9 trocou de pele,
+// 10 bateu na parede, 11 mordeu o rabo, 12 tamanho, 13 frutas, 14 o rato levou
+var TX = {
+  pt: ['PAUSA', 'NOVO RECORDE!', 'FASE', 'ARRANCADA', 'COMBO', 'TOCA ABERTA!', 'PORTAIS!', 'MAIS RÁPIDO!', 'RATO!', 'TROCOU DE PELE!', 'BATEU NA PAREDE', 'MORDEU O RABO', 'TAMANHO', 'FRUTAS', 'O RATO LEVOU!'],
+  en: ['PAUSED', 'NEW HI-SCORE!', 'STAGE', 'DASH', 'COMBO', 'BURROW OPEN!', 'PORTALS!', 'FASTER!', 'MOUSE!', 'SHED SKIN!', 'HIT THE WALL', 'BIT YOUR TAIL', 'LENGTH', 'FRUIT', 'THE MOUSE TOOK IT!'],
+  zh: ['暂停', '新纪录！', '关卡', '冲刺', '连击', '洞口开了！', '传送门！', '更快了！', '老鼠！', '蜕皮了！', '撞墙了', '咬到尾巴了', '长度', '水果', '被老鼠叼走了！'],
+  es: ['PAUSA', '¡NUEVO RÉCORD!', 'FASE', 'ACELERÓN', 'COMBO', '¡MADRIGUERA ABIERTA!', '¡PORTALES!', '¡MÁS RÁPIDO!', '¡RATÓN!', '¡MUDÓ DE PIEL!', 'CHOCASTE CON LA PARED', 'TE MORDISTE LA COLA', 'TAMAÑO', 'FRUTAS', '¡SE LA LLEVÓ EL RATÓN!'],
+  de: ['PAUSE', 'NEUER REKORD!', 'STUFE', 'SPURT', 'KOMBO', 'BAU OFFEN!', 'PORTALE!', 'SCHNELLER!', 'MAUS!', 'GEHÄUTET!', 'GEGEN DIE WAND', 'IN DEN SCHWANZ GEBISSEN', 'LÄNGE', 'FRÜCHTE', 'DIE MAUS WAR SCHNELLER!'],
+  th: ['หยุดชั่วคราว', 'สถิติใหม่!', 'ด่าน', 'พุ่งตัว', 'คอมโบ', 'โพรงเปิดแล้ว!', 'ประตูวาร์ป!', 'เร็วขึ้น!', 'หนู!', 'ลอกคราบ!', 'ชนกำแพง', 'กัดหางตัวเอง', 'ความยาว', 'ผลไม้', 'หนูคาบไปแล้ว!'],
+  fr: ['PAUSE', 'NOUVEAU RECORD !', 'NIVEAU', 'SPRINT', 'COMBO', 'TERRIER OUVERT !', 'PORTAILS !', 'PLUS VITE !', 'SOURIS !', 'MUE !', 'MUR PERCUTÉ', 'QUEUE MORDUE', 'TAILLE', 'FRUITS', 'LA SOURIS L’A PRIS !'],
+  ru: ['ПАУЗА', 'НОВЫЙ РЕКОРД!', 'УРОВЕНЬ', 'РЫВОК', 'КОМБО', 'НОРА ОТКРЫТА!', 'ПОРТАЛЫ!', 'БЫСТРЕЕ!', 'МЫШЬ!', 'СМЕНА КОЖИ!', 'ВРЕЗАЛСЯ В СТЕНУ', 'УКУСИЛ СВОЙ ХВОСТ', 'ДЛИНА', 'ФРУКТЫ', 'МЫШЬ УТАЩИЛА!'],
+  it: ['PAUSA', 'NUOVO RECORD!', 'LIVELLO', 'SCATTO', 'COMBO', 'TANA APERTA!', 'PORTALI!', 'PIÙ VELOCE!', 'TOPO!', 'MUTA!', 'CONTRO IL MURO', 'TI SEI MORSO LA CODA', 'LUNGHEZZA', 'FRUTTI', 'L’HA PRESO IL TOPO!'],
+  ja: ['ポーズ', 'ハイスコア更新！', 'ステージ', 'ダッシュ', 'コンボ', '巣穴が開いた！', 'ワープ出現！', 'スピードアップ！', 'ネズミだ！', '脱皮した！', '壁にぶつかった', 'しっぽをかんだ', '長さ', 'フルーツ', 'ネズミに取られた！'] };
+var lg = 'pt';
+try { var g0 = localStorage.getItem('acali_idioma'); if (g0 && TX[g0]) lg = g0; else { var p0 = String(navigator.language || 'pt').slice(0, 2).toLowerCase(); if (TX[p0]) lg = p0; } } catch (e) {}
+var T = TX[lg];
+
+// quintais (um por fase, em rodízio): chão a/b em xadrez, enfeites, muro (topo, luz, sombra) e a pele da cobra naquele quintal
+var TEMAS = [
+  { a: '#62b04a', b: '#5aa844', det: '#7cc95a', det2: '#458f3a', flor: '#fff3a0', mt: '#9a9fae', ml: '#c9cfdb', md: '#5d6273', p: { c: '#ff7a3d', l: '#ffb46b', d: '#c9481f', o: '#4a1408', m: '#7a1f10' } },
+  { a: '#e6cf94', b: '#dec688', det: '#f4e3b0', det2: '#c4a86c', flor: '#ff9aa8', mt: '#a8703e', ml: '#cf9558', md: '#613c1f', p: { c: '#22b8a0', l: '#7be8cf', d: '#12806f', o: '#06302c', m: '#0d5c58' } },
+  { a: '#c4843f', b: '#bb7a38', det: '#e0a552', det2: '#97592a', flor: '#d9482b', mt: '#7b7486', ml: '#a9a2b6', md: '#474152', p: { c: '#6c7cff', l: '#aab4ff', d: '#3f48c4', o: '#151848', m: '#262c8a' } },
+  { a: '#2a4470', b: '#263d67', det: '#3f639a', det2: '#1b2d52', flor: '#9ff0ff', mt: '#6a55a0', ml: '#9a84d6', md: '#3a2c64', p: { c: '#b6e034', l: '#e6ff8a', d: '#7da017', o: '#1f2a05', m: '#56700c' } },
+  { a: '#e4edf8', b: '#d8e4f3', det: '#ffffff', det2: '#b7c8e0', flor: '#8fb4e0', mt: '#7cc2e6', ml: '#cdeeff', md: '#3e84b4', p: { c: '#f0458c', l: '#ff9cc4', d: '#b01e5e', o: '#3d0620', m: '#7a1040' } } ];
+
+// ---------- desenhos (matrizes de pixels; cada letra é uma cor da paleta ao lado) ----------
+var CABECA = [   // olhando para a direita; gira em código para as outras direções
+  '...ooooo....',
+  '..owwwccoo..',
+  '.ocwwwcccco.',
+  'occwwwccccco',
+  'occcccccccno',
+  'olllccccccco',
+  'olllccccccco',
+  'occcccccccno',
+  'occwwwccccco',
+  '.ocwwwcccco.',
+  '..owwwccoo..',
+  '...ooooo....'];
+var FRUTAS = [
+  { m: ['.....tf...', '....t.ff..', '..kkktkk..', '.kRRRRRRk.', 'kRwRRRRRqk', 'kRwRRRRRqk', 'kRRRRRRqqk', 'kRRRRRRqqk', '.kRRRqqqk.', '..kkkkkk..'],
+    p: { t: '#6b3d1c', f: '#3fae3a', k: '#5a0f14', R: '#e8342e', w: '#ffb3a8', q: '#a81b22' }, cor: ['#e8342e', '#ffb3a8', '#3fae3a'] },
+  { m: ['....ff....', '...kkkk...', '.kkOOOOkk.', '.kOwOOOOk.', 'kOwOOOOOqk', 'kOOOOOOOqk', 'kOOOOOOqqk', '.kOOOOqqk.', '.kkqqqqkk.', '...kkkk...'],
+    p: { f: '#3fae3a', k: '#6e2c06', O: '#ff9a1f', w: '#ffe0a0', q: '#d9680c' }, cor: ['#ff9a1f', '#ffe0a0', '#3fae3a'] },
+  { m: ['....t.....', '...ftf....', '.kkkkkkk..', 'kPwkPwkPk.', 'kPPkPPkPk.', '.kkPwkPk..', '.kPPPkPk..', '..kPwkk...', '..kPPk....', '...kk.....'],
+    p: { t: '#6b3d1c', f: '#3fae3a', k: '#2c0f47', P: '#9a4fe0', w: '#e2c2ff' }, cor: ['#9a4fe0', '#e2c2ff', '#3fae3a'] } ];
+var MORANGO = { m: ['..f.ff.f..', '...ffff...', '.kkMffMkk.', 'kMMMMMMMMk', 'kMyMMyMMqk', 'kMMMMMMyqk', '.kMyMMMqk.', '.kMMMyqqk.', '..kMMqqk..', '...kkkk...'],
+  p: { f: '#3fae3a', k: '#5c0a2c', M: '#ff3d7a', y: '#ffe98a', q: '#b8144e' }, cor: ['#ff3d7a', '#ffe98a', '#ffffff'] };
+var DOURADA = { m: ['....tt....', '....t.....', '...kkkk...', '..kGGGGk..', '..kGwGGk..', '.kGwGGGGk.', 'kGwGGGGGqk', 'kGGGGGGqqk', '.kGGGqqqk.', '..kkkkkk..'],
+  p: { t: '#6b3d1c', k: '#6b4a00', G: '#ffd23f', w: '#fff8c8', q: '#d99a10' }, cor: ['#ffd23f', '#fff8c8', '#ffffff'] };
+var RATO = [
+  ['............', '.......ee...', '......eEEe..', '...kkkkeekk.', '..kCCCCCCyCk', 'p.kCCCCCCCCn', 'pp.kccccccck', '.pppkkkkkkk.', '....p....p..', '............'],
+  ['............', '.......ee...', '......eEEe..', '...kkkkeekk.', '..kCCCCCCyCk', '.pkCCCCCCCCn', 'pp.kccccccck', 'p..kkkkkkkk.', '...p......p.', '............']];
+var PRATO = { e: '#5b5568', E: '#ff9ab0', k: '#2b2733', C: '#a59fb4', c: '#d6d1e0', y: '#111111', n: '#ff7d9c', p: '#ff9ab0' };
+
+// sorteio com semente (mulberry32): tudo o que decide a partida passa por G.rnd; o que é só enfeite usa rv
+function mulberry(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+var rv = mulberry(20261207);
+function ruido(a, b) { var h = Math.imul(a, 374761393) + Math.imul(b, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; }
+function cx(v) { return OX + v * CEL + 6; }
+function cy(v) { return OY + v * CEL + 6; }
+
+var G = null, acumulado = 0, teclaP = false, semFixa = null, imortal = false;
+try { var ms = /[?&]semente=(\d+)/.exec(location.search); if (ms) semFixa = +ms[1]; } catch (e) {}
+addEventListener('keydown', function (ev) { if (ev.code === 'KeyP' && !ev.repeat) teclaP = true; });
+var fundo = document.createElement('canvas'); fundo.width = W; fundo.height = H; var fc = fundo.getContext('2d');
+
+// ---------- fase: paredes internas e portais sorteados pela semente ----------
+var MOLDES = [
+  [[0, 0], [1, 0], [2, 0]], [[0, 0], [1, 0], [2, 0], [3, 0]], [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0]],
+  [[0, 0], [0, 1], [0, 2]], [[0, 0], [0, 1], [0, 2], [0, 3]],
+  [[0, 0], [1, 0], [2, 0], [0, 1], [0, 2]], [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2]], [[0, 2], [1, 2], [2, 2], [2, 1], [2, 0]],
+  [[0, 0], [1, 0], [0, 1], [1, 1]], [[0, 0], [1, 0], [2, 0], [1, 1], [1, 2]], [[1, 0], [0, 1], [1, 1], [2, 1], [1, 2]] ];
+function protegido(x, y) { return y >= SY - 1 && y <= SY + 1 && (x <= 9 || x >= COLS - 10); }   // corredor por onde a cobra sai da toca
+// um quintal vale se todo o chão está ligado e não há beco sem saída
+function valida(p) {
+  var livres = 0, ini = -1, i, x, y, v;
+  for (i = 0; i < p.length; i++) if (!p[i]) {
+    livres++; if (ini < 0) ini = i; x = i % COLS; y = (i - x) / COLS; v = 0;
+    if (x > 0 && !p[i - 1]) v++; if (x < COLS - 1 && !p[i + 1]) v++; if (y > 0 && !p[i - COLS]) v++; if (y < ROWS - 1 && !p[i + COLS]) v++;
+    if (v < 2) return false; }
+  var visto = new Uint8Array(p.length), pilha = [ini], n = 0; visto[ini] = 1;
+  while (pilha.length) {
+    i = pilha.pop(); n++; x = i % COLS; y = (i - x) / COLS;
+    if (x > 0 && !p[i - 1] && !visto[i - 1]) { visto[i - 1] = 1; pilha.push(i - 1); }
+    if (x < COLS - 1 && !p[i + 1] && !visto[i + 1]) { visto[i + 1] = 1; pilha.push(i + 1); }
+    if (y > 0 && !p[i - COLS] && !visto[i - COLS]) { visto[i - COLS] = 1; pilha.push(i - COLS); }
+    if (y < ROWS - 1 && !p[i + COLS] && !visto[i + COLS]) { visto[i + COLS] = 1; pilha.push(i + COLS); } }
+  return n === livres;
+}
+function geraFase() {
+  var r = G.rnd, k = G.fase, par = new Uint8Array(COLS * ROWS), i, j;
+  G.portH = []; G.portV = []; G.tema = (k - 1) % TEMAS.length;
+  if (k >= 2) {
+    var q = k === 2 ? 0 : Math.floor(r() * 4);   // 0 lados, 1 cima e baixo, 2 os dois, 3 nenhum
+    if (q === 0 || q === 2) { G.portH.push(2 + Math.floor(r() * (ROWS - 4))); if (k >= 6 && r() < .5) { var o = 2 + Math.floor(r() * (ROWS - 4)); if (G.portH.indexOf(o) < 0) G.portH.push(o); } }
+    if (q === 1 || q === 2) G.portV.push(3 + Math.floor(r() * (COLS - 6)));
+  }
+  var pares = k < 2 ? 0 : Math.min(1 + Math.floor(k * .8), 8), postos = 0, tent = 0;
+  while (postos < pares && tent < pares * 14) {
+    tent++; var m = MOLDES[Math.floor(r() * MOLDES.length)], x0 = 1 + Math.floor(r() * 12), y0 = 1 + Math.floor(r() * (ROWS - 2)), ok = true, copia = par.slice();
+    for (j = 0; j < m.length && ok; j++) { var x = x0 + m[j][0], y = y0 + m[j][1]; if (x < 1 || x > COLS - 2 || y < 1 || y > ROWS - 2 || protegido(x, y)) ok = false; else { par[y * COLS + x] = 1; par[y * COLS + COLS - 1 - x] = 1; } }
+    if (ok && valida(par)) postos++; else par = copia;
+  }
+  G.par = par; G.nPar = 0; for (i = 0; i < par.length; i++) G.nPar += par[i];
+}
+function naCobra(x, y) { var B = G.s.corpo, i; for (i = 0; i < B.length; i++) if (B[i].x === x && B[i].y === y) return true; return false; }
+function temPele(x, y) { for (var i = 0; i < G.peles.length; i++) if (G.peles[i].x === x && G.peles[i].y === y) return true; return false; }
+function ocupado(x, y) {
+  if (G.par[y * COLS + x] || naCobra(x, y) || (x === SX && y === SY)) return true;
+  if (G.fruta && G.fruta.x === x && G.fruta.y === y) return true; if (G.esp && G.esp.x === x && G.esp.y === y) return true;
+  if (G.rato && G.rato.x === x && G.rato.y === y) return true; if (G.toca && G.toca.x === x && G.toca.y === y) return true;
+  return temPele(x, y);
+}
+// uma casa vazia a pelo menos dmin casas da cabeça (ou qualquer vazia, se não houver; ou null com o quintal cheio)
+function livre(dmin) {
+  var h = G.s.corpo[0], i, x, y;
+  for (i = 0; i < 50; i++) { x = Math.floor(G.rnd() * COLS); y = Math.floor(G.rnd() * ROWS); if (!ocupado(x, y) && Math.abs(x - h.x) + Math.abs(y - h.y) >= dmin) return { x: x, y: y }; }
+  var ini = Math.floor(G.rnd() * COLS * ROWS);
+  for (i = 0; i < COLS * ROWS; i++) { var c = (ini + i) % (COLS * ROWS); x = c % COLS; y = (c - x) / COLS; if (!ocupado(x, y)) return { x: x, y: y }; }
+  return null;
+}
+function novaFruta() { var p = livre(3); G.fruta = p ? { x: p.x, y: p.y, tp: Math.floor(G.rnd() * FRUTAS.length) } : null; }
+function aviso(s) { G.aviso = s; G.avisoT = 100; }
+
+function iniciaFase(A, comp) {
+  var S = G.s;
+  G.fase++; geraFase();
+  S.corpo = [{ x: SX, y: SY, d: 0, w: false }]; S.dir = 0; S.fila = []; S.cresce = comp - 1; S.mov = 0; S.f = 1; S.raboMoveu = false; S.fantasma = null; S.graca = 0; S.parado = false; S.dash = false;
+  G.itv = Math.max(5.5, 9.5 - .5 * G.fase); G.cota = Math.min(5 + G.fase, 10); G.janela = Math.max(210, 310 - 10 * G.fase); G.comidas = 0;
+  G.esp = null; G.rato = null; G.peles = []; G.toca = null; G.sugados = 0; G.fruta = null; novaFruta();
+  G.proxEsp = 3 + Math.floor(G.rnd() * 3); G.proxRato = 500 + Math.floor(G.rnd() * 600);
+  G.estado = 'espera'; G.espera = 50; G.sujo = true; G.faseMax = Math.max(G.faseMax, G.fase);
+  aviso(T[2] + ' ' + G.fase + (G.portH.length || G.portV.length ? '  ·  ' + T[6] : G.fase > 1 ? '  ·  ' + T[7] : ''));
+}
+function novoJogo(A, semente) {
+  var rec = 0; try { rec = +localStorage.getItem('acali_rec_cobrinha') || 0; } catch (e) {}
+  G = { semente: semente >>> 0, rnd: mulberry(semente >>> 0), t: 0, fase: 0, faseMax: 0, s: { stam: 1, trava: false }, part: [], pop: [], aviso: '', avisoT: 0, tremor: 0,
+    combo: 0, comboT: 0, fim: false, causa: '', pausa: false, recAntes: rec, morreT: 0, comp: 4,
+    n: { frutas: 0, especiais: 0, ouros: 0, ratos: 0, roubos: 0, peles: 0, portais: 0, tocas: 0, gracas: 0, parede: 0, rabo: 0, comboMax: 0, compMax: 0 } };
+  A.vidas = 0; A.pontos = 0; acumulado = 0; iniciaFase(A, 4);
+}
+
+// ---------- efeitos ----------
+function estoura(x, y, cores, n, forca) {
+  for (var i = 0; i < n && G.part.length < 140; i++) { var a = rv() * 6.283, v = (.4 + rv() * 1.2) * (forca || 1); G.part.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, dur: 16 + rv() * 16, cor: cores[Math.floor(rv() * cores.length)], tam: rv() < .4 ? 2 : 1 }); }
+}
+function sobe(x, y, s, cor) { if (G.pop.length >= 12) G.pop.shift(); G.pop.push({ x: x, y: y, s: s, cor: cor, t: 0 }); }
+function ganha(A, v, x, y, cor, puro) {
+  var m = puro ? 1 : Math.min(Math.max(G.combo, 1), 5) * (G.s.dash ? 2 : 1); A.pontos += v * m;
+  sobe(cx(x), cy(y) - 8, '+' + v * m, cor);
+}
+function engata() { if (G.comboT > 0) G.combo++; else G.combo = 1; G.comboT = G.janela; if (G.combo > G.n.comboMax) G.n.comboMax = G.combo; }
+
+// ---------- regras ----------
+function vira(d) {
+  if (!G || (G.estado !== 'jogo' && G.estado !== 'espera')) return;
+  var S = G.s, u = S.fila.length ? S.fila[S.fila.length - 1] : S.dir;
+  if (d === u || d === (u + 2) % 4 || S.fila.length >= 2) return;
+  S.fila.push(d);
+}
+// o que há na casa vizinha na direção d: '' livre, 'parede' ou 'rabo'; devolve também a casa (com a volta pelo portal)
+function olha(d) {
+  var S = G.s, B = S.corpo, h = B[0], nx = h.x + DX[d], ny = h.y + DY[d], w = false, i;
+  if (nx < 0 || nx >= COLS) { if (G.portH.indexOf(ny) >= 0) { nx = (nx + COLS) % COLS; w = true; } else return { fatal: 'parede' }; }
+  else if (ny < 0 || ny >= ROWS) { if (G.portV.indexOf(nx) >= 0) { ny = (ny + ROWS) % ROWS; w = true; } else return { fatal: 'parede' }; }
+  if (G.par[ny * COLS + nx]) return { fatal: 'parede' };
+  for (i = 0; i < B.length; i++) if (B[i].x === nx && B[i].y === ny) { if (i === B.length - 1 && !S.cresce) break; return { fatal: 'rabo' }; }
+  return { fatal: '', x: nx, y: ny, w: w };
+}
+function abreToca() { var p = livre(6); if (!p) return; G.toca = p; aviso(T[5]); estoura(cx(p.x), cy(p.y), ['#ffd23f', '#8a5a33', '#ffffff'], 14); }
+function nasceEspecial() {
+  var ouro = G.s.corpo.length >= 12 && G.rnd() < .4, p = livre(4); G.proxEsp = 3 + Math.floor(G.rnd() * 3); if (!p) return;
+  G.esp = { x: p.x, y: p.y, tp: ouro ? 'ouro' : 'esp', dur: ouro ? 540 : 420, t: ouro ? 540 : 420 };
+}
+function encolhe(k) {
+  var S = G.s, B = S.corpo; S.cresce = 0; S.raboMoveu = false; S.fantasma = null;
+  while (k-- > 0 && B.length > 3) { var s = B.pop(); if (G.peles.length < 40) G.peles.push({ x: s.x, y: s.y, t: 600, v: s.d % 2 }); }
+}
+function come(A, x, y) {
+  var S = G.s, F = G.fruta, E = G.esp, R = G.rato, i;
+  if (F && F.x === x && F.y === y) {
+    engata(); ganha(A, 10, x, y, '#ffd23f'); S.cresce++; G.comidas++; G.n.frutas++; estoura(cx(x), cy(y), FRUTAS[F.tp].cor, 12); G.fruta = null; novaFruta();
+    if (--G.proxEsp <= 0 && !G.esp) nasceEspecial();
+  } else if (E && E.x === x && E.y === y) {
+    engata();
+    if (E.tp === 'ouro') { ganha(A, 30, x, y, '#fff8c8'); encolhe(5); G.n.ouros++; aviso(T[9]); estoura(cx(x), cy(y), DOURADA.cor, 18, 1.4); }
+    else { ganha(A, 20 + 10 * Math.round(6 * E.t / E.dur), x, y, '#ff8fb8'); S.cresce++; G.comidas++; G.n.especiais++; estoura(cx(x), cy(y), MORANGO.cor, 16, 1.2); }
+    G.esp = null;
+  } else if (R && R.x === x && R.y === y) {
+    engata(); ganha(A, 100, x, y, '#ffffff'); S.cresce += 2; G.comidas++; G.n.ratos++; estoura(cx(x), cy(y), ['#a59fb4', '#ff9ab0', '#ffffff'], 18, 1.4); G.rato = null; G.tremor = 6;
+  }
+  for (i = 0; i < G.peles.length; i++) if (G.peles[i].x === x && G.peles[i].y === y) { G.peles.splice(i, 1); ganha(A, 5, x, y, '#e8e2d0'); G.n.peles++; estoura(cx(x), cy(y), ['#e8e2d0', '#bdb49a'], 6, .7); break; }
+  if (G.toca && G.toca.x === x && G.toca.y === y) {
+    G.estado = 'entra'; G.comp = S.corpo.length + S.cresce; S.cresce = 0; S.mov = 0; S.f = 0; S.dash = false; G.sugados = 0; G.n.tocas++;
+    A.pontos += 50 * G.fase; sobe(cx(x), cy(y) - 8, '+' + 50 * G.fase, '#4be3d0'); return;
+  }
+  if (G.comidas >= G.cota && !G.toca) abreToca();
+  if (S.corpo.length > G.n.compMax) G.n.compMax = S.corpo.length;
+}
+function morre(A, causa) {
+  var h = G.s.corpo[0]; G.estado = 'morre'; G.morreT = 55; G.causa = causa; G.tremor = 16; G.n[causa]++; G.comp = G.s.corpo.length + G.s.cresce; G.s.dash = false;
+  estoura(cx(h.x) + DX[G.s.dir] * 5, cy(h.y) + DY[G.s.dir] * 5, ['#ffffff', '#ffd23f', TEMAS[G.tema].p.c], 26, 1.6);
+}
+function anda(A) {
+  var S = G.s, B = S.corpo, d, o;
+  if (S.fila.length) S.dir = S.fila.shift();
+  d = S.dir; o = olha(d);
+  if (o.fatal) {
+    if (!S.graca) { S.graca = 1; S.parado = true; G.n.gracas++; return; }   // um instante para virar no último momento
+    if (imortal) { encolhe(999); G.peles = []; S.fila = []; S.graca = 0; for (d = 0; d < 4; d++) if (d !== (S.dir + 2) % 4 && !olha(d).fatal) { S.dir = d; break; } return; }
+    morre(A, o.fatal); return;
+  }
+  S.graca = 0; S.parado = false;
+  B.unshift({ x: o.x, y: o.y, d: d, w: o.w }); if (o.w) G.n.portais++;
+  if (S.cresce > 0) { S.cresce--; S.raboMoveu = false; S.fantasma = null; } else { S.fantasma = B.pop(); S.raboMoveu = true; }
+  come(A, o.x, o.y);
+}
+function moveRato() {
+  var R = G.rato, h = G.s.corpo[0], F = G.fruta, perto = Math.abs(R.x - h.x) + Math.abs(R.y - h.y) <= 6, melhor = null, nota = -1e9, d, x, y, n, acaso = G.rnd() < .25;
+  for (d = 0; d < 4; d++) {
+    x = R.x + DX[d]; y = R.y + DY[d];
+    if (x < 0 || y < 0 || x >= COLS || y >= ROWS || G.par[y * COLS + x] || naCobra(x, y) || temPele(x, y)) continue;
+    if ((G.esp && G.esp.x === x && G.esp.y === y) || (G.toca && G.toca.x === x && G.toca.y === y)) continue;
+    if (perto) n = Math.abs(x - h.x) + Math.abs(y - h.y) + G.rnd() * .6;          // foge da cabeça
+    else if (F && !acaso) n = -(Math.abs(x - F.x) + Math.abs(y - F.y)) + G.rnd() * .6;   // vai roubar a fruta
+    else n = G.rnd();
+    if (n > nota) { nota = n; melhor = d; }
+  }
+  R.px = R.x; R.py = R.y; R.mov = 0;
+  if (melhor === null) return;
+  R.x += DX[melhor]; R.y += DY[melhor]; if (DX[melhor]) R.lado = DX[melhor];
+  if (F && F.x === R.x && F.y === R.y) { estoura(cx(F.x), cy(F.y), FRUTAS[F.tp].cor, 8, .8); G.fruta = null; novaFruta(); G.n.roubos++; aviso(T[14]); if (R.t > 200) R.t = 200; }
+}
+function tique(A, segura) {
+  var S = G.s, i, p;
+  G.t++;
+  for (i = G.part.length - 1; i >= 0; i--) { p = G.part[i]; p.x += p.vx; p.y += p.vy; p.vx *= .92; p.vy *= .92; if (++p.t >= p.dur) G.part.splice(i, 1); }
+  for (i = G.pop.length - 1; i >= 0; i--) { p = G.pop[i]; p.y -= .35; if (++p.t >= 50) G.pop.splice(i, 1); }
+  if (G.avisoT > 0) G.avisoT--; if (G.tremor > 0) G.tremor--;
+  if (G.estado === 'morre') { if (--G.morreT <= 0 && !G.fim) { G.fim = true; A.fim(); } return; }
+  if (G.estado === 'espera') { if (--G.espera <= 0) G.estado = 'jogo'; return; }
+  if (G.estado === 'entra') {   // o corpo escorre para dentro da toca
+    if (++S.mov >= 2) { S.mov = 0; i = S.corpo.length > 30 ? 2 : 1; while (i-- > 0 && S.corpo.length > 1) { S.fantasma = S.corpo.pop(); G.sugados++; } S.raboMoveu = true; if (S.corpo.length <= 1) { iniciaFase(A, G.comp); return; } }
+    S.f = S.mov / 2; return;
+  }
+  if (segura && !S.trava && S.stam > 0) { S.dash = true; S.stam -= 1 / 100; if (S.stam <= 0) { S.stam = 0; S.trava = true; } }
+  else { S.dash = false; S.stam = Math.min(1, S.stam + 1 / 240); if (S.trava && S.stam >= .35) S.trava = false; }
+  if (G.comboT > 0 && --G.comboT === 0) G.combo = 0;
+  if (G.esp && --G.esp.t <= 0) { estoura(cx(G.esp.x), cy(G.esp.y), ['#ffffff', '#c9c4e0'], 6, .6); G.esp = null; }
+  for (i = G.peles.length - 1; i >= 0; i--) if (--G.peles[i].t <= 0) G.peles.splice(i, 1);
+  if (G.rato) { var R = G.rato; if (--R.t <= 0) { estoura(cx(R.x), cy(R.y), ['#ffffff', '#a59fb4'], 8, .7); G.rato = null; } else if (++R.mov >= G.itv * 1.6) moveRato(); }
+  else if (--G.proxRato <= 0) { G.proxRato = 1100 + Math.floor(G.rnd() * 900); p = livre(8); if (p) { G.rato = { x: p.x, y: p.y, px: p.x, py: p.y, mov: 0, t: 900, lado: 1 }; aviso(T[8]); } }
+  if (!G.fruta) novaFruta();
+  if (S.dash && G.t % 2 === 0 && G.part.length < 140) { p = S.corpo[0]; G.part.push({ x: cx(p.x) - DX[S.dir] * 4 + (rv() - .5) * 8, y: cy(p.y) - DY[S.dir] * 4 + (rv() - .5) * 8, vx: -DX[S.dir] * .8, vy: -DY[S.dir] * .8, t: 0, dur: 12, cor: '#fff8c0', tam: 1 }); }
+  S.mov += S.dash ? 2 : 1;
+  if (S.mov >= G.itv) { S.mov -= G.itv; anda(A); if (G.estado !== 'jogo') return; }
+  S.f = S.parado ? 1 : Math.min(1, S.mov / G.itv);
+}
+
+// ---------- desenho ----------
+function mat(c, M, P, x, y, vira) {
+  for (var j = 0; j < M.length; j++) { var L = M[j], n = L.length, i = 0; while (i < n) { var ch = L.charAt(vira ? n - 1 - i : i); if (ch === '.') { i++; continue; } var k = i + 1; while (k < n && L.charAt(vira ? n - 1 - k : k) === ch) k++; c.fillStyle = P[ch]; c.fillRect(x + i, y + j, k - i, 1); i = k; } }
+}
+function disco(c, x, y, r) {
+  if (r <= 1) { c.fillRect(x - 1, y - 1, 2, 2); return; } var k = r >= 4 ? 2 : 1;
+  c.fillRect(x - r + k, y - r, 2 * r - 2 * k, 2 * r); c.fillRect(x - r, y - r + k, 2 * r, 2 * r - 2 * k); if (k === 2) c.fillRect(x - r + 1, y - r + 1, 2 * r - 2, 2 * r - 2);
+}
+// st: pisca, morto, boca (aberta), lingua (0, 1 curta, 2 comprida); olho = para onde olhar (vetor no mundo)
+function cabeca(c, hx, hy, d, P, olho, st) {
+  var fx = DX[d], fy = DY[d], lx = -fy, ly = fx, ax = (fx < 0 || lx < 0) ? -1 : 0, ay = (fy < 0 || ly < 0) ? -1 : 0, i, j, ch;
+  function px(a, b, cor) { c.fillStyle = cor; c.fillRect(hx + fx * a + lx * b + ax, hy + fy * a + ly * b + ay, 1, 1); }
+  if (st.lingua) { var lc = '#ff4f6a'; px(7, -1, lc); px(7, 0, lc); if (st.lingua > 1) { px(8, -1, lc); px(8, 0, lc); px(9, -2, lc); px(9, 1, lc); px(10, -3, lc); px(10, 2, lc); } else { px(8, -2, lc); px(8, 1, lc); } }
+  for (j = 0; j < 12; j++) for (i = 0; i < 12; i++) {
+    ch = CABECA[j].charAt(i); if (ch === '.') continue;
+    px(i - 5, j - 6, ch === 'o' || ch === 'n' ? P.o : ch === 'c' ? P.c : ch === 'l' ? P.l : ch === 'w' ? (st.morto ? P.o : st.pisca ? P.d : '#ffffff') : P.d);
+  }
+  if (!st.morto && !st.pisca) {
+    var li = olho[0] * fx + olho[1] * fy, lj = olho[0] * lx + olho[1] * ly, i0 = li > 0 ? -1 : -2, reto = Math.abs(lj) < Math.abs(li) * .35, ja = reto || lj > 0 ? -4 : -5, jb = reto || lj <= 0 ? 2 : 3;
+    for (i = 0; i < 2; i++) for (j = 0; j < 2; j++) { px(i0 + i, ja + j, '#101018'); px(i0 + i, jb + j, '#101018'); }
+  } else if (st.morto) { px(-1, -4, '#ffffff'); px(-1, 3, '#ffffff'); }
+  if (st.boca) { for (i = 4; i <= 6; i++) for (j = -2; j <= 1; j++) px(i, j, '#6a0f24'); px(4, -1, '#ff8fa3'); px(4, 0, '#ff8fa3'); px(5, -1, '#ff8fa3'); px(5, 0, '#ff8fa3'); }
+}
+// o corpo vira uma lista de traços (linhas quebradas em pixels); passar por um portal parte o traço em dois
+function tracos() {
+  var S = G.s, B = S.corpo, n = B.length, fr = S.f, fh = G.estado === 'entra' ? 1 : fr, out = [], cur, i, s, ult, q, k;
+  var h = B[0], H = [Math.round(cx(h.x) - DX[h.d] * CEL * (1 - fh)), Math.round(cy(h.y) - DY[h.d] * CEL * (1 - fh)), 4, 0];
+  cur = [H]; var cabs = [H];
+  for (i = 0; i < n; i++) {
+    s = B[i]; ult = i === n - 1;
+    if (i > 0) cur.push([cx(s.x), cy(s.y), 4, 0]);
+    if (ult && !(S.raboMoveu && S.fantasma)) break;
+    if (!s.w) { if (ult) cur.push([Math.round(cx(s.x) - DX[s.d] * CEL * (1 - fr)), Math.round(cy(s.y) - DY[s.d] * CEL * (1 - fr)), 4, 0]); }
+    else {
+      if (i > 0) { k = ult ? 1 - fr : 1; cur.push([Math.round(cx(s.x) - DX[s.d] * CEL * k), Math.round(cy(s.y) - DY[s.d] * CEL * k), 4, 0]); }
+      out.push(cur); q = ult ? S.fantasma : B[i + 1]; k = i === 0 ? fh : ult ? fr : 1;
+      cur = [[Math.round(cx(q.x) + DX[s.d] * CEL * k), Math.round(cy(q.y) + DY[s.d] * CEL * k), 4, i > 0 && !ult ? 1 : 0]];
+      if (i === 0) cabs.push(cur[0]);
+    }
+  }
+  out.push(cur);
+  // a ponta do rabo afina
+  var ultimo = out[out.length - 1], m = ultimo.length;
+  if (n > 2) { ultimo[m - 1][2] = 2; if (m > 1) ultimo[m - 2][2] = 3; else if (out.length > 1) { var ant = out[out.length - 2]; ant[ant.length - 1][2] = 3; } }
+  return { t: out, cabs: cabs };
+}
+function passada(c, trs, extra, cor) {
+  c.fillStyle = cor;
+  for (var a = 0; a < trs.length; a++) for (var t = trs[a], j = 0; j < t.length; j++) {
+    var p = t[j]; disco(c, p[0], p[1], p[2] + extra);
+    if (j > 0) { var q = t[j - 1], rr = Math.min(p[2], q[2]) + extra; if (p[1] === q[1]) c.fillRect(Math.min(p[0], q[0]), p[1] - rr, Math.abs(p[0] - q[0]), 2 * rr); else c.fillRect(p[0] - rr, Math.min(p[1], q[1]), 2 * rr, Math.abs(p[1] - q[1])); }
+  }
+}
+function desenhaCobra(c) {
+  var S = G.s, P = TEMAS[G.tema].p, tr = tracos(), trs = tr.t, a, j, t, p, q, L, morto = G.estado === 'morre';
+  var claro = morto && G.morreT > 0 && G.morreT % 8 < 4, corO = S.dash && G.t % 4 < 2 ? '#fff8c0' : P.o, corC = claro ? '#ffffff' : P.c;
+  c.save(); c.beginPath(); c.rect(OX, OY, FW, FH);
+  for (j = 0; j < G.portH.length; j++) { c.rect(0, OY + G.portH[j] * CEL, OX, CEL); c.rect(OX + FW, OY + G.portH[j] * CEL, OX, CEL); }
+  for (j = 0; j < G.portV.length; j++) { c.rect(OX + G.portV[j] * CEL, TETO, CEL, OY - TETO); c.rect(OX + G.portV[j] * CEL, OY + FH, CEL, 4); }
+  c.clip();
+  // sombra no chão, contorno, corpo
+  c.save(); c.translate(1, 2); passada(c, trs, 0, 'rgba(0,0,0,.22)'); c.restore();
+  passada(c, trs, 1, corO); passada(c, trs, 0, corC);
+  if (!claro) {
+    // luz em cima e à esquerda, sombra embaixo e à direita
+    for (a = 0; a < trs.length; a++) for (t = trs[a], j = 1; j < t.length; j++) {
+      p = t[j]; q = t[j - 1]; if (Math.min(p[2], q[2]) < 4) continue;
+      if (p[1] === q[1]) { L = Math.abs(p[0] - q[0]); c.fillStyle = P.l; c.fillRect(Math.min(p[0], q[0]), p[1] - 3, L, 1); c.fillStyle = P.d; c.fillRect(Math.min(p[0], q[0]), p[1] + 2, L, 2); }
+      else { L = Math.abs(p[1] - q[1]); c.fillStyle = P.l; c.fillRect(p[0] - 3, Math.min(p[1], q[1]), 1, L); c.fillStyle = P.d; c.fillRect(p[0] + 2, Math.min(p[1], q[1]), 2, L); }
+    }
+    c.fillStyle = corC;
+    for (a = 0; a < trs.length; a++) for (t = trs[a], j = 1; j < t.length - 1; j++) if ((t[j - 1][1] === t[j][1]) !== (t[j][1] === t[j + 1][1]) && t[j][2] >= 4) {
+      disco(c, t[j][0], t[j][1], 3); }   // miolo das curvas limpo
+    // manchas do dorso: presas ao corpo (medidas a partir da cabeça), não ao chão
+    var dist = 0, u = G.estado === 'entra' ? (G.sugados + S.f) * CEL : 0;
+    for (a = 0; a < trs.length; a++) for (t = trs[a], j = 1; j < t.length; j++) {
+      p = t[j]; q = t[j - 1]; L = Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]); if (!L) continue;
+      if (q[3]) dist -= L;
+      if (Math.min(p[2], q[2]) >= 4) {
+        var ux = (p[0] - q[0]) / L, uy = (p[1] - q[1]) / L, k0 = Math.ceil((dist + u - 7) / 8), s;
+        for (; (s = 7 + 8 * k0 - u) < dist + L; k0++) {
+          if (s < 7 && G.estado !== 'entra') continue; var mx = Math.round(q[0] + ux * (s - dist)), my = Math.round(q[1] + uy * (s - dist));
+          if (k0 & 1) { c.fillStyle = P.m; if (ux) c.fillRect(mx - 1, my - 3, 3, 6); else c.fillRect(mx - 3, my - 1, 6, 3); c.fillStyle = P.l; c.fillRect(mx - (ux ? 0 : 1), my - (ux ? 1 : 0), ux ? 1 : 2, ux ? 2 : 1); }
+          else { c.fillStyle = P.m; c.fillRect(mx - 1, my - 1, 2, 2); }
+        }
+      }
+      dist += L;
+    }
+  }
+  if (G.estado !== 'entra') {
+    var h = S.corpo[0], alvo = G.rato || G.esp || G.fruta || G.toca, olho = [DX[h.d], DY[h.d]], perto = false;
+    if (alvo) { olho = [cx(alvo.x) - tr.cabs[0][0], cy(alvo.y) - tr.cabs[0][1]]; perto = Math.abs(alvo.x - h.x) + Math.abs(alvo.y - h.y) <= 2; }
+    var st = { morto: morto, pisca: G.t % 190 < 7, boca: perto && !morto, lingua: morto || perto ? 0 : (G.t % 110 < 16 ? (G.t % 110 > 4 && G.t % 110 < 12 ? 2 : 1) : 0) };
+    var Pc = claro ? { c: '#ffffff', l: '#ffffff', d: '#e0e0e0', o: P.o, m: P.m } : (corO === P.o ? P : { c: P.c, l: P.l, d: P.d, o: corO, m: P.m });
+    for (j = 0; j < tr.cabs.length; j++) cabeca(c, tr.cabs[j][0], tr.cabs[j][1], h.d, Pc, olho, st);
+  }
+  c.restore();
+}
+function buraco(c, x, y, aberto) {
+  c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(x, y + 3, 12, 8);
+  c.fillStyle = '#8a5a33'; c.fillRect(x + 1, y + 2, 10, 8); c.fillRect(x, y + 3, 12, 6); c.fillStyle = '#b98550'; c.fillRect(x + 2, y + 2, 8, 1); c.fillRect(x + 1, y + 3, 1, 1);
+  c.fillStyle = '#5a3a1e'; c.fillRect(x + 1, y + 9, 10, 1);
+  c.fillStyle = aberto ? '#140a06' : '#3a2413'; c.fillRect(x + 3, y + 3, 6, 6); c.fillRect(x + 2, y + 4, 8, 4);
+  if (aberto) { c.fillStyle = '#3a2413'; c.fillRect(x + 3, y + 7, 6, 1); }
+}
+function pintaFundo() {
+  var c = fc, Tm = TEMAS[G.tema], x, y, px, py, h, h2, i, par = G.par, base = OY + FH;
+  G.sujo = false;
+  c.fillStyle = '#07061a'; c.fillRect(0, 0, W, H);
+  // moldura: muro baixo em volta do quintal
+  c.fillStyle = Tm.mt; c.fillRect(0, TETO, W, base + 4 - TETO);
+  c.fillStyle = Tm.ml; c.fillRect(0, TETO, W, 1); c.fillRect(0, TETO, 1, base + 4 - TETO); c.fillRect(OX, base, FW, 1); c.fillRect(OX + FW, OY, 1, FH);
+  c.fillStyle = Tm.md; c.fillRect(OX - 1, OY - 1, FW + 2, 1); c.fillRect(OX - 1, OY - 1, 1, FH + 1); c.fillRect(0, base + 3, W, 1); c.fillRect(W - 1, TETO, 1, base + 4 - TETO);
+  for (i = 0; i < 40; i++) { px = Math.floor(ruido(i, G.fase + 3) * 6) + i * 8 + 2; c.fillRect(px, TETO + 1, 1, 2); c.fillRect(px + 3, base + 1, 1, 2); }
+  for (i = 0; i < 26; i++) { py = OY + i * 8 + Math.floor(ruido(i, G.fase + 9) * 5); if (py < base - 1) { c.fillRect(1, py, 2, 1); c.fillRect(W - 3, py + 3, 2, 1); } }
+  // chão
+  for (y = 0; y < ROWS; y++) for (x = 0; x < COLS; x++) {
+    px = OX + x * CEL; py = OY + y * CEL; c.fillStyle = (x + y) & 1 ? Tm.b : Tm.a; c.fillRect(px, py, CEL, CEL);
+    h = ruido(x + G.fase * 31, y + 5); h2 = ruido(x * 3 + 7, y * 5 + G.fase);
+    if (h < .34) { c.fillStyle = Tm.det; i = Math.floor(h2 * 8); c.fillRect(px + 1 + i, py + 2 + Math.floor(h * 20), 1, 2); c.fillRect(px + 3 + i, py + 3 + Math.floor(h * 20), 1, 2); }
+    if (h > .7) { c.fillStyle = Tm.det2; i = Math.floor(h2 * 9); c.fillRect(px + 1 + i, py + 8 - Math.floor((h - .7) * 20), 2, 1); }
+    if (h2 > .955) { c.fillStyle = Tm.flor; i = Math.floor(h * 6) + 2; c.fillRect(px + i, py + 5, 3, 1); c.fillRect(px + i + 1, py + 4, 1, 3); c.fillStyle = Tm.det2; c.fillRect(px + i + 1, py + 5, 1, 1); }
+    else if (h2 < .03) { c.fillStyle = Tm.det2; c.fillRect(px + 4, py + 6, 4, 3); c.fillStyle = Tm.det; c.fillRect(px + 4, py + 6, 3, 1); }
+  }
+  // sombras: do muro de cima e da esquerda, e das paredes internas
+  c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(OX, OY, FW, 2); c.fillRect(OX, OY + 2, 2, FH - 2);
+  for (y = 0; y < ROWS; y++) for (x = 0; x < COLS; x++) if (!par[y * COLS + x]) {
+    px = OX + x * CEL; py = OY + y * CEL;
+    if (y > 0 && par[(y - 1) * COLS + x]) c.fillRect(px, py, CEL, 3);
+    if (x > 0 && par[y * COLS + x - 1]) c.fillRect(px, py + (y > 0 && par[(y - 1) * COLS + x] ? 3 : 0), 2, CEL - (y > 0 && par[(y - 1) * COLS + x] ? 3 : 0));
+  }
+  // paredes internas: blocos de pedra com a frente mais escura
+  for (y = 0; y < ROWS; y++) for (x = 0; x < COLS; x++) if (par[y * COLS + x]) {
+    px = OX + x * CEL; py = OY + y * CEL; var emb = y < ROWS - 1 && par[(y + 1) * COLS + x], cima = y > 0 && par[(y - 1) * COLS + x], esq = x > 0 && par[y * COLS + x - 1], dir = x < COLS - 1 && par[y * COLS + x + 1];
+    c.fillStyle = Tm.mt; c.fillRect(px, py, CEL, CEL);
+    if (!emb) { c.fillStyle = Tm.md; c.fillRect(px, py + 9, CEL, 3); }
+    c.fillStyle = Tm.ml; if (!cima) c.fillRect(px, py, CEL, 1); if (!esq) c.fillRect(px, py, 1, emb ? CEL : 9);
+    c.fillStyle = Tm.md; if (!dir) c.fillRect(px + 11, py + (cima ? 0 : 1), 1, CEL - (cima ? 0 : 1));
+    h = ruido(x * 11 + G.fase, y * 17); i = 3 + Math.floor(h * 6);
+    c.fillRect(px + 1, py + 4, 10, 1); c.fillRect(px + i, py + 1, 1, 3); c.fillRect(px + (i + 5) % 10 + 1, py + 5, 1, emb ? 7 : 4);
+    c.fillStyle = Tm.ml; c.fillRect(px + 1, py + 5, 3, 1); c.fillRect(px + i + 1, py + 1, 2, 1);
+  }
+  // vãos dos portais
+  c.fillStyle = '#0b0a22';
+  for (i = 0; i < G.portH.length; i++) { c.fillRect(0, OY + G.portH[i] * CEL, OX, CEL); c.fillRect(OX + FW, OY + G.portH[i] * CEL, OX, CEL); }
+  for (i = 0; i < G.portV.length; i++) { c.fillRect(OX + G.portV[i] * CEL, TETO, CEL, OY - TETO); c.fillRect(OX + G.portV[i] * CEL, base, CEL, 4); }
+}
+function item(c, D, x, y, rel, fase) {
+  var b = Math.floor(rel * 3 + fase) % 2; c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(OX + x * CEL + 2, OY + y * CEL + 10, 8, 2);
+  mat(c, D.m, D.p, OX + x * CEL + 1, OY + y * CEL + 1 - b);
+}
+function desenhaJogo(A, rel) {
+  var c = A.c, S = G.s, i, j, p, x, y, k;
+  c.imageSmoothingEnabled = false;
+  if (G.sujo) pintaFundo();
+  c.save();
+  if (G.tremor > 0 && !G.pausa) c.translate(G.tremor % 4 < 2 ? 1 : -1, G.tremor % 3 ? 0 : 1);
+  c.drawImage(fundo, 0, 0);
+  // portais: listras que correm no vão e um brilho na casa da borda
+  var anda8 = Math.floor(rel * 10);
+  for (i = 0; i < G.portH.length; i++) { y = OY + G.portH[i] * CEL;
+    for (k = 0; k < CEL; k++) { c.fillStyle = (k + anda8) % 4 < 2 ? '#4be3d0' : '#0e4a55'; c.fillRect(0, y + k, 3, 1); c.fillRect(W - 3, y + CEL - 1 - k, 3, 1); }
+    c.fillStyle = 'rgba(75,227,208,' + (.18 + .12 * (anda8 % 2)) + ')'; c.fillRect(OX, y, 3, CEL); c.fillRect(OX + FW - 3, y, 3, CEL);
+    c.fillStyle = 'rgba(216,255,248,.75)'; j = anda8 % 3; for (k = 0; k < 3; k++) { c.fillRect(OX + 6 - j + k, y + 5 - k, 1, 1); c.fillRect(OX + 6 - j + k, y + 6 + k, 1, 1); c.fillRect(OX + FW - 7 + j - k, y + 5 - k, 1, 1); c.fillRect(OX + FW - 7 + j - k, y + 6 + k, 1, 1); }
+    c.fillStyle = '#d8fff8'; c.fillRect(OX - 1, y - 1, 2, 1); c.fillRect(OX - 1, y + CEL, 2, 1); c.fillRect(OX + FW - 1, y - 1, 2, 1); c.fillRect(OX + FW - 1, y + CEL, 2, 1); }
+  for (i = 0; i < G.portV.length; i++) { x = OX + G.portV[i] * CEL;
+    for (k = 0; k < CEL; k++) { c.fillStyle = (k + anda8) % 4 < 2 ? '#ff4f9a' : '#5a1238'; c.fillRect(x + k, TETO, 1, 3); c.fillRect(x + CEL - 1 - k, OY + FH + 1, 1, 3); }
+    c.fillStyle = 'rgba(255,79,154,' + (.18 + .12 * (anda8 % 2)) + ')'; c.fillRect(x, OY, CEL, 3); c.fillRect(x, OY + FH - 3, CEL, 3);
+    c.fillStyle = 'rgba(255,216,234,.75)'; j = anda8 % 3; for (k = 0; k < 3; k++) { c.fillRect(x + 5 - k, OY + 6 - j + k, 1, 1); c.fillRect(x + 6 + k, OY + 6 - j + k, 1, 1); c.fillRect(x + 5 - k, OY + FH - 7 + j - k, 1, 1); c.fillRect(x + 6 + k, OY + FH - 7 + j - k, 1, 1); }
+    c.fillStyle = '#ffd8ea'; c.fillRect(x - 1, OY - 1, 1, 2); c.fillRect(x + CEL, OY - 1, 1, 2); c.fillRect(x - 1, OY + FH - 1, 1, 2); c.fillRect(x + CEL, OY + FH - 1, 1, 2); }
+  // toca de saída (por onde a cobra chegou) e peles velhas
+  buraco(c, OX + SX * CEL, OY + SY * CEL, S.cresce > 0 && S.corpo.length < 3);
+  for (i = 0; i < G.peles.length; i++) { p = G.peles[i]; if (p.t < 120 && p.t % 10 < 4) continue; x = OX + p.x * CEL; y = OY + p.y * CEL;
+    c.fillStyle = 'rgba(0,0,0,.15)'; c.fillRect(x + 2, y + 4, 9, 7); c.fillStyle = '#e8e2d0'; if (p.v) c.fillRect(x + 3, y, 6, CEL); else c.fillRect(x, y + 3, CEL, 6);
+    c.fillStyle = '#bdb49a'; for (k = 1; k < CEL; k += 4) { if (p.v) c.fillRect(x + 4, y + k, 4, 1); else c.fillRect(x + k, y + 4, 1, 4); }
+    c.fillStyle = '#ffffff'; if (p.v) c.fillRect(x + 3, y, 1, CEL); else c.fillRect(x, y + 3, CEL, 1); }
+  if (G.toca) { x = OX + G.toca.x * CEL; y = OY + G.toca.y * CEL; buraco(c, x, y, true); k = Math.floor(rel * 4) % 2;
+    c.fillStyle = '#ffd23f'; c.fillRect(x - 2 - k, y - 2 - k, 3, 1); c.fillRect(x - 2 - k, y - 2 - k, 1, 3); c.fillRect(x + 11 + k, y - 2 - k, 3, 1); c.fillRect(x + 13 + k, y - 2 - k, 1, 3);
+    c.fillRect(x - 2 - k, y + 13 + k, 3, 1); c.fillRect(x - 2 - k, y + 11 + k, 1, 3); c.fillRect(x + 11 + k, y + 13 + k, 3, 1); c.fillRect(x + 13 + k, y + 11 + k, 1, 3); }
+  if (G.fruta) item(c, FRUTAS[G.fruta.tp], G.fruta.x, G.fruta.y, rel, 0);
+  if (G.esp && !(G.esp.t < 120 && G.esp.t % 10 < 4)) { p = G.esp; item(c, p.tp === 'ouro' ? DOURADA : MORANGO, p.x, p.y, rel, 1); x = OX + p.x * CEL; y = OY + p.y * CEL;
+    c.fillStyle = '#15122b'; c.fillRect(x + 1, y + 12, 10, 2); c.fillStyle = p.tp === 'ouro' ? '#ffd23f' : '#ff4f9a'; c.fillRect(x + 1, y + 12, Math.ceil(10 * p.t / p.dur), 2);
+    k = Math.floor(rel * 6) % 4; c.fillStyle = '#ffffff'; c.fillRect(x + [0, 10, 9, 1][k], y + [1, 0, 8, 7][k], 1, 3); c.fillRect(x + [0, 10, 9, 1][k] - 1, y + [1, 0, 8, 7][k] + 1, 3, 1); }
+  if (G.rato) { p = G.rato; if (!(p.t < 120 && p.t % 10 < 4)) { var fr = Math.min(1, p.mov / (G.itv * 1.6) * 1.6); x = Math.round(OX + (p.px + (p.x - p.px) * fr) * CEL); y = Math.round(OY + (p.py + (p.y - p.py) * fr) * CEL);
+    c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(x + 2, y + 10, 9, 2); mat(c, RATO[fr < 1 ? Math.floor(rel * 12) % 2 : 0], PRATO, x, y + 1, p.lado < 0); } }
+  desenhaCobra(c);
+  for (i = 0; i < G.part.length; i++) { p = G.part[i]; c.fillStyle = p.cor; c.fillRect(Math.round(p.x), Math.round(p.y), p.tam, p.tam); }
+  for (i = 0; i < G.pop.length; i++) { p = G.pop[i]; if (p.t > 38 && p.t % 4 < 2) continue; A.txt(p.s, p.x + 1, Math.round(p.y) + 1, '#15122b', 9, 'center'); A.txt(p.s, p.x, Math.round(p.y), p.cor, 9, 'center'); }
+  c.restore();
+  // painel de baixo: fase e frutas que faltam para a toca, combo, fôlego da arrancada
+  c.fillStyle = '#07061a'; c.fillRect(0, OY + FH + 4, W, H - OY - FH - 4);
+  A.txt(T[2] + ' ' + G.fase, 5, 233, '#ffd23f', 9);
+  for (i = 0; i < G.cota; i++) { c.fillStyle = i < G.comidas ? '#4be3d0' : '#2a2650'; c.fillRect(84 + i * 7, 230, 5, 5); }
+  if (G.toca && Math.floor(rel * 4) % 2) { c.fillStyle = '#ffd23f'; c.fillRect(84 + G.cota * 7 + 2, 230, 5, 5); c.fillStyle = '#07061a'; c.fillRect(84 + G.cota * 7 + 3, 231, 3, 3); }
+  if (G.combo >= 2) { k = Math.min(G.combo, 5); A.txt('x' + k, 176, 233, k >= 5 ? '#ff4f9a' : '#ffd23f', 10, 'center'); c.fillStyle = '#2a2650'; c.fillRect(188, 231, 34, 4); c.fillStyle = k >= 5 ? '#ff4f9a' : '#ffd23f'; c.fillRect(188, 231, Math.round(34 * G.comboT / G.janela), 4); }
+  A.txt('A', W - 60, 233, S.trava ? '#4a4380' : '#ff9f1c', 9, 'center');
+  c.fillStyle = '#2a2650'; c.fillRect(W - 51, 230, 46, 5); c.fillStyle = S.trava ? '#6a6390' : S.dash && Math.floor(rel * 12) % 2 ? '#ffffff' : '#ff9f1c'; c.fillRect(W - 51, 230, Math.round(46 * S.stam), 5);
+  if (S.dash) A.txt('x2', W - 76, 233, '#ffffff', 9, 'center');
+  if (G.avisoT > 0 && !G.fim && !(G.avisoT < 24 && G.avisoT % 6 < 3)) { A.txt(G.aviso, W / 2 + 1, 47, '#15122b', 13, 'center'); A.txt(G.aviso, W / 2, 46, '#ffffff', 13, 'center'); }
+  if (G.fim) {   // o quadro de fim de jogo é da base; aqui vai o resumo
+    c.fillStyle = 'rgba(7,6,26,.78)'; c.fillRect(0, 170, W, 52);
+    A.txt(G.causa === 'rabo' ? T[11] : T[10], W / 2, 182, '#ff4f9a', 11, 'center');
+    A.txt(T[2] + ' ' + G.fase + '   ·   ' + T[12] + ' ' + G.comp, W / 2, 197, '#ffffff', 9, 'center');
+    if (A.pontos > G.recAntes && rel % .6 < .42) A.txt(T[1], W / 2, 212, '#4be3d0', 12, 'center');
+  } else if (G.pausa) { c.fillStyle = 'rgba(7,6,26,.7)'; c.fillRect(0, TETO, W, H); A.txt(T[0], W / 2 + 2, 112, '#15122b', 24, 'center'); A.txt(T[0], W / 2, 110, '#ffd23f', 24, 'center'); if (rel % 1 < .6) A.txt('B', W / 2, 136, '#ff4f9a', 12, 'center'); }
+}
+
+function novaSemente() { return semFixa !== null ? semFixa : ((Date.now() & 0xffffff) * 251 + Math.floor(Math.random() * 1e6)) >>> 0; }
+var AR = Arcade({ id: 'cobrinha', nome: 'Cobrinha', cor: '#ff9a4d',
+  capa: function (A, t) {   // uma faixa de grama com a cobra ondulando atrás das frutas
+    var c = A.c, Tm = TEMAS[0], P = Tm.p, x = (t * 46) % (A.W + 190) - 20, i, yy; c.imageSmoothingEnabled = false;
+    for (i = 0; i < 27; i++) { c.fillStyle = i & 1 ? Tm.a : Tm.b; c.fillRect(i * 12 - 2, 100, 12, 12); c.fillRect(i * 12 - 2, 124, 12, 12); c.fillStyle = i & 1 ? Tm.b : Tm.a; c.fillRect(i * 12 - 2, 112, 12, 12); }
+    c.fillStyle = Tm.det; for (i = 0; i < 16; i++) c.fillRect((i * 47 + 9) % A.W, 103 + (i * 11) % 30, 1, 2);
+    c.save(); c.beginPath(); c.rect(0, 100, A.W, 36); c.clip();
+    for (i = 0; i < 3; i++) if (x < 70 + i * 90) { c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(71 + i * 90, 124, 8, 2); mat(c, FRUTAS[i].m, FRUTAS[i].p, 70 + i * 90, 114 - Math.floor(t * 3 + i) % 2); }
+    function onda(k) { return 119 + Math.round(Math.sin(t * 7 - k * .42) * 5); }
+    c.fillStyle = P.o; for (i = 26; i >= 1; i--) disco(c, Math.round(x - i * 4), onda(i), (i > 23 ? 2 : i > 20 ? 3 : 4) + 1);
+    for (i = 26; i >= 1; i--) { c.fillStyle = P.c; disco(c, Math.round(x - i * 4), onda(i), i > 23 ? 2 : i > 20 ? 3 : 4); if (i % 4 === 2 && i < 20) { c.fillStyle = P.m; c.fillRect(Math.round(x - i * 4) - 1, onda(i) - 2, 3, 4); } else if (i < 20) { c.fillStyle = P.l; c.fillRect(Math.round(x - i * 4) - 1, onda(i) - 3, 2, 1); } }
+    yy = onda(0); cabeca(c, Math.round(x), yy, 0, P, [1, 0], { pisca: t % 3 < .12, boca: (x + 14) % 90 > 70 && x < 250, lingua: t % 1.4 < .2 ? 2 : t % 1.4 < .3 ? 1 : 0 });
+    c.restore();
+    A.txt('A · ' + T[3] + '     B · ' + T[0], A.W / 2, 193, '#8f88c2', 8, 'center'); },
+  inicia: function (A) { teclaP = false; novoJogo(A, novaSemente()); },
+  passo: function (A, dt) {
+    if (A.apertou('B') || teclaP) G.pausa = !G.pausa; teclaP = false;
+    if (G.pausa || G.fim) return;
+    for (var n in NOMEDIR) if (A.apertou(n)) vira(NOMEDIR[n]);
+    acumulado += dt; var k = 0;
+    while (acumulado >= PASSO && k < 4 && !G.fim) { tique(A, !!A.tec.A); acumulado -= PASSO; k++; }
+    if (k === 4) acumulado = 0;
+  },
+  desenha: function (A, t) { desenhaJogo(A, t); } });
+
+// Teste de fumaça: roda partidas aceleradas sem esperar o relógio. No console:
+//   Cobrinha.simula(20000, 7)                  -> 20 mil quadros com entradas sorteadas, a partir da semente 7
+//   Cobrinha.simula(60000, 7, { bot: true })   -> um piloto simples que procura o caminho até a comida (e até a toca)
+//   Cobrinha.simula(90000, 7, { bot: true, imortal: true })  -> em vez de morrer, encolhe e segue, para ir longe nas fases
+//   Cobrinha.estado()                          -> resumo da partida que está na tela
+var pOcc = new Uint8Array(COLS * ROWS), pDe = new Int8Array(COLS * ROWS), pFila = new Int16Array(COLS * ROWS);
+function piloto() {
+  var S = G.s, B = S.corpo, h = B[0], i, d, x, y, nx, ny, c, n;
+  if (G.estado !== 'jogo' || S.fila.length || (!S.parado && S.mov + 2 < G.itv)) return G.t % 500 < 70;
+  var alvo = G.toca || (G.esp && (G.esp.tp !== 'ouro' || B.length > 9) ? G.esp : null) || G.rato || G.fruta, achou = -1;
+  if (alvo) {
+    for (i = 0; i < pOcc.length; i++) { pOcc[i] = G.par[i]; pDe[i] = -1; }
+    for (i = 0; i < B.length - (S.cresce ? 0 : 1); i++) pOcc[B[i].y * COLS + B[i].x] = 1;
+    var ini = 0, fim = 0, eu = h.y * COLS + h.x; pDe[eu] = 9; pFila[fim++] = eu;
+    while (ini < fim && achou < 0) {
+      c = pFila[ini++]; x = c % COLS; y = (c - x) / COLS;
+      for (d = 0; d < 4; d++) {
+        if (c === eu && d === (S.dir + 2) % 4) continue;
+        nx = x + DX[d]; ny = y + DY[d];
+        if (nx < 0 || nx >= COLS) { if (G.portH.indexOf(ny) < 0) continue; nx = (nx + COLS) % COLS; }
+        else if (ny < 0 || ny >= ROWS) { if (G.portV.indexOf(nx) < 0) continue; ny = (ny + ROWS) % ROWS; }
+        n = ny * COLS + nx; if (pOcc[n] || pDe[n] >= 0) continue;
+        pDe[n] = c === eu ? d : pDe[c]; pFila[fim++] = n;
+        if (nx === alvo.x && ny === alvo.y) { achou = pDe[n]; break; }
+      }
+    }
+  }
+  if (achou < 0) { if (!olha(S.dir).fatal) achou = S.dir; else for (d = 0; d < 4; d++) if (d !== (S.dir + 2) % 4 && !olha(d).fatal) { achou = d; break; } }
+  if (achou >= 0 && achou !== S.dir) vira(achou);
+  return G.t % 500 < 70;
+}
+window.Cobrinha = {
+  estado: function () { if (!G) return null; var S = G.s, h = S.corpo[0]; return { semente: G.semente, fase: G.fase, estado: G.estado, x: h.x, y: h.y, dir: S.dir, fila: S.fila.slice(), comp: S.corpo.length, cresce: S.cresce, comidas: G.comidas, cota: G.cota, itv: G.itv,
+    combo: G.combo, folego: +S.stam.toFixed(2), arrancada: S.dash, fruta: G.fruta, especial: G.esp, rato: G.rato ? { x: G.rato.x, y: G.rato.y } : null, toca: G.toca, portH: G.portH, portV: G.portV, paredes: G.nPar, peles: G.peles.length, pausa: G.pausa, fim: G.fim, causa: G.causa, n: G.n }; },
+  jogo: function () { return G; }, vira: vira,
+  // o quintal da fase k de uma semente (para conferir as paredes sorteadas); deixa essa partida como a atual
+  quintal: function (semente, k) { var F = { pontos: 0, vidas: 0 }; novoJogo(F, semente); while (G.fase < k) iniciaFase(F, 4); return { par: G.par, portH: G.portH, portV: G.portV, tema: G.tema, itv: G.itv, cota: G.cota }; },
+  simula: function (quadros, semente, op) {
+    op = op || {}; var ri = mulberry((semente || 1) ^ 0x51ed270b), acabou = false, a = false, i;
+    var F = { W: W, H: H, c: AR.c, tec: {}, pontos: 0, vidas: 0, t: AR.t, txt: AR.txt, apertou: function () { return false; }, fim: function () { acabou = true; } };
+    var r = { quadros: 0, partidas: 1, pontosMax: 0, faseMax: 0, compMax: 0, paredesMax: 0, partMax: 0, popMax: 0, pelesMax: 0, temas: {}, portais2: 0, assinatura: 0 }, soma = {};
+    function junta() { for (var k in G.n) { if (k === 'comboMax' || k === 'compMax') soma[k] = Math.max(soma[k] || 0, G.n[k]); else soma[k] = (soma[k] || 0) + G.n[k]; } }
+    imortal = !!op.imortal; novoJogo(F, semente || 1);
+    try {
+      for (i = 0; i < quadros; i++) {
+        if (op.bot) a = piloto();
+        else { if (ri() < .07) vira(Math.floor(ri() * 4)); if (i % 45 === 0) a = ri() < .3; }
+        tique(F, a); r.quadros++;
+        var S = G.s, h = S.corpo[0];
+        if (isNaN(F.pontos) || isNaN(S.f) || isNaN(S.stam) || isNaN(h.x) || isNaN(h.y) || h.x < 0 || h.y < 0 || h.x >= COLS || h.y >= ROWS || G.par[h.y * COLS + h.x]) throw new Error('estado inválido no quadro ' + i);
+        r.pontosMax = Math.max(r.pontosMax, F.pontos); r.faseMax = Math.max(r.faseMax, G.fase); r.compMax = Math.max(r.compMax, S.corpo.length); r.paredesMax = Math.max(r.paredesMax, G.nPar);
+        r.partMax = Math.max(r.partMax, G.part.length); r.popMax = Math.max(r.popMax, G.pop.length); r.pelesMax = Math.max(r.pelesMax, G.peles.length);
+        if (i % 30 === 0) { r.temas[G.tema] = 1; if (G.portH.length && G.portV.length) r.portais2 = 1; }
+        r.assinatura = (r.assinatura * 31 + F.pontos + h.x * 7 + h.y * 131 + S.corpo.length * 3 + G.fase * 17 + (G.fruta ? G.fruta.x + G.fruta.y * 29 : 0) + (G.rato ? G.rato.x * 5 + G.rato.y : 0)) % 2147483647;
+        if (op.desenha && i % op.desenha === 0) desenhaJogo(F, i / 60);
+        if (acabou) { junta(); r.partidas++; acabou = false; novoJogo(F, (semente || 1) + r.partidas); }
+      }
+      junta(); for (var k in soma) r[k] = soma[k];
+      r.temas = Object.keys(r.temas).sort().join(',');
+    } finally { imortal = false; }
+    return r;
+  } };
+</script>
+</html>

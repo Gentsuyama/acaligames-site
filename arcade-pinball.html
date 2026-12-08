@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Pinball · AcaliGames Arcade</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap">
+<style>html, body { height: 100%; margin: 0; background: #000; overflow: hidden; } body { display: grid; place-items: center; } canvas { image-rendering: pixelated; touch-action: none; display: block; }</style>
+<body>
+<script src="arcade.js"></script>
+<script>
+(function () {
+'use strict';
+// PINBALL: a mesa do fliperama da locadora. Mesa vertical mais alta que a tela (a câmera acompanha a bola).
+// esq = flipper esquerdo, dir = flipper direito, A = os dois (e, com a bola na mola, segurar puxa o lançador),
+// baixo = puxa o lançador, cima = sacode a mesa (três sacudidas seguidas dão TILT), B (ou P) pausa.
+// Ideias da casa: a rampa é o videocassete (cada rampa rebobina a fita; fita rebobinada acende a bola extra no caça-ficha),
+// o caça-ficha segura a bola e paga o prêmio que está anunciado no painel (a lista gira a cada ficha),
+// e os botões de fliperama (bumpers) disparam a "promoção relâmpago": 15 s com tudo valendo o dobro.
+// Derrubar as fitas F-I-T-A e J-O-G-O solta a multibola e sobe o nível (mesa mais inclinada, salva-bola mais curto).
+// Para repetir uma partida: arcade-pinball.html?semente=1234
+var W = 320, H = 240, TETO = 13, PASSO = 1 / 60, PI = Math.PI, SUB = 8;
+var TW = 208, TH = 472, XO = 56, VH = H - TETO, R = 4.5, FL = 30, FR = 3, GRAV = 480, VMAX = 1050, DRENO = 468, AREP = .5, AVEL = 20;
+// textos: 0 pausa, 1 novo recorde, 2 bola, 3 bola extra, 4 multibola, 5 salva-bola, 6 cuidado, 7 bônus, 8 rampa,
+// 9 segure A e solte, 10 jackpot, 11 ficha, 12 nível, 13 promoção, 14 volta, 15 sacode, 16 lança
+var TX = {
+  pt: ['PAUSA', 'NOVO RECORDE!', 'BOLA', 'BOLA EXTRA', 'MULTIBOLA', 'SALVA-BOLA', 'CUIDADO!', 'BÔNUS', 'RAMPA', 'SEGURE A E SOLTE', 'JACKPOT', 'FICHA', 'NÍVEL', 'PROMOÇÃO x2', 'VOLTA', 'SACODE', 'LANÇA'],
+  en: ['PAUSED', 'NEW HI-SCORE!', 'BALL', 'EXTRA BALL', 'MULTIBALL', 'BALL SAVE', 'CAREFUL!', 'BONUS', 'RAMP', 'HOLD A AND RELEASE', 'JACKPOT', 'TOKEN', 'LEVEL', 'SALE x2', 'LOOP', 'NUDGE', 'LAUNCH'],
+  zh: ['暂停', '新纪录！', '球', '加球', '多球', '保球', '小心！', '奖励', '坡道', '按住A再松开', '大奖', '代币', '等级', '促销 x2', '环道', '摇台', '发射'],
+  es: ['PAUSA', '¡NUEVO RÉCORD!', 'BOLA', 'BOLA EXTRA', 'MULTIBOLA', 'SALVABOLA', '¡CUIDADO!', 'BONUS', 'RAMPA', 'MANTÉN A Y SUELTA', 'JACKPOT', 'FICHA', 'NIVEL', 'OFERTA x2', 'VUELTA', 'SACUDE', 'LANZA'],
+  de: ['PAUSE', 'NEUER REKORD!', 'KUGEL', 'EXTRAKUGEL', 'MULTIBALL', 'RETTUNG', 'VORSICHT!', 'BONUS', 'RAMPE', 'A HALTEN, LOSLASSEN', 'JACKPOT', 'MÜNZE', 'STUFE', 'AKTION x2', 'SCHLEIFE', 'RÜTTELN', 'ABSCHUSS'],
+  th: ['หยุดชั่วคราว', 'สถิติใหม่!', 'ลูก', 'ลูกพิเศษ', 'มัลติบอล', 'เซฟลูก', 'ระวัง!', 'โบนัส', 'ทางลาด', 'กด A ค้างแล้วปล่อย', 'แจ็กพอต', 'เหรียญ', 'เลเวล', 'โปรโมชั่น x2', 'วงรอบ', 'เขย่า', 'ยิงลูก'],
+  fr: ['PAUSE', 'NOUVEAU RECORD !', 'BILLE', 'BILLE EXTRA', 'MULTIBILLE', 'SAUVE-BILLE', 'ATTENTION !', 'BONUS', 'RAMPE', 'MAINTENEZ A, RELÂCHEZ', 'JACKPOT', 'JETON', 'NIVEAU', 'PROMO x2', 'BOUCLE', 'SECOUER', 'LANCER'],
+  ru: ['ПАУЗА', 'НОВЫЙ РЕКОРД!', 'ШАР', 'ДОП. ШАР', 'МУЛЬТИБОЛ', 'СПАСЕНИЕ', 'ОСТОРОЖНО!', 'БОНУС', 'РАМПА', 'ДЕРЖИТЕ A И ОТПУСТИТЕ', 'ДЖЕКПОТ', 'ЖЕТОН', 'УРОВЕНЬ', 'АКЦИЯ x2', 'ПЕТЛЯ', 'ТОЛЧОК', 'ЗАПУСК'],
+  it: ['PAUSA', 'NUOVO RECORD!', 'PALLA', 'PALLA EXTRA', 'MULTIPALLA', 'SALVAPALLA', 'ATTENTO!', 'BONUS', 'RAMPA', 'TIENI A E RILASCIA', 'JACKPOT', 'GETTONE', 'LIVELLO', 'PROMO x2', 'GIRO', 'SCUOTI', 'LANCIO'],
+  ja: ['ポーズ', 'ハイスコア更新！', 'ボール', 'エクストラボール', 'マルチボール', 'ボールセーブ', '注意！', 'ボーナス', 'ランプ', 'Aを長押しして離す', 'ジャックポット', 'コイン', 'レベル', 'セール x2', 'ループ', 'ゆらす', '発射'] };
+var lg = 'pt';
+try { var g0 = localStorage.getItem('acali_idioma'); if (g0 && TX[g0]) lg = g0; else { var p0 = String(navigator.language || 'pt').slice(0, 2).toLowerCase(); if (TX[p0]) lg = p0; } } catch (e) {}
+var T = TX[lg];
+
+// sorteio com semente (mulberry32): o que decide a partida passa por G.rnd; o que é só enfeite usa rv
+function mulberry(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+var rv = mulberry(20261207);
+function lim(v, a, b) { return v < a ? a : v > b ? b : v; }
+function ruido(a, b) { var h = Math.imul(a, 374761393) + Math.imul(b, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; }
+
+// ---------- a mesa: segmentos, círculos, alvos, flippers (coordenadas da mesa, y para baixo) ----------
+var SEG = [], BUMP = [], ALVOS = [[], []], SLING = [], FLIP = [];
+function seg(x1, y1, x2, y2, e, tp) { var s = { x1: x1, y1: y1, x2: x2, y2: y2, dx: x2 - x1, dy: y2 - y1, l2: 0, e: e == null ? .4 : e, tp: tp || '', on: true, mao: 0, ref: null }; s.l2 = s.dx * s.dx + s.dy * s.dy; SEG.push(s); return s; }
+function poli(p, e, tp) { for (var i = 0; i + 3 < p.length; i += 2) seg(p[i], p[i + 1], p[i + 2], p[i + 3], e, tp); }
+var ARCO = { x: 104, y: 84, rx: 100, ry: 78 };
+// trilho da rampa (por cima da mesa): do videocassete até a canaleta de dentro, à esquerda
+var TR = [[52, 216], [52, 190]], TRL = [0], TRA = [], TRB = [], VTR = 250;
+var BURACO = { x: 159, y: 207 };
+(function monta() {
+  var i, pts = [];
+  poli([4, 84, 4, 196, 12, 226, 4, 232, 4, DRENO + 8], .4);                    // parede esquerda, com um desvio na saída da pista
+  for (i = 0; i <= 28; i++) { var f = PI * i / 28; pts.push(ARCO.x - ARCO.rx * Math.cos(f), ARCO.y - ARCO.ry * Math.sin(f)); }
+  poli(pts, .25);                                                              // arco do topo
+  seg(64, 12, 68, 28, .3);                                                     // batente do arco: quem vem pelo arco cai nas faixas V-H-S (a força do lançamento escolhe a faixa)
+  seg(204, 84, 204, DRENO + 8, .3);                                            // parede de fora do lançador
+  seg(188, 70, 188, DRENO + 8, .4);                                            // parede entre a mesa e o lançador
+  poli([188, 214, 180, 240, 188, 246], .4);                                    // desvio na saída da pista direita
+  var pg = seg(188, 70, 196.5, 52, .3, 'portinhola'); pg.mao = 1;              // só deixa passar do lançador para a mesa
+  for (i = 0; i < 4; i++) seg(66 + 20 * i, 54, 66 + 20 * i, 76, .4);           // divisórias das faixas V-H-S
+  poli([22, 200, 22, 112, 27, 96], .4); poli([170, 216, 170, 112, 165, 96], .4);   // guias das pistas de fora
+  poli([43, 228, 43, 204, 52, 200, 61, 204, 61, 228], .3);                     // boca do videocassete (entrada da rampa)
+  poli([170, 192, 160, 194, 150, 197, 142, 202, 139, 209], .3);                // capa do caça-ficha
+  function sling(x1, y1, x2, y2, x3, y3) {
+    seg(x1, y1, x2, y2, .4); seg(x2, y2, x3, y3, .4);
+    var k = seg(x1, y1, x3, y3, .5, 'sling'), l = Math.sqrt(k.l2), nx = k.dy / l, ny = -k.dx / l; if (ny > 0) { nx = -nx; ny = -ny; }
+    k.ref = { t: 0, nx: nx, ny: ny, p: [x1, y1, x2, y2, x3, y3] }; SLING.push(k.ref); }
+  sling(30, 350, 30, 392, 52, 401); sling(162, 350, 162, 392, 140, 401);
+  poli([15, 366, 15, 402, 55, 416], .3); poli([177, 366, 177, 402, 137, 416], .3);   // canaletas
+  seg(188, 446, 204, 446, .1, 'embolo');
+  for (i = 0; i < 4; i++) {
+    var a = { banco: 0, i: i, x: 4, y: 236 + 14 * i, on: true, s: seg(8, 236 + 14 * i, 8, 248 + 14 * i, .35, 'alvo') }; a.s.ref = a; ALVOS[0].push(a);
+    var b = { banco: 1, i: i, x: 184, y: 250 + 14 * i, on: true, s: seg(184, 250 + 14 * i, 184, 262 + 14 * i, .35, 'alvo') }; b.s.ref = b; ALVOS[1].push(b); }
+  BUMP.push({ x: 70, y: 128, r: 11, t: 0, cor: '#ff4f6a', esc: '#a81f48' }, { x: 122, y: 128, r: 11, t: 0, cor: '#ffd23f', esc: '#b07a14' }, { x: 96, y: 160, r: 11, t: 0, cor: '#4bb8ff', esc: '#1f5fae' });
+  FLIP.push({ px: 58, py: 420, dir: 1, a: AREP, w: 0, on: false }, { px: 134, py: 420, dir: -1, a: AREP, w: 0, on: false });
+  for (i = 1; i <= 8; i++) TR.push([40.5 + 11.5 * Math.cos(i * PI / 8), 190 - 11.5 * Math.sin(i * PI / 8)]);
+  TR.push([29, 222], [29, 256], [29, 290], [29, 328], [24, 348], [24, 362]);
+  for (i = 1; i < TR.length; i++) TRL.push(TRL[i - 1] + Math.hypot(TR[i][0] - TR[i - 1][0], TR[i][1] - TR[i - 1][1]));
+  for (i = 0; i < TR.length; i++) {   // os dois arames do trilho, um de cada lado do caminho
+    var p0 = TR[Math.max(0, i - 1)], p1 = TR[Math.min(TR.length - 1, i + 1)], ux = p1[0] - p0[0], uy = p1[1] - p0[1], ul = Math.hypot(ux, uy);
+    TRA.push([TR[i][0] - uy / ul * 4, TR[i][1] + ux / ul * 4]); TRB.push([TR[i][0] + uy / ul * 4, TR[i][1] - ux / ul * 4]); }
+})();
+function pontoTrilho(k) { for (var i = 1; i < TR.length; i++) if (k <= TRL[i] || i === TR.length - 1) { var f = lim((k - TRL[i - 1]) / (TRL[i] - TRL[i - 1]), 0, 1); return [TR[i - 1][0] + (TR[i][0] - TR[i - 1][0]) * f, TR[i - 1][1] + (TR[i][1] - TR[i - 1][1]) * f]; } }
+
+var G = null, acumulado = 0, teclaP = false, semFixa = null, semColisao = false, confere = false, ondePresa = [];
+try { var ms = /[?&]semente=(\d+)/.exec(location.search); if (ms) semFixa = +ms[1]; } catch (e) {}
+addEventListener('keydown', function (ev) { if (ev.code === 'KeyP' && !ev.repeat) teclaP = true; });
+
+function novaBola(auto) { var b = { x: 196, y: 446 - R, vx: 0, vy: 0, ox: 196, oy: 441, est: 'livre', k: 0, t: 0, tb: 0, par: 0, mola: true, auto: !!auto, noFlip: false, morta: false }; G.bolas.push(b); if (auto) G.autoT = .55; else G.armado = false; return b; }
+function novoJogo(A, semente) {
+  var rec = 0, i, k; try { rec = +localStorage.getItem('acali_rec_pinball') || 0; } catch (e) {}
+  for (k = 0; k < 2; k++) for (i = 0; i < 4; i++) { ALVOS[k][i].on = true; ALVOS[k][i].s.on = true; }
+  for (i = 0; i < BUMP.length; i++) BUMP[i].t = 0; for (i = 0; i < SLING.length; i++) SLING[i].t = 0;
+  for (i = 0; i < 2; i++) { FLIP[i].a = AREP; FLIP[i].w = 0; FLIP[i].on = false; }
+  G = { semente: semente >>> 0, rnd: mulberry(semente >>> 0), t: 0, pontos: 0, bola: 1, extra: 0, nivel: 1, grav: GRAV, mult: 1, bonus: 0,
+    bolas: [], fila: 0, autoT: 0, carga: 0, salva: 14, salvaOn: false, multi: false, tilt: false, tiltN: 0, tSac: 0, tremor: 0,
+    vhs: [0, 0, 0], banco: [0, 0], tReset: [0, 0], ficha: 0, rampas: 0, rampasPrecisa: 3, rampasBola: 0, tRampa: 0, extraAcesa: false, nBump: 0, promo: 0, fitaAng: 0, fitaGira: 0,
+    fase: '', faseT: 0, armado: false, fim: false, pausa: false, recAntes: rec, cam: TH - VH, pop: [], faixa: null, ant: { e: false, d: false, s: false }, lados: [],
+    n: { lancamentos: 0, bumpers: 0, slings: 0, faixas: 0, vhs: 0, alvos: 0, bancos: 0, rampas: 0, buracos: 0, voltas: 0, inlanes: 0, outlanes: 0, salvas: 0, extras: 0, alvosFita: 0, alvosJogo: 0, multibolas: 0, jackpots: 0, promos: 0, sacudidas: 0, tilts: 0, presas: 0, perdidas: 0, atravessou: 0, fora: 0 } };
+  novaBola(false); A.vidas = 3; A.pontos = 0; acumulado = 0;
+}
+
+// ---------- pontos e regras ----------
+function texto(x, y, s, cor) { G.pop.push({ x: x, y: y, txt: s, t: .9, cor: cor || '#ffd23f' }); if (G.pop.length > 24) G.pop.shift(); }
+function faixa(s, cor) { G.faixa = { txt: s, t: 1.8, cor: cor || '#ffd23f' }; }
+function ganha(v, x, y, cor) { if (G.tilt) return; v *= G.mult * (G.promo > 0 ? 2 : 1); G.pontos += v; if (x != null) texto(x, y, '+' + v, cor); }
+function multMais() { if (G.mult < 6) G.mult++; }
+function giraVhs(d) { var v = G.vhs; if (d < 0) v.push(v.shift()); else v.unshift(v.pop()); }
+function passouFaixa(i, b) {
+  if (G.vhs[i]) { ganha(100, b.x, b.y - 8); return; }
+  G.vhs[i] = 1; G.n.faixas++; ganha(500, b.x, b.y - 8);
+  if (G.vhs[0] && G.vhs[1] && G.vhs[2]) { G.vhs = [0, 0, 0]; G.n.vhs++; G.bonus += 2; multMais(); ganha(2000); faixa('VHS  x' + G.mult, '#4be3d0'); }
+}
+function multibola() {
+  G.banco = [0, 0]; G.nivel++; G.fila += Math.max(0, 3 - G.bolas.length - G.fila); G.multi = true; G.salva = Math.max(G.salva, 10); G.salvaOn = true; G.n.multibolas++;
+  G.grav = GRAV * Math.min(1.2, 1 + .035 * (G.nivel - 1)); ganha(10000); faixa(T[4] + '!', '#ff4f9a');
+}
+function derruba(a, b) {
+  a.on = false; a.s.on = false; G.n.alvos++; G.n[a.banco ? 'alvosJogo' : 'alvosFita']++; G.bonus++; ganha(500, b.x, b.y - 8);
+  var l = ALVOS[a.banco], k; for (k = 0; k < 4; k++) if (l[k].on) return;
+  G.banco[a.banco] = 1; G.tReset[a.banco] = 1; G.n.bancos++; ganha(5000); faixa((a.banco ? 'JOGO' : 'FITA') + ' +' + 5000 * G.mult * (G.promo > 0 ? 2 : 1), '#ffd23f');
+  if (G.banco[0] && G.banco[1]) multibola();
+}
+function jackpot(b) { var v = 10000 * G.nivel; G.n.jackpots++; ganha(v); faixa(T[10] + ' +' + v * G.mult * (G.promo > 0 ? 2 : 1), '#ff4f9a'); }
+function entraRampa(b) {
+  b.est = 'trilho'; b.k = 0; b.par = 0; G.n.rampas++; G.rampas++; G.bonus += 3; G.fitaGira = 1.4;
+  if (G.multi) jackpot(b); else { var dobro = G.tRampa > 0; ganha((2000 + 500 * Math.min(G.rampasBola, 6)) * (dobro ? 2 : 1), 52, 190, '#4be3d0'); if (dobro) faixa(T[8] + ' x2', '#4be3d0'); }
+  G.rampasBola++; G.tRampa = 6;
+  if (G.rampas >= G.rampasPrecisa && !G.extraAcesa) { G.extraAcesa = true; faixa(T[3] + ' ► ' + T[11], '#ff4f9a'); }
+}
+function entraBuraco(b) {
+  b.est = 'buraco'; b.t = G.multi ? .6 : 1.3; b.x = BURACO.x; b.y = BURACO.y; b.vx = b.vy = 0; b.par = 0; G.n.buracos++; G.bonus += 2;
+  if (G.tilt) return;
+  if (G.multi) jackpot(b);
+  else if (G.extraAcesa) { G.extraAcesa = false; G.extra++; G.rampas = 0; G.rampasPrecisa += 2; G.n.extras++; faixa(T[3] + '!', '#ff4f9a'); }
+  else { var q = G.ficha % 4; G.ficha++;
+    if (q === 0) ganha(2000, b.x, b.y - 12); else if (q === 2) ganha(5000, b.x, b.y - 12);
+    else if (q === 1) { multMais(); faixa(T[11] + '  x' + G.mult, '#4be3d0'); }
+    else { G.salva = Math.max(G.salva, 10); G.salvaOn = true; faixa(T[5], '#4be3d0'); } }
+}
+function sacode() {
+  G.tSac = .4; G.tiltN += 1; G.n.sacudidas++; G.tremor = .2; var d = G.rnd() < .5 ? -1 : 1, i, b;
+  for (i = 0; i < G.bolas.length; i++) { b = G.bolas[i]; if (b.est === 'livre' && !b.mola) { b.vx += d * 45; b.vy -= 75; } }
+  if (G.tiltN >= 3) { G.tilt = true; G.salva = 0; G.n.tilts++; faixa('TILT', '#ff4f6a'); } else if (G.tiltN >= 2) faixa(T[6], '#ff9a3c');
+}
+function lanca(b, carga) { b.vy = -(690 + 310 * carga) * (1 + (G.rnd() - .5) * .05); b.vx = (G.rnd() - .5) * 8; b.auto = false; b.mola = false; G.salvaOn = true; G.n.lancamentos++; }
+
+// ---------- física ----------
+var NX = 0, NY = 0;
+// bola contra segmento (rr = raio da bola + espessura): devolve a velocidade do impacto (0 = não tocou)
+function bateSeg(b, s, rr) {
+  var px = b.x - s.x1, py = b.y - s.y1;
+  if (s.mao && px * s.dy - py * s.dx <= 0) return 0;
+  var t = (px * s.dx + py * s.dy) / s.l2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+  var cx = s.x1 + s.dx * t, cy = s.y1 + s.dy * t, nx = b.x - cx, ny = b.y - cy, d2 = nx * nx + ny * ny;
+  if (d2 >= rr * rr) return 0;
+  var d = Math.sqrt(d2); if (d < 1e-6) { d = Math.sqrt(s.l2); nx = s.dy / d; ny = -s.dx / d; } else { nx /= d; ny /= d; }
+  b.x = cx + nx * rr; b.y = cy + ny * rr; NX = nx; NY = ny;
+  var vn = b.vx * nx + b.vy * ny; if (vn >= 0) return 1e-9;
+  var e = vn > -28 ? 0 : s.e, at = vn > -28 ? .9997 : .985, tx = -ny, ty = nx, vt = (b.vx * tx + b.vy * ty) * at;
+  b.vx = tx * vt - e * vn * nx; b.vy = ty * vt - e * vn * ny;
+  return -vn;
+}
+function bateFlipper(b, f) {
+  var dx = f.dir * Math.cos(f.a) * FL, dy = Math.sin(f.a) * FL, px = b.x - f.px, py = b.y - f.py, rr = R + FR;
+  var t = (px * dx + py * dy) / (FL * FL); t = t < 0 ? 0 : t > 1 ? 1 : t;
+  var rx = dx * t, ry = dy * t, nx = px - rx, ny = py - ry, d2 = nx * nx + ny * ny;
+  if (d2 >= rr * rr) return;
+  var d = Math.sqrt(d2); if (d < 1e-6) { nx = 0; ny = -1; } else { nx /= d; ny /= d; }
+  b.x = f.px + rx + nx * rr; b.y = f.py + ry + ny * rr; if (f.on) b.noFlip = true;
+  var sx = f.w * f.dir * -ry, sy = f.w * f.dir * rx, vn = (b.vx - sx) * nx + (b.vy - sy) * ny;
+  if (vn < 0) { var e = vn > -28 ? 0 : .3; b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny; }
+}
+function bateBumper(b, B) {
+  var nx = b.x - B.x, ny = b.y - B.y, rr = R + B.r, d2 = nx * nx + ny * ny; if (d2 >= rr * rr) return;
+  var d = Math.sqrt(d2) || 1; nx /= d; ny /= d; b.x = B.x + nx * rr; b.y = B.y + ny * rr;
+  var vn = b.vx * nx + b.vy * ny; if (vn >= 0) return;
+  b.vx -= 1.5 * vn * nx; b.vy -= 1.5 * vn * ny;
+  if (G.tilt || vn > -20) return;
+  var a = Math.atan2(ny, nx) + (G.rnd() - .5) * .16, fora = Math.max(-.5 * vn, 300), tx = -ny, ty = nx, vt = b.vx * tx + b.vy * ty;
+  b.vx = Math.cos(a) * fora + tx * vt * .6; b.vy = Math.sin(a) * fora + ty * vt * .6;
+  B.t = .12; G.n.bumpers++; G.nBump++; ganha(100, B.x, B.y - 16, B.cor);
+  if (G.nBump % 25 === 0 && G.promo <= 0) { G.promo = 15; G.n.promos++; faixa(T[13], '#ffd23f'); }
+}
+function colide(b) {
+  var i, s, imp, tocou = false;
+  for (i = 0; i < SEG.length; i++) {
+    s = SEG[i]; if (!s.on) continue; imp = bateSeg(b, s, R); if (!imp) continue; tocou = true;
+    if (s.tp === 'alvo') { if (imp > 20) derruba(s.ref, b); }
+    else if (s.tp === 'sling' && imp > 45 && s.ref.t <= 0 && !G.tilt && b.vx * s.ref.nx + b.vy * s.ref.ny > -1) { b.vx += s.ref.nx * 270; b.vy += s.ref.ny * 270; s.ref.t = .12; G.n.slings++; ganha(50, b.x, b.y - 8, '#ff7ab8'); }
+  }
+  for (i = 0; i < BUMP.length; i++) bateBumper(b, BUMP[i]);
+  bateFlipper(b, FLIP[0]); bateFlipper(b, FLIP[1]);
+  return tocou;
+}
+function sensores(b) {
+  var x = b.x, y = b.y, oy = b.oy;
+  if (y > DRENO) { b.morta = true; return; }
+  if ((oy - 66) * (y - 66) < 0 && x > 66 && x < 126) passouFaixa(x < 86 ? 0 : x < 106 ? 1 : 2, b);
+  if (oy >= 150 && y < 150 && (x < 22 || (x > 170 && x < 188))) { G.n.voltas++; G.bonus += 2; ganha(1000, x < 22 ? 14 : 178, 140, '#4be3d0'); }
+  if (oy < 385 && y >= 385) {
+    if (x < 15 || (x > 177 && x < 188)) { G.n.outlanes++; ganha(500, x, y - 10, '#ff7ab8'); }
+    else if (x < 30 || (x > 162 && x < 177)) { G.n.inlanes++; ganha(200, x, y - 10); } }
+  if (x > 44 && x < 60 && y < 222 && y > 200 && b.vy < -170) { entraRampa(b); return; }
+  if (b.tb <= 0) { var dx = x - BURACO.x, dy = y - BURACO.y; if (dx * dx + dy * dy < 36) entraBuraco(b); }
+}
+// de que lado de cada parede a bola está (só para o teste: se trocar de lado sem ser pelas pontas, atravessou)
+function lados(b, v) {
+  var i, s, px, py, t, n = SEG.length;
+  for (i = 0; i < n; i++) { s = SEG[i]; px = b.x - s.x1; py = b.y - s.y1; t = (px * s.dx + py * s.dy) / s.l2; v[i] = (!s.on || s.mao || t <= 0 || t >= 1) ? 0 : (px * s.dy - py * s.dx > 0 ? 1 : -1); }
+  for (i = 0; i < 2; i++) { var f = FLIP[i], dx = f.dir * Math.cos(f.a) * FL, dy = Math.sin(f.a) * FL; px = b.x - f.px; py = b.y - f.py; t = (px * dx + py * dy) / (FL * FL); v[n + i] = (t <= 0 || t >= 1) ? 0 : (px * dy - py * dx > 0 ? 1 : -1); }
+}
+function subpasso(h) {
+  var i, j, b, f, v2;
+  if (confere) for (i = 0; i < G.bolas.length; i++) { b = G.bolas[i]; if (!G.lados[i]) G.lados[i] = [[], []]; b.livreAntes = b.est === 'livre'; if (b.livreAntes) lados(b, G.lados[i][0]); }
+  for (i = 0; i < 2; i++) { f = FLIP[i]; var na = lim(f.a + (f.on ? -AVEL : AVEL) * h, -AREP, AREP); f.w = (na - f.a) / h; f.a = na; }
+  for (i = 0; i < G.bolas.length; i++) {
+    b = G.bolas[i]; if (b.morta) continue;
+    if (b.est === 'trilho') { b.k += VTR * h; var p = pontoTrilho(b.k); b.x = p[0]; b.y = p[1]; if (b.k >= TRL[TRL.length - 1]) { b.est = 'livre'; b.vx = 0; b.vy = 90; b.ox = b.x; b.oy = b.y; } continue; }
+    if (b.est === 'buraco') { b.t -= h; if (b.t <= 0) { b.est = 'livre'; b.y = BURACO.y + 7; b.vx = -42 + (G.rnd() - .5) * 14; b.vy = 100; b.tb = .6; b.ox = b.x; b.oy = b.y; } continue; }
+    b.ox = b.x; b.oy = b.y; if (b.tb > 0) b.tb -= h;
+    b.vy += G.grav * h; v2 = b.vx * b.vx + b.vy * b.vy; if (v2 > VMAX * VMAX) { v2 = VMAX / Math.sqrt(v2); b.vx *= v2; b.vy *= v2; }
+    b.x += b.vx * h; b.y += b.vy * h;
+    if (!semColisao) { if (colide(b)) colide(b); }
+    v2 = b.vx * b.vx + b.vy * b.vy; if (v2 > VMAX * VMAX) { v2 = VMAX / Math.sqrt(v2); b.vx *= v2; b.vy *= v2; }
+    if (b.est === 'livre') sensores(b);
+  }
+  for (i = 0; i < G.bolas.length; i++) for (j = i + 1; j < G.bolas.length; j++) {   // bola contra bola
+    var a = G.bolas[i]; b = G.bolas[j]; if (a.est !== 'livre' || b.est !== 'livre' || a.morta || b.morta) continue;
+    var nx = b.x - a.x, ny = b.y - a.y, d2 = nx * nx + ny * ny; if (d2 >= 4 * R * R || d2 < 1e-9) continue;
+    var d = Math.sqrt(d2), m = (2 * R - d) / 2; nx /= d; ny /= d; a.x -= nx * m; a.y -= ny * m; b.x += nx * m; b.y += ny * m;
+    var vr = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (vr < 0) { vr *= .95; a.vx += vr * nx; a.vy += vr * ny; b.vx -= vr * nx; b.vy -= vr * ny; }
+    if (!semColisao) { colide(a); colide(b); }
+  }
+  if (confere) for (i = 0; i < G.bolas.length; i++) { b = G.bolas[i]; if (!b.livreAntes || b.est !== 'livre' || b.morta) continue; lados(b, G.lados[i][1]); var u = G.lados[i][0], w = G.lados[i][1]; for (j = 0; j < u.length; j++) if (u[j] * w[j] < 0 && (j >= SEG.length || SEG[j].on)) G.n.atravessou++; }
+}
+function fimDaBola() {
+  G.fase = 'bonus'; G.faseT = 1.8; G.n.perdidas++; G.multi = false;
+  var v = G.tilt ? 0 : G.bonus * 250 * G.mult; G.pontos += v; faixa(G.tilt ? 'TILT' : T[7] + ' +' + v, G.tilt ? '#ff4f6a' : '#4be3d0');
+}
+function proximaBola(A) {
+  G.fase = '';
+  if (G.extra > 0) { G.extra--; faixa(T[3], '#ff4f9a'); } else G.bola++;
+  if (G.bola > 3) { G.bola = 3; G.fim = true; A.vidas = 0; A.pontos = G.pontos; A.fim(); return; }
+  G.mult = 1; G.bonus = 0; G.tilt = false; G.tiltN = 0; G.vhs = [0, 0, 0]; G.rampasBola = 0; G.tRampa = 0; G.carga = 0;
+  G.salva = Math.max(5, 14 - 2 * (G.nivel - 1)); G.salvaOn = false; novaBola(false);
+}
+
+// ---------- um passo fixo de 1/60 s ----------
+function tique(A, tec) {
+  var dt = PASSO, i, b, h = dt / SUB;
+  G.t += dt;
+  for (i = 0; i < G.pop.length; i++) { G.pop[i].t -= dt; G.pop[i].y -= 14 * dt; }
+  if (G.pop.length && G.pop[0].t <= 0) G.pop = G.pop.filter(function (p) { return p.t > 0; });
+  if (G.faixa) { G.faixa.t -= dt; if (G.faixa.t <= 0) G.faixa = null; }
+  G.tremor = Math.max(0, G.tremor - dt); G.tSac = Math.max(0, G.tSac - dt); G.tiltN = Math.max(0, G.tiltN - dt * .3);
+  for (i = 0; i < BUMP.length; i++) BUMP[i].t = Math.max(0, BUMP[i].t - dt); for (i = 0; i < SLING.length; i++) SLING[i].t = Math.max(0, SLING[i].t - dt);
+  if (G.fitaGira > 0) { G.fitaGira -= dt; G.fitaAng += dt * 14; }
+  if (G.fim) return;
+  if (G.fase === 'bonus') { FLIP[0].on = FLIP[1].on = false; for (i = 0; i < SUB; i++) subpasso(h); G.faseT -= dt; if (G.faseT <= 0) proximaBola(A); A.pontos = G.pontos; return; }
+
+  // entradas
+  var e = !!(tec.esq || tec.A), d = !!(tec.dir || tec.A), puxa = !!(tec.A || tec.baixo), sac = !!tec.cima;
+  if (G.tilt) e = d = false;
+  if (!puxa) G.armado = true; else if (!G.armado) puxa = false;   // o aperto que começou a partida (ou que vinha segurando o flipper) não puxa a mola
+  if (e && !G.ant.e) giraVhs(-1); if (d && !G.ant.d) giraVhs(1);
+  if (sac && !G.ant.s && G.tSac <= 0 && !G.tilt) sacode();
+  G.ant.e = e; G.ant.d = d; G.ant.s = sac; FLIP[0].on = e; FLIP[1].on = d;
+  // lançador
+  var naMola = 0, livre = true;
+  for (i = 0; i < G.bolas.length; i++) { b = G.bolas[i]; b.mola = b.est === 'livre' && b.x > 188 && b.y > 428 && Math.abs(b.vy) < 60; if (b.mola) naMola++; if (b.x > 188 && b.y > 380) livre = false; b.noFlip = false; }
+  if (naMola) {
+    var auto = false; for (i = 0; i < G.bolas.length; i++) if (G.bolas[i].mola && G.bolas[i].auto) auto = true;
+    if (auto) { G.autoT -= dt; if (G.autoT <= 0) { var cg = .45 + G.rnd() * .5; for (i = 0; i < G.bolas.length; i++) if (G.bolas[i].mola) lanca(G.bolas[i], cg); G.carga = 0; } }
+    else if (puxa) G.carga = Math.min(1, G.carga + dt / 1.1);
+    else if (G.carga > 0) { for (i = 0; i < G.bolas.length; i++) if (G.bolas[i].mola) lanca(G.bolas[i], G.carga); G.carga = 0; }
+  } else G.carga = 0;
+  if (G.fila > 0 && livre) { novaBola(true); G.fila--; }
+  // relógios das regras
+  if (G.salva > 0 && G.salvaOn) G.salva = Math.max(0, G.salva - dt);
+  if (G.promo > 0) G.promo -= dt; if (G.tRampa > 0) G.tRampa -= dt;
+  for (i = 0; i < 2; i++) if (G.tReset[i] > 0) { G.tReset[i] -= dt; if (G.tReset[i] <= 0) for (var k = 0; k < 4; k++) { ALVOS[i][k].on = true; ALVOS[i][k].s.on = true; } }
+
+  for (i = 0; i < SUB; i++) subpasso(h);
+
+  // bolas perdidas, bola presa, bola fora da mesa
+  for (i = G.bolas.length - 1; i >= 0; i--) {
+    b = G.bolas[i];
+    if (!b.morta && b.est === 'livre' && (!(b.x > 2 && b.x < TW - 2 && b.y > 2) || isNaN(b.vx + b.vy))) { G.n.fora++; b.x = 196; b.y = 446 - R; b.vx = b.vy = 0; b.auto = true; G.autoT = .55; }
+    if (b.morta) { G.bolas.splice(i, 1); if (G.salva > 0 && !G.tilt) { G.fila++; G.n.salvas++; faixa(T[5], '#4be3d0'); } continue; }
+    if (b.est === 'livre' && !b.mola && !b.noFlip && b.vx * b.vx + b.vy * b.vy < 100) { b.par += dt; if (b.par > 1.8) { b.par = 0; b.vx = (G.rnd() - .5) * 180; b.vy = -130 - G.rnd() * 80; G.n.presas++; if (ondePresa.length < 30) ondePresa.push(Math.round(b.x) + ',' + Math.round(b.y)); } } else b.par = 0;
+  }
+  if (G.multi && G.bolas.length + G.fila <= 1) G.multi = false;
+  if (!G.bolas.length && !G.fila) fimDaBola();
+  // câmera: segue a bola mais baixa, olhando um pouco para onde ela vai
+  var alvoC = null; for (i = 0; i < G.bolas.length; i++) { b = G.bolas[i]; if (!b.mola && (!alvoC || b.y > alvoC.y)) alvoC = b; } if (!alvoC) alvoC = G.bolas[0];
+  if (alvoC) G.cam += (lim(alvoC.y + lim(alvoC.est === 'livre' ? alvoC.vy * .2 : 0, -50, 80) - 100, 0, TH - VH) - G.cam) * Math.min(1, 9 * dt);
+  A.pontos = G.pontos; A.vidas = Math.min(5, 4 - G.bola + G.extra);
+}
+
+// ---------- desenho ----------
+function ret(c, x, y, w, h, cor) { c.fillStyle = cor; c.fillRect(Math.round(x), Math.round(y), w, h); }
+function disco(c, x, y, r, cor) { x = Math.round(x); y = Math.round(y); r = Math.max(0, Math.round(r)); c.fillStyle = cor; for (var dy = -r; dy <= r; dy++) { var w = Math.floor(Math.sqrt(r * r - dy * dy) + .5); c.fillRect(x - w, y + dy, w * 2 + 1, 1); } }
+function linha(c, x1, y1, x2, y2, cor, esp, ox, oy) {
+  var n = Math.max(1, Math.ceil(Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)))); c.fillStyle = cor; esp = esp || 1; ox = ox || 0; oy = oy || 0;
+  for (var i = 0; i <= n; i++) c.fillRect(Math.round(x1 + (x2 - x1) * i / n) + ox, Math.round(y1 + (y2 - y1) * i / n) + oy, esp, esp);
+}
+function tri(c, p, cor) {   // triângulo cheio, linha a linha
+  var y0 = Math.min(p[1], p[3], p[5]), y1 = Math.max(p[1], p[3], p[5]); c.fillStyle = cor;
+  for (var y = Math.ceil(y0); y <= y1; y++) { var a = 1e9, b = -1e9; for (var i = 0; i < 6; i += 2) { var xa = p[i], ya = p[i + 1], xb = p[(i + 2) % 6], yb = p[(i + 3) % 6]; if ((ya <= y && yb >= y) || (yb <= y && ya >= y)) { var x = ya === yb ? xa : xa + (xb - xa) * (y - ya) / (yb - ya); a = Math.min(a, x, ya === yb ? xb : x); b = Math.max(b, x, ya === yb ? xb : x); } } if (b >= a) c.fillRect(Math.round(a), y, Math.round(b) - Math.round(a) + 1, 1); }
+}
+// letrinhas 3x5 desenhadas em código (5 linhas de 3 bits por letra)
+var LT = { A: '25755', B: '65656', C: '34443', D: '65556', E: '74647', F: '74644', G: '34553', H: '55755', I: '72227', J: '11152', K: '55655', L: '44447', M: '57755', N: '65555', O: '25552', P: '65644', Q: '25573', R: '65655', S: '34216', T: '72222', U: '55557', V: '55552', W: '55775', X: '55255', Y: '55222', Z: '71247',
+  0: '75557', 1: '26227', 2: '61247', 3: '61216', 4: '55711', 5: '74616', 6: '34757', 7: '71222', 8: '75757', 9: '75716', '/': '11244', '+': '02720', '!': '22202', '-': '00700', x: '05250', ' ': '00000' };
+function mini(c, s, x, y, cor, e) {
+  s = String(s); e = e || 1; c.fillStyle = cor; x = Math.round(x); y = Math.round(y);
+  for (var i = 0; i < s.length; i++) { var g = LT[s.charAt(i)] || LT[' ']; for (var l = 0; l < 5; l++) { var v = +g.charAt(l); if (v & 4) c.fillRect(x + i * 4 * e, y + l * e, e, e); if (v & 2) c.fillRect(x + i * 4 * e + e, y + l * e, e, e); if (v & 1) c.fillRect(x + i * 4 * e + 2 * e, y + l * e, e, e); } }
+}
+function miniC(c, s, x, y, cor, e) { s = String(s); mini(c, s, x - (s.length * 4 - 1) * (e || 1) / 2, y, cor, e); }
+function dentro(x, y) { if (x < 4 || x > 204 || y > TH) return false; if (y >= 84) return true; var k = 1 - Math.pow((84 - y) / ARCO.ry, 2); return k > 0 && Math.abs(x - ARCO.x) < ARCO.rx * Math.sqrt(k); }
+var CORFITA = ['#ff4f6a', '#ffd23f', '#4be3d0', '#b98cff'];
+// a parte da mesa que não muda é pintada uma vez só
+var camada = null;
+function mesa() {
+  if (camada) return camada;
+  camada = document.createElement('canvas'); camada.width = TW; camada.height = TH; var c = camada.getContext('2d'), x, y, i, s, k;
+  ret(c, 0, 0, TW, TH, '#120f2c');
+  for (i = 0; i < 26; i++) ret(c, Math.floor(ruido(i, 3) * TW), Math.floor(ruido(i, 9) * 70), 1, 1, i % 3 ? '#3a3170' : '#8f88c2');
+  for (y = 6; y < TH; y++) {   // piso
+    var x0 = 4, x1 = 204; if (y < 84) { k = Math.sqrt(Math.max(0, 1 - Math.pow((84 - y) / ARCO.ry, 2))); x0 = Math.ceil(ARCO.x - ARCO.rx * k); x1 = Math.floor(ARCO.x + ARCO.rx * k); }
+    ret(c, x0, y, x1 - x0, 1, y < 150 ? '#272062' : y < 300 ? '#221c58' : '#1d184c'); }
+  for (y = 150; y < 300; y += 150) for (x = 4; x < 204; x += 2) ret(c, x + (y / 150 & 1), y - 1, 1, 1, y === 150 ? '#221c58' : '#1d184c');
+  // carpete de fliperama: rabiscos e confetes apagados
+  var CC = ['#3d3184', '#5a2a74', '#1f5a74', '#6a5524'];
+  for (var gy = 0; gy < TH / 13; gy++) for (var gx = 0; gx < TW / 13; gx++) {
+    var r = ruido(gx, gy + 40); if (r > .42) continue; x = gx * 13 + Math.floor(ruido(gy, gx + 5) * 8); y = gy * 13 + Math.floor(ruido(gx + 9, gy) * 8);
+    if (!dentro(x - 2, y - 2) || !dentro(x + 6, y + 6) || x > 184) continue; var cor = CC[Math.floor(r * 97) % 4], tp = Math.floor(r * 53) % 4;
+    if (tp === 0) { ret(c, x, y, 2, 1, cor); ret(c, x + 2, y + 1, 2, 1, cor); ret(c, x + 4, y, 2, 1, cor); }
+    else if (tp === 1) { ret(c, x + 1, y, 1, 1, cor); ret(c, x, y + 1, 3, 1, cor); ret(c, x, y + 2, 4, 1, cor); }
+    else if (tp === 2) ret(c, x, y, 2, 2, cor); else { ret(c, x + 1, y, 1, 3, cor); ret(c, x, y + 1, 3, 1, cor); } }
+  // corredor do lançador
+  ret(c, 189, 70, 15, TH - 70, '#15112f'); for (y = 100; y < 430; y += 26) { ret(c, 195, y, 3, 1, '#3a3170'); ret(c, 194, y + 1, 5, 1, '#3a3170'); ret(c, 193, y + 2, 7, 1, '#3a3170'); }
+  // fosso e as duas tampas de baixo
+  ret(c, 4, 448, 184, 24, '#0b0920');
+  tri(c, [16, 404, 56, 419, 16, 472], '#5a1f4e'); tri(c, [56, 419, 56, 472, 16, 472], '#5a1f4e'); tri(c, [176, 404, 136, 419, 176, 472], '#5a1f4e'); tri(c, [136, 419, 136, 472, 176, 472], '#5a1f4e');
+  for (i = 0; i < 4; i++) { ret(c, 24 + i * 8, 440 + (i % 2) * 6, 3, 3, '#8a2f6a'); ret(c, 144 + i * 8, 440 + (i % 2) * 6, 3, 3, '#8a2f6a'); }
+  ret(c, 57, 452, 79, 20, '#07061a');
+  // a fita gigante no meio da mesa
+  ret(c, 61, 261, 70, 46, '#07061a'); ret(c, 62, 262, 68, 44, '#2b2460'); ret(c, 62, 262, 68, 2, '#3a3170'); ret(c, 62, 304, 68, 2, '#1a1540');
+  ret(c, 66, 266, 60, 24, '#efe6c8'); ret(c, 66, 285, 60, 1, '#ff4f9a'); ret(c, 66, 287, 60, 1, '#ffd23f'); ret(c, 66, 289, 60, 1, '#4be3d0');
+  ret(c, 76, 269, 40, 14, '#07061a'); ret(c, 93, 271, 6, 10, '#3a3170');
+  miniC(c, 'LOCADORA', 96, 295, '#8f88c2'); ret(c, 64, 300, 3, 3, '#07061a'); ret(c, 125, 300, 3, 3, '#07061a');
+  // setas para a rampa e para o caça-ficha
+  for (i = 0; i < 3; i++) { x = 58 - i * 2; y = 252 - i * 9; ret(c, x, y, 1, 1, '#2e9c90'); ret(c, x - 1, y + 1, 3, 1, '#2e9c90'); ret(c, x - 2, y + 2, 5, 1, '#2e9c90');
+    x = 152 + i * 2; y = 240 - i * 8; ret(c, x, y, 1, 1, '#b07a14'); ret(c, x - 1, y + 1, 3, 1, '#b07a14'); ret(c, x - 2, y + 2, 5, 1, '#b07a14'); }
+  // boca do videocassete
+  ret(c, 44, 203, 16, 25, '#0b0920'); ret(c, 46, 224, 12, 2, '#4be3d0'); miniC(c, 'REW', 52, 232, '#2e9c90');
+  // fundo dos alvos e do caça-ficha
+  ret(c, 4, 235, 4, 58, '#07061a'); ret(c, 184, 249, 4, 58, '#07061a');
+  disco(c, BURACO.x, BURACO.y, 8, '#b07a14'); disco(c, BURACO.x, BURACO.y, 7, '#ffd23f'); disco(c, BURACO.x, BURACO.y, 5, '#07061a'); ret(c, BURACO.x - 3, BURACO.y - 1, 7, 2, '#2a2650'); miniC(c, 'FICHA', 152, 224, '#b07a14');
+  // estilingues
+  for (i = 0; i < SLING.length; i++) { var p = SLING[i].p, mx = (p[0] + p[2] + p[4]) / 3, my = (p[1] + p[3] + p[5]) / 3; tri(c, p, '#a82a6c'); tri(c, [mx + (p[0] - mx) * .55, my + (p[1] - my) * .55, mx + (p[2] - mx) * .55, my + (p[3] - my) * .55, mx + (p[4] - mx) * .55, my + (p[5] - my) * .55], '#ff4f9a'); ret(c, mx - 1, my - 1, 2, 2, '#ffd23f'); }
+  // paredes: contorno escuro, sombra e brilho
+  for (k = 0; k < 3; k++) for (i = 0; i < SEG.length; i++) { s = SEG[i]; if (s.tp === 'alvo' || s.tp === 'embolo' || s.tp === 'portinhola') continue;
+    if (k === 0) linha(c, s.x1, s.y1, s.x2, s.y2, '#07061a', 4, -2, -2); else if (k === 1) linha(c, s.x1, s.y1, s.x2, s.y2, '#6f68a8', 2, -1, -1); else linha(c, s.x1, s.y1, s.x2, s.y2, s.tp === 'sling' ? '#ffb3d6' : '#cfcbee', 1, -1, -1); }
+  linha(c, 188, 70, 196, 53, '#ffd23f', 1); ret(c, 187, 69, 2, 2, '#ffd23f');
+  return camada;
+}
+function desenhaFlipper(c, f) {
+  var ca = Math.cos(f.a) * f.dir, sa = Math.sin(f.a), i;
+  for (i = 0; i <= FL; i += 2) disco(c, f.px + ca * i, f.py + sa * i, i < 10 ? 5 : i < 22 ? 4 : 3, '#07061a');
+  for (i = 0; i <= FL; i += 2) disco(c, f.px + ca * i, f.py + sa * i, i < 10 ? 4 : i < 22 ? 3 : 2, '#ff4f9a');
+  for (i = 2; i <= FL - 2; i += 1) ret(c, f.px + ca * i + sa * f.dir * 1.6 - .5, f.py + sa * i - Math.abs(ca) * 1.6 - .5, 1, 1, '#ffb3d6');
+  disco(c, f.px, f.py, 2, '#ffd23f'); ret(c, f.px - 1, f.py - 1, 1, 1, '#ffffff');
+}
+function desenhaBola(c, x, y) {
+  x = Math.round(x); y = Math.round(y);
+  disco(c, x, y, 4, '#15122b'); disco(c, x, y, 3, '#dfe4f2'); ret(c, x - 1, y + 2, 4, 1, '#9aa3c4'); ret(c, x + 2, y, 1, 2, '#9aa3c4'); ret(c, x - 2, y - 2, 2, 2, '#ffffff');
+}
+function prateleira(c, x0, y0, w, h, sem) {   // estante de fitas da locadora (enfeite dos painéis)
+  ret(c, x0, y0, w, h, '#1a1230'); var CORES = ['#ff4f6a', '#ffd23f', '#4be3d0', '#b98cff', '#ff9a3c', '#4bb8ff', '#efe6c8', '#3a3170'];
+  for (var y = y0; y + 27 <= y0 + h; y += 27) {
+    ret(c, x0, y + 24, w, 3, '#6b4a2e'); ret(c, x0, y + 24, w, 1, '#9a6e44');
+    var x = x0 + 2, i = 0; while (x < x0 + w - 5) { var r = ruido(sem + i, y), lw = 4 + Math.floor(r * 3), lh = 17 + Math.floor(ruido(y, sem + i) * 6), cor = CORES[Math.floor(r * 80) % 8];
+      if (r > .88) { x += lw; i++; continue; }
+      ret(c, x, y + 24 - lh, lw, lh, '#07061a'); ret(c, x + 1, y + 25 - lh, lw - 1, lh - 1, cor); ret(c, x + 1, y + 25 - lh, 1, lh - 1, 'rgba(255,255,255,.35)'); ret(c, x + 2, y + 28 - lh, lw - 3, 5, '#efe6c8'); ret(c, x + 2, y + 20, lw - 3, 1, '#07061a');
+      x += lw + 1; i++; } }
+}
+function desenhaJogo(A, rel) {
+  var c = A.c, t = G.t, i, b, o, k, cam = Math.round(G.cam), pisca = Math.floor(t * 6) % 2 === 0;
+  G.A = A; c.imageSmoothingEnabled = false;
+  ret(c, 0, 0, W, H, '#07061a');
+  c.save(); c.translate(XO + (G.tremor > 0 ? Math.round((rv() - .5) * 5) : 0), TETO - cam + (G.tremor > 0 ? Math.round((rv() - .5) * 4) : 0));
+  c.drawImage(mesa(), 0, 0);
+  // luzes das faixas V-H-S
+  for (i = 0; i < 3; i++) { o = G.vhs[i]; disco(c, 76 + 20 * i, 66, 4, '#07061a'); disco(c, 76 + 20 * i, 66, 3, o ? '#ffd23f' : '#3a3170'); if (o) ret(c, 75 + 20 * i, 64, 1, 1, '#ffffff'); mini(c, 'VHS'.charAt(i), 75 + 20 * i, 82, o ? '#ffd23f' : '#5a52a0'); }
+  // multiplicador
+  for (i = 2; i <= 6; i++) { o = G.mult >= i; disco(c, 68 + 14 * (i - 2), 346, 5, '#07061a'); disco(c, 68 + 14 * (i - 2), 346, 4, o ? '#4be3d0' : '#2b2460'); mini(c, i, 67 + 14 * (i - 2), 344, o ? '#07061a' : '#5a52a0'); }
+  mini(c, 'x', 56, 344, '#5a52a0');
+  // salva-bola, entre os flippers
+  o = G.salva > 0 && (G.salva > 3 || pisca); disco(c, 96, 452, 6, '#07061a'); disco(c, 96, 452, 5, o ? '#ff4f9a' : '#2b2460'); disco(c, 96, 452, 2, o ? '#ffffff' : '#3a3170');
+  // carretéis da fita gigante
+  for (i = 0; i < 2; i++) { var rx = 84 + i * 24; disco(c, rx, 276, 5, '#efe6c8'); disco(c, rx, 276, 1, '#07061a'); for (k = 0; k < 3; k++) { var an = G.fitaAng + k * 2.094; ret(c, rx + Math.cos(an) * 3.2 - .5, 276 + Math.sin(an) * 3.2 - .5, 2, 2, '#3a3170'); } }
+  for (i = 0; i < 3; i++) { o = G.tRampa > 0 && Math.floor(t * 8) % 3 === i; if (o) { var ax = 58 - i * 2, ay = 252 - i * 9; ret(c, ax, ay, 1, 1, '#aef7ec'); ret(c, ax - 1, ay + 1, 3, 1, '#aef7ec'); ret(c, ax - 2, ay + 2, 5, 1, '#aef7ec'); } }
+  // caça-ficha: aceso quando vale bola extra ou jackpot
+  if ((G.extraAcesa || G.multi) && pisca) { disco(c, BURACO.x, BURACO.y, 8, '#ff4f9a'); disco(c, BURACO.x, BURACO.y, 5, '#07061a'); }
+  // alvos (fitas em pé) e as letras
+  for (k = 0; k < 2; k++) for (i = 0; i < 4; i++) { o = ALVOS[k][i]; var ac = !o.on || (G.banco[k] && pisca);
+    mini(c, (k ? 'JOGO' : 'FITA').charAt(i), k ? 178 : 12, o.y + 4, ac ? '#ffd23f' : '#5a52a0');
+    if (o.on) { ret(c, o.x, o.y, 4, 12, '#07061a'); ret(c, o.x + (k ? 0 : 1), o.y + 1, 3, 10, CORFITA[i]); ret(c, o.x + 1, o.y + 3, 2, 4, '#efe6c8'); } }
+  // botões de fliperama
+  for (i = 0; i < BUMP.length; i++) { o = BUMP[i]; var f = o.t > 0, pr = G.promo > 0 && Math.floor(t * 10 + i) % 3 === 0;
+    disco(c, o.x + 1, o.y + 2, 11, 'rgba(7,6,26,.5)'); disco(c, o.x, o.y, 11, '#07061a'); disco(c, o.x, o.y, 10, f || pr ? '#ffffff' : '#cfcbee'); disco(c, o.x, o.y + 1, 9, f || pr ? o.cor : '#6f68a8');
+    disco(c, o.x, o.y, 8, '#07061a'); disco(c, o.x, o.y - (f ? 0 : 1), 7, o.esc); disco(c, o.x, o.y - (f ? 1 : 2), 6, f ? '#ffffff' : o.cor); ret(c, o.x - 4, o.y - (f ? 4 : 5), 3, 2, '#ffffff'); ret(c, o.x - 5, o.y - (f ? 2 : 3), 1, 2, '#ffffff'); }
+  for (i = 0; i < SLING.length; i++) { o = SLING[i]; if (o.t > 0) { tri(c, o.p, '#ffd23f'); linha(c, o.p[0] + o.nx * 3, o.p[1] + o.ny * 3, o.p[4] + o.nx * 3, o.p[5] + o.ny * 3, '#ffffff', 2, -1, -1); } }
+  // êmbolo
+  var ey = 446 + Math.round(G.carga * 14); ret(c, 190, ey, 13, 4, '#07061a'); ret(c, 191, ey, 11, 3, '#cfcbee'); ret(c, 191, ey + 2, 11, 1, '#6f68a8');
+  for (k = ey + 5; k < TH; k += 3) ret(c, 192 + ((k - ey) % 2 ? 0 : 3), k, 6, 1, '#8f88c2');
+  desenhaFlipper(c, FLIP[0]); desenhaFlipper(c, FLIP[1]);
+  for (i = 0; i < G.bolas.length; i++) { b = G.bolas[i]; if (b.est === 'trilho') continue; if (b.est === 'livre') disco(c, b.x + 2, b.y + 3, 4, 'rgba(7,6,26,.4)'); desenhaBola(c, b.x, b.y); }
+  // trilho de arame da rampa, por cima da mesa
+  for (i = 1; i < TR.length; i++) { if (i % 2 === 0 || i > 10) linha(c, TRA[i][0], TRA[i][1], TRB[i][0], TRB[i][1], '#6f68a8', 1);
+    linha(c, TRA[i - 1][0], TRA[i - 1][1], TRA[i][0], TRA[i][1], '#07061a', 1, 1, 1); linha(c, TRB[i - 1][0], TRB[i - 1][1], TRB[i][0], TRB[i][1], '#07061a', 1, 1, 1);
+    linha(c, TRA[i - 1][0], TRA[i - 1][1], TRA[i][0], TRA[i][1], '#e6e9fb', 1); linha(c, TRB[i - 1][0], TRB[i - 1][1], TRB[i][0], TRB[i][1], '#e6e9fb', 1); }
+  for (i = 0; i < G.bolas.length; i++) { b = G.bolas[i]; if (b.est === 'trilho') desenhaBola(c, b.x, b.y - 1); }
+  for (i = 0; i < G.pop.length; i++) { o = G.pop[i]; var qx = lim(o.x, 14, 174); miniC(c, o.txt, qx + 1, o.y + 1, '#07061a'); miniC(c, o.txt, qx, o.y, o.cor); }
+  c.restore();
+
+  // painéis dos lados
+  ret(c, 0, TETO, XO, VH, '#0d0b24'); ret(c, XO + TW, TETO, W - XO - TW, VH, '#0d0b24'); ret(c, XO - 1, TETO, 1, VH, '#3a3170'); ret(c, XO + TW, TETO, 1, VH, '#3a3170');
+  prateleira(c, 2, 153, 52, 84, 3); prateleira(c, XO + TW + 3, 153, 52, 84, 41);
+  A.txt(T[2], 28, 22, '#8f88c2', 8, 'center'); miniC(c, G.bola + '/3', 28, 29, '#ffffff', 2); if (G.extra > 0) miniC(c, '+' + G.extra, 28, 42, '#ff4f9a');
+  miniC(c, 'x' + G.mult, 28, 52, G.promo > 0 && pisca ? '#ffffff' : '#ffd23f', 3);
+  for (i = 0; i < 3; i++) { ret(c, 6 + i * 15, 74, 13, 14, G.vhs[i] ? '#ffd23f' : '#231d56'); mini(c, 'VHS'.charAt(i), 10 + i * 15, 76, G.vhs[i] ? '#07061a' : '#5a52a0', 2); }
+  for (k = 0; k < 2; k++) for (i = 0; i < 4; i++) { o = !ALVOS[k][i].on || (G.banco[k] && pisca); ret(c, 5 + i * 12, 93 + k * 15, 10, 13, o ? CORFITA[i] : '#231d56'); mini(c, (k ? 'JOGO' : 'FITA').charAt(i), 7 + i * 12, 95 + k * 15, o ? '#07061a' : '#5a52a0', 2); }
+  A.txt(T[12] + ' ' + G.nivel, 28, 136, '#4be3d0', 8, 'center');
+  var X2 = XO + TW + 28;
+  A.txt(T[11], X2, 22, '#ffd23f', 8, 'center');
+  var pre = G.multi ? 'JACKPOT' : G.extraAcesa ? 'EXTRA' : ['2000', '+1x', '5000', 'SOS'][G.ficha % 4]; miniC(c, pre, X2, 30, G.multi || G.extraAcesa ? (pisca ? '#ff4f9a' : '#ffffff') : '#ffffff', pre.length > 5 ? 1 : 2);
+  A.txt(T[8], X2, 52, '#4be3d0', 8, 'center');
+  for (i = 0; i < G.rampasPrecisa && i < 9; i++) { o = i < G.rampas; var bx = X2 - Math.min(G.rampasPrecisa, 9) * 3 + i * 6; ret(c, bx, 59, 5, 6, '#07061a'); ret(c, bx + 1, 60, 3, 4, o ? '#4be3d0' : '#231d56'); }
+  miniC(c, 'TILT', X2, 76, G.tilt ? (pisca ? '#ff4f6a' : '#ffffff') : '#5a52a0'); for (i = 0; i < 3; i++) { o = G.tiltN > i + .01; ret(c, X2 - 13 + i * 10, 84, 7, 4, o ? (i === 2 ? '#ff4f6a' : '#ff9a3c') : '#231d56'); }
+  if (G.salva > 0) A.txt(T[5], X2, 102, G.salva > 3 || pisca ? '#ff4f9a' : '#5a52a0', 8, 'center');
+  if (G.promo > 0) { A.txt(T[13], X2, 118, pisca ? '#ffd23f' : '#ffffff', 8, 'center'); ret(c, X2 - 20, 125, 40, 3, '#231d56'); ret(c, X2 - 20, 125, Math.round(40 * G.promo / 15), 3, '#ffd23f'); }
+  if (G.bolas.length > 1) miniC(c, 'x' + G.bolas.length, X2, 136, '#ff4f9a', 2);
+
+  if (G.faixa && !G.fim) { ret(c, XO, 50, TW, 20, 'rgba(7,6,26,.72)'); A.txt(G.faixa.txt, W / 2 + 1, 61, '#07061a', 12, 'center'); A.txt(G.faixa.txt, W / 2, 60, G.faixa.cor, 12, 'center'); }
+  var naMola = false; for (i = 0; i < G.bolas.length; i++) if (G.bolas[i].mola && !G.bolas[i].auto) naMola = true;
+  if (naMola && !G.fim && !G.fase && G.carga === 0 && rel % 1 < .65) { A.txt(T[9], XO + 94 + 1, H - 9, '#07061a', 9, 'center'); A.txt(T[9], XO + 94, H - 10, '#ffd23f', 9, 'center'); }
+  if (G.fim) {   // o quadro de fim de jogo é da base; aqui vai o resumo
+    ret(c, 0, 172, W, 50, 'rgba(7,6,26,.82)');
+    A.txt(T[8] + ' ' + G.n.rampas + '  ·  ' + T[11] + ' ' + G.n.buracos + '  ·  ' + T[4] + ' ' + G.n.multibolas + '  ·  ' + T[12] + ' ' + G.nivel, W / 2, 186, '#ffffff', 9, 'center');
+    if (G.pontos > G.recAntes && rel % .6 < .42) A.txt(T[1], W / 2, 206, '#4be3d0', 12, 'center');
+  } else if (G.pausa) { ret(c, 0, TETO, W, H, 'rgba(7,6,26,.7)'); A.txt(T[0], W / 2 + 2, 112, '#15122b', 24, 'center'); A.txt(T[0], W / 2, 110, '#ffd23f', 24, 'center'); if (rel % 1 < .6) A.txt('B', W / 2, 136, '#ff4f9a', 12, 'center'); }
+}
+
+function novaSemente() { return semFixa !== null ? semFixa : ((Date.now() & 0xffffff) * 251 + Math.floor(Math.random() * 1e6)) >>> 0; }
+var EF = { esq: false, dir: false, cima: false, baixo: false, A: false };
+var AR = Arcade({ id: 'pinball', nome: 'Pinball', cor: '#ff4f9a',
+  capa: function (A, t) {   // três botões piscando e uma bola quicando entre eles, em cima de uma estante de fitas
+    var c = A.c, i, B = [['#ff4f6a', '#a81f48'], ['#ffd23f', '#b07a14'], ['#4bb8ff', '#1f5fae']], k = Math.floor(t * 2.5) % 3; c.imageSmoothingEnabled = false;
+    ret(c, 0, 100, A.W, 38, '#1d184c'); ret(c, 0, 100, A.W, 1, '#3a3170'); ret(c, 0, 137, A.W, 1, '#3a3170');
+    for (i = 0; i < 3; i++) { var x = 100 + i * 60, f = i === k && (t * 2.5) % 1 < .3; disco(c, x, 120, 11, '#07061a'); disco(c, x, 120, 10, f ? '#ffffff' : '#cfcbee'); disco(c, x, 120, 8, '#07061a'); disco(c, x, 119, 7, B[i][1]); disco(c, x, 118, 6, f ? '#ffffff' : B[i][0]); ret(c, x - 4, 114, 3, 2, '#ffffff'); }
+    var u = (t * 2.5) % 1, de = 100 + ((k + 2) % 3) * 60, ate = 100 + k * 60; desenhaBola(c, de + (ate - de) * u + (ate > de ? -14 : 14) * (1 - u), 120 - Math.sin(u * PI) * 12 + 4);
+    for (i = 0; i < 9; i++) { ret(c, 12 + i * 7, 108, 6, 22, '#07061a'); ret(c, 13 + i * 7, 109, 5, 20, CORFITA[i % 4]); ret(c, 14 + i * 7, 112, 3, 5, '#efe6c8'); ret(c, 252 + i * 7, 108, 6, 22, '#07061a'); ret(c, 253 + i * 7, 109, 5, 20, CORFITA[(i + 2) % 4]); ret(c, 254 + i * 7, 112, 3, 5, '#efe6c8'); }
+    A.txt('◄ ►  FLIPPERS    ▼ A  ' + T[16] + '    ▲  ' + T[15] + '    B  ' + T[0], A.W / 2, 193, '#8f88c2', 8, 'center'); },
+  inicia: function (A) { teclaP = false; novoJogo(A, novaSemente()); },
+  passo: function (A, dt) {
+    if (A.apertou('B') || teclaP) G.pausa = !G.pausa; teclaP = false;
+    if (G.pausa || G.fim) return;
+    for (var q in EF) EF[q] = !!A.tec[q] || A.apertou(q);   // um toque mais curto que um quadro também conta
+    acumulado += dt; var k = 0;
+    while (acumulado >= PASSO && k < 4 && !G.fim) { tique(A, EF); acumulado -= PASSO; k++; if (k === 1) for (q in EF) EF[q] = !!A.tec[q]; }
+    if (k === 4) acumulado = 0;
+  },
+  desenha: function (A, t) { desenhaJogo(A, t); } });
+
+// Teste de fumaça: roda partidas aceleradas sem esperar o relógio. No console:
+//   Pinball.simula(20000, 7)                 -> 20 mil quadros com entradas sorteadas, a partir da semente 7
+//   Pinball.simula(60000, 7, { bot: true })  -> um piloto simples: puxa a mola e bate o flipper quando a bola chega perto
+//   opções: soMola: true (o piloto só lança, não bate flipper), desenha: N (desenha a cada N quadros), confere: true (conta bola que atravessou parede), sacode: true, semColisao: true
+//   Pinball.estado()                         -> resumo da partida que está na tela
+function piloto(tec, ri, P, soMola) {
+  var i, k, b, f, mola = false;
+  tec.esq = tec.dir = tec.A = tec.baixo = tec.cima = false;
+  for (i = 0; i < G.bolas.length; i++) if (G.bolas[i].mola && !G.bolas[i].auto) mola = true;
+  if (mola && G.armado) { if (P.carga < 0) P.carga = .08 + ri() * .92; if (G.carga < P.carga) tec.baixo = true; else P.carga = -1; } else P.carga = -1;
+  for (k = 0; k < 2 && !soMola; k++) {
+    var nome = k ? 'dir' : 'esq'; f = FLIP[k];
+    if (P.seg[k] > 0) { P.seg[k]--; tec[nome] = true; if (P.seg[k] === 0) P.esp[k] = 7; continue; }
+    if (P.esp[k] > 0) { P.esp[k]--; continue; }
+    var dx = f.dir * Math.cos(AREP) * FL, dy = Math.sin(AREP) * FL;
+    for (i = 0; i < G.bolas.length; i++) { b = G.bolas[i]; if (b.est !== 'livre') continue;
+      var px = b.x - f.px, py = b.y - f.py, t = (px * dx + py * dy) / (FL * FL), tc = lim(t, 0, 1), d = Math.hypot(px - dx * tc, py - dy * tc);
+      if (t >= P.lim[k] && t <= 1.15 && d < R + FR + 4 && py < dy * tc + 2) { P.seg[k] = 8; P.lim[k] = .15 + ri() * .75; tec[nome] = true; break; } }
+  }
+  if (!soMola && ri() < .0006) tec.cima = true;
+}
+window.Pinball = {
+  estado: function () { if (!G) return null; return { semente: G.semente, pontos: G.pontos, bola: G.bola, extra: G.extra, nivel: G.nivel, mult: G.mult, bolas: G.bolas.map(function (b) { return { x: Math.round(b.x), y: Math.round(b.y), est: b.est, mola: b.mola }; }), salva: +G.salva.toFixed(1), tilt: G.tilt, promo: G.promo > 0, multi: G.multi, carga: +G.carga.toFixed(2), cam: Math.round(G.cam), fase: G.fase, pausa: G.pausa, fim: G.fim, n: JSON.parse(JSON.stringify(G.n)) }; },
+  jogo: function () { return G; },
+  simula: function (quadros, semente, op) {
+    op = op || {}; var ri = mulberry((semente || 1) ^ 0x51ed270b), acabou = false, tec = {}, i, j, P = { carga: -1, seg: [0, 0], esp: [0, 0], lim: [.5, .5] };
+    var F = { W: W, H: H, c: AR.c, tec: tec, pontos: 0, vidas: 0, t: AR.t, txt: AR.txt, apertou: function () { return false; }, fim: function () { acabou = true; } };
+    var r = { quadros: 0, partidas: 1, pontosMax: 0, nivelMax: 1, multMax: 1, bolasMax: 0, vMax: 0, popMax: 0, assinatura: 0 }, soma = {};
+    function junta() { for (var k in G.n) soma[k] = (soma[k] || 0) + G.n[k]; }
+    confere = !!op.confere; semColisao = !!op.semColisao; ondePresa = []; novoJogo(F, semente || 1);
+    try {
+      for (i = 0; i < quadros; i++) {
+        if (op.bot) piloto(tec, ri, P, op.soMola);
+        else { if (i % 9 === 0) { var q = ri(); tec.esq = q < .3; tec.dir = q >= .25 && q < .55; tec.A = q >= .55 && q < .65; tec.baixo = q >= .65 && q < .9; tec.cima = false; } if (ri() < .002) tec.cima = true; }
+        if (op.sacode) tec.cima = i % 30 < 5;
+        tique(F, tec); r.quadros++;
+        for (j = 0; j < G.bolas.length; j++) { var b = G.bolas[j]; if (isNaN(b.x) || isNaN(b.y) || isNaN(b.vx) || isNaN(b.vy)) throw new Error('NaN no quadro ' + i); r.vMax = Math.max(r.vMax, Math.round(Math.hypot(b.vx, b.vy))); r.assinatura = (r.assinatura * 31 + Math.round(b.x * 8) + Math.round(b.y * 8)) % 2147483647; }
+        if (isNaN(G.pontos) || isNaN(G.cam)) throw new Error('NaN nos pontos, quadro ' + i);
+        r.assinatura = (r.assinatura * 31 + G.pontos + G.bolas.length) % 2147483647;
+        r.pontosMax = Math.max(r.pontosMax, G.pontos); r.nivelMax = Math.max(r.nivelMax, G.nivel); r.multMax = Math.max(r.multMax, G.mult); r.bolasMax = Math.max(r.bolasMax, G.bolas.length); r.popMax = Math.max(r.popMax, G.pop.length);
+        if (op.desenha && i % op.desenha === 0) desenhaJogo(F, i / 60);
+        if (acabou) { junta(); r.partidas++; acabou = false; novoJogo(F, (semente || 1) + r.partidas * 7919); }
+      }
+      junta(); for (var k in soma) r[k] = soma[k];
+      r.quadrosPorBola = Math.round(r.quadros / Math.max(1, r.perdidas)); r.ondePresa = ondePresa.join(' ');
+    } finally { confere = false; semColisao = false; }
+    return r;
+  },
+  retrato: function (cam) { if (cam != null) G.cam = cam; desenhaJogo({ W: W, H: H, c: AR.c, tec: {}, t: AR.t, txt: function () {} }, 0); } };
+})();
+</script>
+</html>

@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Rebate · AcaliGames Arcade</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap">
+<style>html, body { height: 100%; margin: 0; background: #000; overflow: hidden; } body { display: grid; place-items: center; } canvas { image-rendering: pixelated; touch-action: none; display: block; }</style>
+<body>
+<script src="arcade.js"></script>
+<script>
+(function () {
+'use strict';
+// REBATE: quebra-blocos sem fim. Esquerda e direita movem a raquete (acelera suave, freia seco, um toque curto anda pouco);
+// A lança a bola, solta a bola presa no ímã e atira o laser (segurar A atira sem parar); B (ou P) pausa.
+// No toque, arrastar o dedo arrasta a raquete (movimento relativo) e um toque curto é o A.
+// As fases saem de uma semente: ou um DESENHO feito de tijolos, ou um padrão simétrico sorteado. Tijolos de 1 a 3 pancadas,
+// de aço (só explosão quebra), explosivos (levam os vizinhos) e, nas fases altas, fileiras que andam.
+// A cada 5 fases vem A MURALHA: uma parede viva que anda de lado, atira no olho da raquete, devolve os tiros de laser
+// e refaz os próprios tijolos; só cai quando o olho quebra.
+// Na última vida, com uma bola só, a queda da bola fica em câmera lenta enquanto houver fôlego (a raquete não fica lenta).
+// Combo: cada tijolo atingido sem a bola tocar a raquete vale mais que o anterior.
+// Para repetir uma partida: arcade-rebate.html?semente=1234
+var W = 320, H = 240, TETO = 13, PASSO = 1 / 60, PI = Math.PI;
+var EX = 10, DX = 310, COLS = 15, LIN = 12, CW = 20, CH = 10, TY = 30;   // campo de x=10 a x=310; grade de tijolos 15 x 12
+var PY = 219, PH = 6, RB = 3, FUNDO = 238, LARGS = [26, 40, 56, 72], VMAX = 250, ACEL = 1500, FREIO = 3600;
+// textos próprios: 0 pausa, 1 novo recorde, 2 fase, 3..10 itens (larga, curta, multibola, fogo, ímã, laser, vida, lenta),
+// 11 última bola, 12 a muralha, 13 fase limpa, 14 lança (botão A), 15 muralha derrubada, 16 combo, 17 o aço rachou
+var TX = {
+  pt: ['PAUSA', 'NOVO RECORDE!', 'FASE', 'LARGA', 'CURTA', 'MULTIBOLA', 'FOGO', 'ÍMÃ', 'LASER', 'VIDA', 'LENTA', 'ÚLTIMA BOLA', 'A MURALHA', 'FASE LIMPA', 'LANÇA', 'MURALHA DERRUBADA!', 'COMBO', 'O AÇO RACHOU!'],
+  en: ['PAUSED', 'NEW HI-SCORE!', 'STAGE', 'WIDE', 'SHORT', 'MULTIBALL', 'FIRE', 'MAGNET', 'LASER', 'LIFE', 'SLOW', 'LAST BALL', 'THE RAMPART', 'STAGE CLEAR', 'LAUNCH', 'RAMPART DOWN!', 'COMBO', 'STEEL CRACKED!'],
+  zh: ['暂停', '新纪录！', '关卡', '加宽', '缩短', '多球', '火球', '磁铁', '激光', '生命', '减速', '最后一球', '城墙', '过关', '发射', '城墙倒塌！', '连击', '钢砖裂开了！'],
+  es: ['PAUSA', '¡NUEVO RÉCORD!', 'FASE', 'ANCHA', 'CORTA', 'MULTIBOLA', 'FUEGO', 'IMÁN', 'LÁSER', 'VIDA', 'LENTA', 'ÚLTIMA BOLA', 'LA MURALLA', 'FASE SUPERADA', 'LANZA', '¡MURALLA DERRIBADA!', 'COMBO', '¡EL ACERO SE AGRIETÓ!'],
+  de: ['PAUSE', 'NEUER REKORD!', 'STUFE', 'BREIT', 'KURZ', 'MULTIBALL', 'FEUER', 'MAGNET', 'LASER', 'LEBEN', 'LANGSAM', 'LETZTER BALL', 'DIE MAUER', 'STUFE GESCHAFFT', 'START', 'MAUER GEFALLEN!', 'KOMBO', 'STAHL GERISSEN!'],
+  th: ['หยุดชั่วคราว', 'สถิติใหม่!', 'ด่าน', 'กว้าง', 'สั้น', 'หลายลูก', 'ลูกไฟ', 'แม่เหล็ก', 'เลเซอร์', 'ชีวิต', 'ช้าลง', 'ลูกสุดท้าย', 'กำแพง', 'ผ่านด่าน', 'ปล่อยลูก', 'กำแพงพังแล้ว!', 'คอมโบ', 'เหล็กร้าวแล้ว!'],
+  fr: ['PAUSE', 'NOUVEAU RECORD !', 'NIVEAU', 'LARGE', 'COURTE', 'MULTIBALLE', 'FEU', 'AIMANT', 'LASER', 'VIE', 'LENTE', 'DERNIÈRE BALLE', 'LA MURAILLE', 'NIVEAU TERMINÉ', 'LANCER', 'MURAILLE ABATTUE !', 'COMBO', 'L\'ACIER SE FISSURE !'],
+  ru: ['ПАУЗА', 'НОВЫЙ РЕКОРД!', 'УРОВЕНЬ', 'ШИРЕ', 'КОРОЧЕ', 'МУЛЬТИМЯЧ', 'ОГОНЬ', 'МАГНИТ', 'ЛАЗЕР', 'ЖИЗНЬ', 'МЕДЛЕННО', 'ПОСЛЕДНИЙ МЯЧ', 'СТЕНА', 'УРОВЕНЬ ПРОЙДЕН', 'ПУСК', 'СТЕНА ПАЛА!', 'КОМБО', 'СТАЛЬ ТРЕСНУЛА!'],
+  it: ['PAUSA', 'NUOVO RECORD!', 'LIVELLO', 'LARGA', 'CORTA', 'MULTIPALLA', 'FUOCO', 'MAGNETE', 'LASER', 'VITA', 'LENTA', 'ULTIMA PALLA', 'LA MURAGLIA', 'LIVELLO SUPERATO', 'LANCIA', 'MURAGLIA ABBATTUTA!', 'COMBO', 'L\'ACCIAIO SI È CREPATO!'],
+  ja: ['ポーズ', 'ハイスコア更新！', 'ステージ', 'ワイド', 'ショート', 'マルチボール', 'ファイア', 'マグネット', 'レーザー', 'ライフ', 'スロー', 'ラストボール', '城壁', 'ステージクリア', '発射', '城壁を崩した！', 'コンボ', '鋼にヒビ！'] };
+var lg = 'pt';
+try { var g0 = localStorage.getItem('acali_idioma'); if (g0 && TX[g0]) lg = g0; else { var p0 = String(navigator.language || 'pt').slice(0, 2).toLowerCase(); if (TX[p0]) lg = p0; } } catch (e) {}
+var T = TX[lg];
+
+// sorteio com semente (mulberry32): o que decide a partida passa por G.rnd (e a fase, por um sorteio só dela); enfeite usa rv
+function mulberry(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+var rv = mulberry(20261207);
+function lim(v, a, b) { return v < a ? a : v > b ? b : v; }
+function ruido(a, b) { var h = Math.imul(a, 374761393) + Math.imul(b, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; }
+
+// cores dos tijolos: base, luz, sombra (1 a 8)
+var COR = [null, ['#e8414f', '#ff9a9f', '#8f1d33'], ['#f08a2c', '#ffc884', '#9a4a12'], ['#f2c832', '#fff3a6', '#a07a10'], ['#4cc45a', '#aef5a2', '#1f7a3a'],
+  ['#35c8d8', '#aaf6fa', '#14707e'], ['#4a78f0', '#a4c0ff', '#223c9a'], ['#9a5ae8', '#d6b2ff', '#4c248a'], ['#f070b8', '#ffc0e0', '#9a2c6c']];
+// desenhos de tijolos (15 de largura; número = cor)
+var DESENHOS = [
+  ['..111.....111..', '.11111...11111.', '.1181111111111.', '.1188888888811.', '..11888888811..', '...118888811...', '....1188811....', '.....11111.....', '......111......'],   // coração
+  ['....1111111....', '..11181111811..', '.1188111111881.', '.1111118111111.', '.1111111111111.', '....3333333....', '.....33333.....', '.....33333.....', '....3333333....'],   // cogumelo
+  ['....55555...6..', '..555555555.66.', '.55855555555666', '555555555555566', '.55555555555666', '..555555555.66.', '....55555...6..'],                                         // peixe
+  ['.......3.......', '......333......', '......323......', '333333323333333', '..33332223333..', '....3322233....', '...333333333...', '..3333...3333..', '.333.......333.'],   // estrela
+  ['.77.........77.', '.777.......777.', '.7777777777777.', '.7777777777777.', '.7733777773377.', '.7777777777777.', '.7777781877777.', '..77777777777..', '....7777777....'],   // gato
+  ['......666......', '......6.6......', '......666......', '....6666666....', '.......6.......', '.6.....6.....6.', '.66....6....66.', '..666..6..666..', '....6666666....'],   // âncora
+  ['.......4.......', '......444......', '.....44144.....', '....4444444....', '...441444144...', '..44444444444..', '.4414444444144.', '......222......', '......222......'],   // árvore
+  ['.3.....3.....3.', '.3.....3.....3.', '.33...333...33.', '.333.33333.333.', '.3333333333333.', '.3313331333133.', '.3333333333333.', '.2222222222222.'],                      // coroa
+  ['.55.........55.', '5555...7...5555', '55855..7..55855', '.5555577755555.', '..55557775555..', '.5555577755555.', '55855..7..55855', '5555...7...5555', '.55.........55.'] ]; // borboleta
+// itens que caem: peso no sorteio, cor da cápsula, índice do texto e ícone 7x5
+var ITENS = {
+  maior: { p: 3, cor: '#2fb86a', tx: 3, ic: ['.#...#.', '##...##', '#######', '##...##', '.#...#.'] },
+  menor: { p: 2, cor: '#d8404c', tx: 4, ic: ['#.....#', '.#...#.', '..###..', '.#...#.', '#.....#'] },
+  multi: { p: 3, cor: '#3d8ee8', tx: 5, ic: ['...#...', '..###..', '.......', '.#...#.', '###.###'] },
+  fogo: { p: 2, cor: '#f07a22', tx: 6, ic: ['...#...', '..##...', '.####..', '.#####.', '..###..'] },
+  ima: { p: 2, cor: '#8a5ae0', tx: 7, ic: ['##...##', '##...##', '##...##', '.#####.', '..###..'] },
+  laser: { p: 2.5, cor: '#c9a416', tx: 8, ic: ['.#...#.', '.#...#.', '.#...#.', '.......', '.#...#.'] },
+  vida: { p: .7, cor: '#e0509a', tx: 9, ic: ['.##.##.', '#######', '#######', '.#####.', '...#...'] },
+  lenta: { p: 2.5, cor: '#2aa8b8', tx: 10, ic: ['#######', '.#####.', '...#...', '.#...#.', '#######'] } };
+var NOMES_ITENS = Object.keys(ITENS);
+
+var G = null, acumulado = 0, teclaP = false, semFixa = null, imortal = false, bruto = false, detecta = false;
+try { var ms = /[?&]semente=(\d+)/.exec(location.search); if (ms) semFixa = +ms[1]; } catch (e) {}
+addEventListener('keydown', function (ev) { if (ev.code === 'KeyP' && !ev.repeat) teclaP = true; });
+
+function novoJogo(A, semente, faseIni) {
+  var rec = 0; try { rec = +localStorage.getItem('acali_rec_rebate') || 0; } catch (e) {}
+  G = { semente: semente >>> 0, rnd: mulberry(semente >>> 0), t: 0, fase: 0, tFase: 0, vel: 130,
+    P: { x: W / 2, v: 0, niv: 1, larg: LARGS[1], atord: 0 }, bolas: [], tij: [], grupos: [], itens: [], tiros: [], raios: [], part: [], pop: [], expl: [], chefe: null,
+    ef: { fogo: 0, ima: 0, laser: 0, lenta: 0 }, recarga: 0, combo: 0, comboMax: 0, semDano: 0, folego: 1, lento: false, faixa: null, trans: 0, pend: '', tremor: 0,
+    fim: false, fimT: 0, pausa: false, recAntes: rec, usados: [], uyMin: 1,
+    n: { tijolos: 0, explosoes: 0, itens: 0, maior: 0, menor: 0, multi: 0, fogo: 0, ima: 0, laser: 0, vida: 0, lenta: 0, chefesVistos: 0, chefes: 0, perdidas: 0, lentos: 0, cutucadas: 0, rachou: 0,
+      dentro: 0, tirosLaser: 0, devolvidos: 0, atordoos: 0, renascidos: 0, fases: 0, desenhos: 0, moveis: 0, aco: 0, tirosChefe: 0 } };
+  A.vidas = 3; A.pontos = 0; acumulado = 0;
+  montaFase(A, faseIni || 1);
+}
+
+// ---------- fases ----------
+function novoTijolo(x, y, w, h, tp, hp, cor, g) { var t = { x0: x, x: x, y: y, w: w, h: h, tp: tp, hp: hp, hpM: hp, cor: cor, g: g, morto: false, pisca: 0 }; G.tij.push(t); return t; }
+function montaFase(A, n) {
+  G.fase = n; G.tFase = 0; G.tij = []; G.grupos = []; G.itens = []; G.tiros = []; G.raios = []; G.expl = []; G.chefe = null; G.semDano = 0; G.pend = ''; G.trans = 0;
+  G.ef.fogo = G.ef.ima = G.ef.laser = G.ef.lenta = 0; G.combo = 0;
+  var r = mulberry((Math.imul(G.semente, 7919) + Math.imul(n, 104729)) >>> 0);
+  G.vel = Math.min(250, 146 + n * 6);
+  if (n % 5 === 0) { montaChefe(n / 5); G.faixa = { txt: T[12], t: 2, cor: '#ff4f9a' }; }
+  else { montaParede(n, r); G.faixa = { txt: T[2] + ' ' + n, t: 1.6, cor: '#ffd23f' }; }
+  G.n.fases++; prendeBola(true);
+}
+// padrões simétricos: c vai de 0 (borda) a 7 (meio), l de 0 a R-1; devolve 0 (vazio) ou um índice que vira cor
+var PADROES = [
+  function (c, l, R, r, q) { return l % 3 === 2 ? 0 : ((c + (l % 3) * q.a) % q.m === 0 ? 0 : 1 + (l / 3 | 0)); },                                  // faixas com vãos
+  function (c, l, R, r, q) { return l === 0 ? 1 : ((c + l) % 2 === 0 ? 2 + (l >> 1) : 0); },                                                        // xadrez
+  function (c, l, R, r, q) { var d = (7 - c) + Math.floor(Math.abs(l - (R - 1) / 2) * 1.5); return d > 9 || d % 3 === 2 ? 0 : 1 + (d / 3 | 0); },   // losangos
+  function (c, l, R, r, q) { return r() < .64 ? 1 + ((c + l) >> 2) : 0; },                                                                          // salpicado
+  function (c, l, R, r, q) { return (q.a === 1 || c % 2 === 1) && l < q.h[c] ? 1 + (c >> 1) : 0; },                                                 // colunas
+  function (c, l, R, r, q) { var d = Math.max(Math.ceil((7 - c) / 1.5), Math.abs(l - ((R - 1) >> 1))); return d % 2 === 0 ? 1 + (d >> 1) : 0; },    // anéis
+  function (c, l, R, r, q) { return (7 - c) <= l * 8 / R ? 1 + (l >> 1) : 0; },                                                                     // pirâmide
+  function (c, l, R, r, q) { var m = (R - 1) / 2 + Math.sin(c * q.f) * (R / 2 - 1.2); return Math.abs(l - m) < 1.3 ? 1 + (c >> 1) : (Math.abs(l - (R - 1 - m)) < .8 ? 3 : 0); } ];   // ondas
+function montaParede(n, r) {
+  var g = [], l, c, i, topo = n >= 9 ? 1 : 0, R, cheios = 0;
+  for (l = 0; l < LIN; l++) { g.push([]); for (c = 0; c < COLS; c++) g[l].push(null); }
+  if (n === 1 || r() < .38) {   // um desenho
+    var d = Math.floor(r() * DESENHOS.length), k = 0; while (G.usados.indexOf(d) >= 0 && k++ < DESENHOS.length) d = (d + 1) % DESENHOS.length;
+    if (G.usados.indexOf(d) >= 0) G.usados = []; G.usados.push(d); G.n.desenhos++;
+    var D = DESENHOS[d]; R = D.length;
+    for (l = 0; l < R; l++) for (c = 0; c < COLS; c++) { var ch = D[l].charCodeAt(c) - 48; if (ch >= 1 && ch <= 8) { g[topo + l][c] = { tp: 'n', cor: ch, hp: 1 }; cheios++; } }
+  } else {
+    R = Math.min(9, 4 + Math.floor((n + 1) / 2));
+    for (var tent = 0; tent < 6 && cheios < 24; tent++) {
+      var pi = tent < 5 ? Math.floor(r() * PADROES.length) : 0, k0 = Math.floor(r() * 8), q = { a: 1 + Math.floor(r() * 2), m: 3 + Math.floor(r() * 3), f: .5 + r() * .7, h: [] };
+      for (c = 0; c < 8; c++) q.h.push(2 + Math.floor(r() * (R - 1)));
+      cheios = 0;
+      for (l = 0; l < R; l++) for (c = 0; c < 8; c++) {
+        var v = PADROES[pi](c, l, R, r, q), cel = v ? { tp: 'n', cor: 1 + (k0 + (v & 3)) % 8, hp: 1 } : null;
+        g[topo + l][c] = cel; g[topo + l][COLS - 1 - c] = cel ? { tp: 'n', cor: cel.cor, hp: 1 } : null; if (cel) cheios += c === 7 ? 1 : 2;
+      }
+    }
+  }
+  // pancadas por cor: fica com cara de desenho, não de sorteio
+  var hpc = {};
+  for (i = 1; i <= 8; i++) { var h = 1; if (n > 1 && r() < Math.min(.6, .09 * n)) h = 2; if (n >= 4 && r() < Math.min(.4, .05 * (n - 3))) h = 3; hpc[i] = h; }
+  for (l = 0; l < LIN; l++) for (c = 0; c < COLS; c++) if (g[l][c]) g[l][c].hp = hpc[g[l][c].cor];
+  // explosivos e aço, sempre em pares espelhados
+  var ne = n >= 2 ? Math.min(5, 1 + (n / 3 | 0)) : 0, ni = n >= 3 ? Math.min(5, 1 + (n / 4 | 0)) : 0;
+  for (i = 0; i < ne; i++) for (var t2 = 0; t2 < 12; t2++) { l = topo + Math.floor(r() * R); c = Math.floor(r() * 8); var esp = g[l][COLS - 1 - c]; if (g[l][c] && g[l][c].tp === 'n') { g[l][c].tp = 'x'; g[l][c].hp = 1; if (esp && esp.tp === 'n') { esp.tp = 'x'; esp.hp = 1; } break; } }
+  for (i = 0; i < ni; i++) for (t2 = 0; t2 < 12; t2++) { l = topo + Math.floor(r() * R); c = Math.floor(r() * 8); if (!g[l][c] || g[l][c].tp === 'n') { g[l][c] = { tp: 'i', cor: 0, hp: 1 }; g[l][COLS - 1 - c] = { tp: 'i', cor: 0, hp: 1 }; break; } }
+  // nenhum tijolo pode ficar fechado atrás de aço: o que a bola não alcança vindo de baixo abre caminho
+  for (var volta = 0; volta < 40; volta++) {
+    var vis = [], pilha = [], preso = false;
+    for (l = 0; l < LIN; l++) { vis.push([]); for (c = 0; c < COLS; c++) vis[l].push(false); }
+    for (c = 0; c < COLS; c++) { vis[topo + R][c] = true; pilha.push(topo + R, c); }
+    while (pilha.length) { var pc = pilha.pop(), pl = pilha.pop(), viz = [pl - 1, pc, pl + 1, pc, pl, pc - 1, pl, pc + 1];
+      for (i = 0; i < 8; i += 2) { var vl = viz[i], vc = viz[i + 1]; if (vl < 0 || vl >= LIN || vc < 0 || vc >= COLS || vis[vl][vc]) continue; if (g[vl][vc] && g[vl][vc].tp === 'i') continue; vis[vl][vc] = true; pilha.push(vl, vc); } }
+    for (l = 0; l < LIN && !preso; l++) for (c = 0; c < COLS; c++) if (g[l][c] && g[l][c].tp !== 'i' && !vis[l][c]) { preso = true; break; }
+    if (!preso) break;
+    var abriu = false;
+    for (l = LIN - 1; l >= 0 && !abriu; l--) for (c = 0; c < COLS; c++) if (g[l][c] && g[l][c].tp === 'i' && ((l + 1 < LIN && vis[l + 1][c]) || (c > 0 && vis[l][c - 1]) || (c < COLS - 1 && vis[l][c + 1]) || (l > 0 && vis[l - 1][c]))) { g[l][c] = { tp: 'n', cor: 6, hp: 2 }; abriu = true; break; }
+    if (!abriu) break;
+  }
+  for (l = 0; l < LIN; l++) for (c = 0; c < COLS; c++) if (g[l][c]) { novoTijolo(EX + c * CW, TY + l * CH, CW, CH, g[l][c].tp, g[l][c].hp, g[l][c].cor, -1); if (g[l][c].tp === 'i') G.n.aco++; }
+  // fileiras que andam (fases altas): uma embaixo do padrão e, mais tarde, outra em cima
+  function fileira(lin, sentido) {
+    var cols = [], gi = G.grupos.length;
+    for (c = 2; c <= 7; c++) if (r() < .45) cols.push(c);
+    if (cols.length < 2) cols = [3, 6];
+    G.grupos.push({ off: 0, v: sentido * Math.min(46, 16 + n * 2), amp: 28 });
+    for (i = 0; i < cols.length; i++) { novoTijolo(EX + cols[i] * CW, TY + lin * CH, CW, CH, 'n', n >= 12 ? 3 : 2, 8, gi); if (cols[i] !== 7) novoTijolo(EX + (COLS - 1 - cols[i]) * CW, TY + lin * CH, CW, CH, 'n', n >= 12 ? 3 : 2, 8, gi); G.n.moveis++; }
+  }
+  if (n >= 6 && topo + R + 1 < LIN) fileira(topo + R + 1, r() < .5 ? -1 : 1);
+  if (n >= 9) fileira(0, r() < .5 ? -1 : 1);
+}
+// A MURALHA: 9 x 4 casas que andam juntas. A = pedra, E = o olho (um tijolo só, de 3 x 2 casas), D = dentes
+var CHEFE = ['.AAAAAAA.', 'AAAEEEAAA', 'AAA...AAA', '.ADDDDDA.'];
+function montaChefe(niv) {
+  var x0 = (W - 9 * CW) / 2, y0 = 40, l, c;
+  G.grupos.push({ off: 0, v: Math.min(60, 20 + 6 * niv), amp: 48 });
+  for (l = 0; l < 4; l++) for (c = 0; c < 9; c++) { var ch = CHEFE[l].charAt(c);
+    if (ch === 'A') novoTijolo(x0 + c * CW, y0 + l * CH, CW, CH, 'pedra', niv >= 3 ? 3 : 2, 7, 0);
+    else if (ch === 'D') novoTijolo(x0 + c * CW, y0 + l * CH, CW, CH, 'dente', 1, 0, 0); }
+  var olho = novoTijolo(x0 + 3 * CW, y0 + CH, 3 * CW, 2 * CH, 'olho', Math.min(16, 4 + 2 * niv), 0, 0);
+  G.chefe = { niv: niv, olho: olho, tiro: 2.5, renasce: 6, vBase: Math.min(60, 20 + 6 * niv) }; G.n.chefesVistos++;
+}
+function restam() { if (G.chefe) return G.chefe.olho.morto ? 0 : 1; var q = 0; for (var i = 0; i < G.tij.length; i++) if (!G.tij[i].morto && G.tij[i].tp !== 'i') q++; return q; }
+function prendeBola(inicial) { G.bolas = [{ x: G.P.x, y: PY - RB, ux: 0, uy: -1, presa: true, inicial: !!inicial || true, off: 0, tPresa: 0, tSem: 0, fora: false, rastro: [] }]; }
+
+// ---------- efeitos e pontos ----------
+function faisca(x, y, q, forca, cor) { for (var i = 0; i < q; i++) { var a = rv() * 2 * PI, v = (.3 + rv() * .7) * forca; G.part.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - forca * .2, t: .2 + rv() * .4, cor: cor }); } }
+function texto(x, y, s, cor, g) { G.pop.push({ x: x, y: y, txt: s, t: g ? 1.3 : .8, cor: cor, g: g }); if (G.pop.length > 14) G.pop.shift(); }
+function corDe(t) { return t.tp === 'i' ? '#aab4d8' : t.tp === 'x' ? '#ff9a3c' : t.tp === 'pedra' ? '#8d7cc4' : t.tp === 'dente' ? '#efe6cf' : t.tp === 'olho' ? '#ff4f9a' : COR[t.cor][0]; }
+// q = pancadas; via: 'bola', 'fogo', 'laser' ou 'expl'
+function dano(A, t, q, via, b) {
+  if (t.morto) return;
+  if (t.tp === 'i') { t.pisca = .1; if (via !== 'expl') return; }   // aço: só explosão
+  else G.semDano = 0;
+  if (t.tp === 'olho' && q > 2) q = 2;
+  if (b) b.tSem = 0;
+  if (via === 'bola' || via === 'fogo' || via === 'expl') { G.combo++; if (G.combo > G.comboMax) G.comboMax = G.combo; if (G.combo % 5 === 0) texto(t.x + t.w / 2, t.y - 4, T[16] + ' x' + G.combo, '#4be3d0', 1); }
+  t.hp -= q; t.pisca = .1;
+  if (t.hp > 0) { faisca(t.x + t.w / 2, t.y + t.h / 2, 3, 50, corDe(t)); if (t.tp === 'olho') { A.pontos += 50; G.tremor = Math.max(G.tremor, .12); } return; }
+  t.morto = true; G.n.tijolos++;
+  var cx = t.x + t.w / 2, cy = t.y + t.h / 2, base = t.tp === 'x' ? 15 : t.tp === 'dente' ? 5 : t.tp === 'pedra' ? 20 : t.tp === 'i' ? 30 : t.tp === 'olho' ? 0 : 10 * t.hpM;
+  var mult = via === 'laser' ? 1 : 1 + Math.min(G.combo - 1, 19) * .5, pts = Math.round(base * mult);
+  A.pontos += pts; if (pts && G.combo > 1 && via !== 'laser') texto(cx, cy, '+' + pts, '#ffd23f');
+  faisca(cx, cy, 7, 80, corDe(t));
+  if (t.tp === 'x') { G.expl.push({ x: cx, y: cy, t: .07 }); }
+  if (t.tp === 'olho') { G.pend = 'chefe'; return; }
+  if (t.tp !== 'i' && G.itens.length < 6 && G.rnd() < (G.chefe ? .2 : .13)) soltaItem(cx, cy);
+  if (!G.pend && restam() === 0) G.pend = 'limpa';
+}
+function soltaItem(x, y) {
+  var soma = 0, i; for (i = 0; i < NOMES_ITENS.length; i++) soma += ITENS[NOMES_ITENS[i]].p;
+  var r = G.rnd() * soma, tp = NOMES_ITENS[0];
+  for (i = 0; i < NOMES_ITENS.length; i++) { r -= ITENS[NOMES_ITENS[i]].p; if (r < 0) { tp = NOMES_ITENS[i]; break; } }
+  G.itens.push({ x: x, y: y, tp: tp });
+}
+function pega(A, tp) {
+  var P = G.P, i; G.n.itens++; G.n[tp]++; A.pontos += 25;
+  if (tp === 'maior') P.niv = Math.min(3, P.niv + 1);
+  else if (tp === 'menor') { P.niv = Math.max(0, P.niv - 1); A.pontos += 50; }
+  else if (tp === 'multi') { var q = G.bolas.length;
+    for (i = 0; i < q && G.bolas.length < 9; i++) { var b = G.bolas[i];
+      for (var s = -1; s <= 1 && G.bolas.length < 9; s += 2) { var a = Math.atan2(b.ux, -b.uy) + s * .38, n = { x: b.x, y: b.y, ux: Math.sin(a), uy: -Math.cos(a), presa: b.presa, inicial: b.inicial, off: lim(b.off + s * 5, -P.larg / 2, P.larg / 2), tPresa: 0, tSem: 0, fora: false, rastro: [] }; acerta(n); G.bolas.push(n); } } }
+  else if (tp === 'fogo') G.ef.fogo = 8;
+  else if (tp === 'ima') G.ef.ima = 14;
+  else if (tp === 'laser') G.ef.laser = 12;
+  else if (tp === 'vida') { if (A.vidas < 5) A.vidas++; else A.pontos += 300; }
+  else if (tp === 'lenta') G.ef.lenta = 10;
+  texto(P.x, PY - 12, T[ITENS[tp].tx], tp === 'menor' ? '#ff7a84' : '#ffffff', 1); faisca(P.x, PY, 8, 70, ITENS[tp].cor);
+}
+// a bola nunca fica deitada: sempre sobra um mínimo de subida/descida (acaba com o vaivém horizontal sem fim)
+function acerta(b) {
+  if (Math.abs(b.uy) < .26) { b.uy = (b.uy < 0 ? -1 : b.uy > 0 ? 1 : -1) * .26; b.ux = (b.ux < 0 ? -1 : 1) * Math.sqrt(1 - b.uy * b.uy); }
+  var s = Math.hypot(b.ux, b.uy) || 1; b.ux /= s; b.uy /= s;
+}
+function ocupado(x, y, menos) { for (var i = 0; i < G.tij.length; i++) { var t = G.tij[i]; if (t !== menos && !t.morto && x >= t.x && x < t.x + t.w && y >= t.y && y < t.y + t.h) return true; } return false; }
+function passaFogo(t) { return G.ef.fogo > 0 && t.tp !== 'i' && t.tp !== 'olho'; }
+
+function moveRaquete(ent, dt) {
+  var P = G.P, alvo = LARGS[P.niv]; P.larg += lim(alvo - P.larg, -90 * dt, 90 * dt);
+  var meia = P.larg / 2;
+  if (P.atord > 0) { P.atord -= dt; P.v = 0; }
+  else if (ent.arr !== null && ent.arr !== undefined) { P.x += ent.arr; P.v = lim(ent.arr / dt, -VMAX, VMAX); }
+  else {
+    var dir = (ent.dir ? 1 : 0) - (ent.esq ? 1 : 0);
+    if (dir) { if (P.v * dir < 70) P.v = dir * 70; P.v = lim(P.v + dir * ACEL * dt, -VMAX, VMAX); }   // sai andando na hora, inverte sem escorregar
+    else { var f = FREIO * dt; P.v -= lim(P.v, -f, f); }
+    P.x += P.v * dt;
+  }
+  if (P.x < EX + meia) { P.x = EX + meia; P.v = 0; } else if (P.x > DX - meia) { P.x = DX - meia; P.v = 0; }
+}
+function solta(b) {
+  var P = G.P, meia = P.larg / 2, a;
+  if (b.inicial && Math.abs(b.off) < 1) a = (P.v > 20 ? 1 : P.v < -20 ? -1 : (G.rnd() < .5 ? -1 : 1)) * (.3 + G.rnd() * .2);
+  else a = lim(b.off / meia, -1, 1) * 1.05;
+  b.presa = false; b.inicial = false; b.ux = Math.sin(a); b.uy = -Math.cos(a); b.y = PY - RB - .5; b.tSem = 0; acerta(b);
+}
+function colide(A, b) {
+  var P = G.P, meia = P.larg / 2, i, t, rx = false, ry = false;
+  if (b.x < EX + RB) { b.x = EX + RB; b.ux = Math.abs(b.ux); } else if (b.x > DX - RB) { b.x = DX - RB; b.ux = -Math.abs(b.ux); }
+  if (b.y < TETO + 2 + RB) { b.y = TETO + 2 + RB; b.uy = Math.abs(b.uy); }
+  if (b.y - RB > FUNDO) { b.fora = true; return; }
+  // raquete: o ângulo de saída depende de onde bateu (e um pouco de para onde a raquete ia)
+  if (b.uy > 0 && b.y + RB >= PY && b.y <= PY + PH && Math.abs(b.x - P.x) <= meia + RB) {
+    if (b.y <= PY + 2.5) {
+      var a = lim(lim((b.x - P.x) / meia, -1, 1) * 1.05 + lim(P.v / VMAX, -1, 1) * .12, -1.2, 1.2);
+      b.ux = Math.sin(a); b.uy = -Math.cos(a); b.y = PY - RB; b.tSem = 0; G.combo = 0;
+      if (G.ef.ima > 0) { b.presa = true; b.off = lim(b.x - P.x, -meia, meia); b.tPresa = 0; }
+      faisca(b.x, PY, 2, 30, '#c8fff7');
+    } else { var s = b.x < P.x ? -1 : 1; b.ux = s * Math.abs(b.ux); b.x = P.x + s * (meia + RB + .1); }
+  }
+  if (b.y - RB < TY + LIN * CH) for (i = 0; i < G.tij.length; i++) {
+    t = G.tij[i]; if (t.morto || b.y + RB <= t.y || b.y - RB >= t.y + t.h || b.x + RB <= t.x || b.x - RB >= t.x + t.w) continue;
+    var px = lim(b.x, t.x, t.x + t.w), py = lim(b.y, t.y, t.y + t.h), ex = b.x - px, ey = b.y - py;
+    if (ex * ex + ey * ey >= RB * RB) continue;
+    if (passaFogo(t)) { dano(A, t, 9, 'fogo', b); continue; }
+    var cx = t.x + t.w / 2, cy = t.y + t.h / 2, ox = t.w / 2 + RB - Math.abs(b.x - cx), oy = t.h / 2 + RB - Math.abs(b.y - cy);
+    var lx = b.x < cx ? -1 : 1, ly = b.y < cy ? -1 : 1, lado = ox < oy;
+    // junta entre dois tijolos: a face que está colada num vizinho não existe para a bola
+    if (lado && ocupado(lx < 0 ? t.x - 2 : t.x + t.w + 1, lim(b.y, t.y + 1, t.y + t.h - 1), t) && !ocupado(lim(b.x, t.x + 1, t.x + t.w - 1), ly < 0 ? t.y - 2 : t.y + t.h + 1, t)) lado = false;
+    else if (!lado && ocupado(lim(b.x, t.x + 1, t.x + t.w - 1), ly < 0 ? t.y - 2 : t.y + t.h + 1, t) && !ocupado(lx < 0 ? t.x - 2 : t.x + t.w + 1, lim(b.y, t.y + 1, t.y + t.h - 1), t)) lado = true;
+    if (lado) { if (rx) continue; rx = true; b.ux = lx * Math.abs(b.ux); b.x = cx + lx * (t.w / 2 + RB + .01); }
+    else { if (ry) continue; ry = true; b.uy = ly * Math.abs(b.uy); b.y = cy + ly * (t.h / 2 + RB + .01); }
+    dano(A, t, 1, 'bola', b);
+  }
+  if (rx || ry) { acerta(b); b.x = lim(b.x, EX + RB, DX - RB); }
+}
+function perdeVida(A) {
+  var P = G.P; G.n.perdidas++; G.lento = false; G.combo = 0; G.tremor = .3; G.ef.fogo = G.ef.ima = G.ef.laser = G.ef.lenta = 0; P.niv = 1; G.tiros = [];
+  faisca(P.x, PY + 3, 18, 110, '#ff4f9a');
+  if (!imortal) A.vidas--;
+  if (A.vidas <= 0) { G.fimT = 1.1; faisca(P.x, PY + 3, 26, 150, '#2fd6c4'); } else prendeBola();
+}
+
+// ---------- um passo fixo de 1/60 s ----------
+function tique(A, ent, apA) {
+  var dt = PASSO, P = G.P, i, j, o, t, b;
+  G.t += dt;
+  for (i = 0; i < G.part.length; i++) { o = G.part[i]; o.x += o.vx * dt; o.y += o.vy * dt; o.vy += 220 * dt; o.t -= dt; }
+  for (i = 0; i < G.pop.length; i++) { G.pop[i].t -= dt; G.pop[i].y -= 14 * dt; }
+  G.part = G.part.filter(function (p) { return p.t > 0; }); G.pop = G.pop.filter(function (p) { return p.t > 0; });
+  if (G.part.length > 240) G.part.splice(0, G.part.length - 240);
+  if (G.faixa) { G.faixa.t -= dt; if (G.faixa.t <= 0) G.faixa = null; }
+  G.tremor = Math.max(0, G.tremor - dt);
+  for (i = 0; i < G.tij.length; i++) if (G.tij[i].pisca > 0) G.tij[i].pisca -= dt;
+  if (G.fimT > 0) { G.fimT -= dt; if (G.fimT <= 0) { G.fim = true; A.fim(); } return; }
+  moveRaquete(ent, dt);
+  if (G.trans > 0) {   // entre uma fase e outra
+    G.trans -= dt;
+    if (G.chefe && G.chefe.olho.morto) for (i = 0; i < G.tij.length; i++) { t = G.tij[i]; if (!t.morto && t.g === 0 && rv() < .12) { t.morto = true; faisca(t.x + t.w / 2, t.y + t.h / 2, 9, 110, corDe(t)); G.tremor = .1; } }
+    if (G.trans <= 0) montaFase(A, G.fase + 1);
+    return;
+  }
+  G.tFase += dt; G.recarga = Math.max(0, G.recarga - dt);
+  for (var k in G.ef) if (G.ef[k] > 0) G.ef[k] = Math.max(0, G.ef[k] - dt);
+
+  // fileiras que andam e a muralha
+  var C = G.chefe;
+  if (C) { var raiva = 1 + (1 - C.olho.hp / C.olho.hpM) * .8, gr = G.grupos[0]; gr.v = (gr.v < 0 ? -1 : 1) * C.vBase * raiva;
+    C.tiro -= dt * raiva;
+    if (C.tiro <= 0) { C.tiro = Math.max(1.2, 2.8 - .25 * C.niv); if (G.raios.length < 10) { var ox0 = C.olho.x + C.olho.w / 2; G.raios.push({ x: ox0, y: C.olho.y + C.olho.h + 12, vx: lim((P.x - ox0) * .5, -60, 60), vy: 105 + 10 * Math.min(6, C.niv) }); G.n.tirosChefe++; } }
+    C.renasce -= dt;
+    if (C.renasce <= 0) { C.renasce = Math.max(3, 7 - .5 * C.niv); var mortos = [];
+      for (i = 0; i < G.tij.length; i++) { t = G.tij[i]; if (t.morto && (t.tp === 'pedra' || t.tp === 'dente')) mortos.push(t); }
+      if (mortos.length) { t = mortos[Math.floor(G.rnd() * mortos.length)]; var livre = true;
+        for (j = 0; j < G.bolas.length; j++) if (Math.abs(G.bolas[j].x - (t.x + t.w / 2)) < 18 && Math.abs(G.bolas[j].y - (t.y + t.h / 2)) < 13) livre = false;
+        if (livre) { t.morto = false; t.hp = t.hpM; t.pisca = .25; G.n.renascidos++; faisca(t.x + t.w / 2, t.y + t.h / 2, 5, 40, '#d6b2ff'); } } }
+  }
+  for (i = 0; i < G.grupos.length; i++) { o = G.grupos[i]; o.off += o.v * dt; if (o.off > o.amp) { o.off = o.amp; o.v = -Math.abs(o.v); } else if (o.off < -o.amp) { o.off = -o.amp; o.v = Math.abs(o.v); } }
+  for (i = 0; i < G.tij.length; i++) { t = G.tij[i]; if (t.g >= 0) t.x = t.x0 + G.grupos[t.g].off; }
+
+  // botão A: lança, solta do ímã, atira
+  if (apA) for (i = 0; i < G.bolas.length; i++) if (G.bolas[i].presa) solta(G.bolas[i]);
+  if (G.ef.laser > 0 && (apA || ent.A) && G.recarga <= 0 && G.tiros.length < 12) { G.recarga = .25; G.tiros.push({ x: P.x - P.larg / 2 + 3, y: PY - 3 }, { x: P.x + P.larg / 2 - 3, y: PY - 3 }); G.n.tirosLaser += 2; }
+
+  // última bola: câmera lenta na queda, enquanto houver fôlego (a raquete não fica lenta)
+  var eraLento = G.lento; G.lento = false;
+  if (A.vidas === 1 && G.bolas.length === 1) { b = G.bolas[0]; if (!b.presa && b.uy > 0 && b.y > PY - 58 && G.folego > 0 && (eraLento || G.folego >= .3)) G.lento = true; }
+  if (G.lento) { G.folego = Math.max(0, G.folego - dt / 2.6); if (!eraLento) G.n.lentos++; } else G.folego = Math.min(1, G.folego + dt / 22);
+  var esc = G.lento ? .42 : 1;
+
+  // bolas, em subpassos de no máximo 2 px: não atravessam tijolo nem em velocidade alta
+  var v = (G.vel + Math.min(40, G.tFase * .6)) * (G.ef.lenta > 0 ? .68 : 1) * (bruto ? 5 : 1);
+  for (i = 0; i < G.bolas.length; i++) {
+    b = G.bolas[i];
+    if (b.presa) { b.x = lim(P.x + b.off, EX + RB, DX - RB); b.y = PY - RB; b.tPresa += dt; if (!b.inicial && b.tPresa > 2.5) solta(b); continue; }
+    b.tSem += dt;
+    if (b.tSem > 8) { var a = Math.atan2(b.ux, -b.uy) + (G.rnd() - .5) * .7; b.ux = Math.sin(a); b.uy = -Math.cos(a); acerta(b); b.tSem = 0; G.n.cutucadas++; }   // bola presa num circuito: muda o ângulo
+    var dist = v * dt * esc, np = bruto ? 1 : Math.max(1, Math.ceil(dist / 2)), ps = dist / np;
+    for (j = 0; j < np && !b.fora && !b.presa && !G.pend; j++) {
+      b.x += b.ux * ps; b.y += b.uy * ps;
+      if (detecta && b.y < TY + LIN * CH + 2) for (var s = 0; s < ps; s += 1) { var qx = b.x - b.ux * s, qy = b.y - b.uy * s; for (var m = 0; m < G.tij.length; m++) { t = G.tij[m]; if (!t.morto && !passaFogo(t) && qx > t.x && qx < t.x + t.w && qy > t.y && qy < t.y + t.h) { G.n.dentro++; break; } } }
+      colide(A, b);
+    }
+    if (Math.abs(b.uy) < G.uyMin) G.uyMin = Math.abs(b.uy);
+    if ((Math.round(G.t * 60) & 1) === 0) { b.rastro.push(b.x, b.y); if (b.rastro.length > 10) b.rastro.splice(0, 2); }
+  }
+  // laser
+  for (i = 0; i < G.tiros.length; i++) { o = G.tiros[i];
+    for (j = 0; j < 2 && !o.morto; j++) { o.y -= 2.6; if (o.y < TETO + 2) { o.morto = true; break; }
+      for (var m2 = 0; m2 < G.tij.length; m2++) { t = G.tij[m2]; if (t.morto || o.x < t.x || o.x >= t.x + t.w || o.y < t.y || o.y >= t.y + t.h) continue;
+        o.morto = true;
+        if (t.tp === 'pedra') { t.pisca = .1; if (G.raios.length < 10) { G.raios.push({ x: o.x, y: t.y + t.h + 2, vx: 0, vy: 130, dev: true }); G.n.devolvidos++; } }   // a muralha devolve
+        else { dano(A, t, 1, 'laser', null); if (t.tp === 'i') faisca(o.x, o.y, 2, 40, '#ffd23f'); }
+        break; } } }
+  G.tiros = G.tiros.filter(function (q) { return !q.morto; });
+  // tiros da muralha: não tiram vida, atordoam a raquete por um instante
+  for (i = 0; i < G.raios.length; i++) { o = G.raios[i]; o.x += o.vx * dt * esc; o.y += o.vy * dt * esc;
+    if (o.x < EX + 2 || o.x > DX - 2) o.vx = -o.vx;
+    if (o.y >= PY && o.y <= PY + PH + 2 && Math.abs(o.x - P.x) < P.larg / 2 + 2) { o.morto = true; P.atord = .5; P.v = 0; G.combo = 0; G.tremor = .15; G.n.atordoos++; faisca(o.x, PY, 10, 80, '#ff4f9a'); }
+    else if (o.y > H + 4) o.morto = true; }
+  G.raios = G.raios.filter(function (q) { return !q.morto; });
+  // itens
+  for (i = 0; i < G.itens.length; i++) { o = G.itens[i]; o.y += 58 * dt * esc;
+    if (o.y + 4 >= PY && o.y - 4 <= PY + PH && Math.abs(o.x - P.x) < P.larg / 2 + 7) { o.morto = true; pega(A, o.tp); } else if (o.y > H + 8) o.morto = true; }
+  G.itens = G.itens.filter(function (q) { return !q.morto; });
+  // explosões em cadeia
+  for (i = 0; i < G.expl.length; i++) { o = G.expl[i]; o.t -= dt;
+    if (o.t <= 0 && !o.feito) { o.feito = true; o.t = .22; G.n.explosoes++; G.tremor = Math.max(G.tremor, .14); faisca(o.x, o.y, 14, 150, '#ffb347');
+      for (j = 0; j < G.tij.length; j++) { t = G.tij[j]; if (!t.morto && Math.abs(t.x + t.w / 2 - o.x) <= CW + 2 + (t.w - CW) / 2 && Math.abs(t.y + t.h / 2 - o.y) <= CH + 2 + (t.h - CH) / 2) dano(A, t, 9, 'expl', null); } } }
+  G.expl = G.expl.filter(function (q) { return !(q.feito && q.t <= 0); });
+
+  // aço que ninguém consegue tirar do caminho: depois de muito tempo sem quebrar nada, racha
+  var solta1 = false; for (i = 0; i < G.bolas.length; i++) if (!G.bolas[i].presa) solta1 = true;
+  if (solta1) G.semDano += dt;
+  if (G.semDano > 25) { G.semDano = 0; var rachou = false; for (i = 0; i < G.tij.length; i++) { t = G.tij[i]; if (!t.morto && t.tp === 'i') { t.tp = 'n'; t.cor = 6; t.hp = t.hpM = 1; t.pisca = .3; rachou = true; } } if (rachou) { G.n.rachou++; G.faixa = { txt: T[17], t: 1.6, cor: '#aab4d8' }; } }
+
+  // fim de fase, bola perdida
+  if (G.pend) {
+    var bonus;
+    if (G.pend === 'chefe') { bonus = 1500 * G.chefe.niv; G.n.chefes++; G.trans = 2.4; G.tremor = .5; if (A.vidas < 5) A.vidas++; G.faixa = { txt: T[15] + ' +' + bonus, t: 2.3, cor: '#4be3d0' }; }
+    else { bonus = 300 + 50 * G.fase; G.trans = 1.6; G.faixa = { txt: T[13] + ' +' + bonus, t: 1.5, cor: '#4be3d0' }; }
+    A.pontos += bonus; G.pend = ''; G.bolas = []; G.tiros = []; G.raios = []; G.itens = []; G.lento = false; return;
+  }
+  G.bolas = G.bolas.filter(function (q) { return !q.fora; });
+  if (!G.bolas.length) perdeVida(A);
+}
+
+// ---------- desenho ----------
+function ret(c, x, y, w, h, cor) { c.fillStyle = cor; c.fillRect(x, y, w, h); }
+function txs(A, s, x, y, cor, tam, al) { A.txt(s, x + 1, y + 1, '#07061a', tam, al || 'center'); A.txt(s, x, y, cor, tam, al || 'center'); }
+var FUNDOS = [['#120e33', '#0f0c2c', '#0c0a25', '#0a081f', '#08071b'], ['#0e1a33', '#0c162c', '#0a1225', '#080e1f', '#070b1b'], ['#22102e', '#1c0d28', '#170b22', '#12091d', '#0e0719'], ['#0d2228', '#0b1c22', '#09171d', '#081219', '#070e15'], ['#261a10', '#20150e', '#1a110c', '#150e0a', '#100b09']];
+function desenhaFundo(c, t) {
+  var f = FUNDOS[(G.fase - 1) % FUNDOS.length], i, chefe = !!G.chefe;
+  for (i = 0; i < 5; i++) ret(c, 0, TETO + i * 46, W, 46, chefe ? ['#2a0c22', '#220a1e', '#1a081a', '#130616', '#0d0512'][i] : f[i]);
+  // treliça de losangos bem apagada e poeira que sobe
+  c.fillStyle = 'rgba(255,255,255,.035)';
+  for (var y = TETO + 6; y < H; y += 12) for (var x = EX + ((y / 12 | 0) % 2 ? 6 : 12); x < DX; x += 12) c.fillRect(x, y, 1, 1);
+  for (i = 0; i < 22; i++) { var px = EX + ruido(i, 3) * 300, py = H - ((ruido(i, 9) * 240 + t * (5 + (i % 5) * 3)) % 228); c.fillStyle = i % 4 ? 'rgba(160,150,230,.16)' : 'rgba(255,220,140,.22)'; c.fillRect(px | 0, py | 0, 1, 1); }
+  // colunas dos lados e trave de cima
+  for (var s = 0; s < 2; s++) { var x0 = s ? DX : 0; ret(c, x0, TETO, 10, H - TETO, '#1d1746'); ret(c, s ? DX : 9, TETO, 1, H - TETO, '#6a5fc8'); ret(c, s ? W - 1 : 0, TETO, 1, H - TETO, '#0d0a26');
+    for (y = TETO + 4; y < H; y += 14) { ret(c, x0 + 2, y, 6, 9, '#2c2466'); ret(c, x0 + 2, y, 6, 1, '#4a3fa0'); ret(c, x0 + 4, y + 3, 2, 3, chefe ? '#ff4f9a' : '#4be3d0'); } }
+  ret(c, EX, TETO, 300, 2, '#6a5fc8'); ret(c, EX, TETO + 2, 300, 1, '#1d1746');
+}
+function rachadura(c, x, y, q) { c.fillStyle = 'rgba(10,8,30,.75)'; c.fillRect(x + 5, y + 1, 1, 1); c.fillRect(x + 6, y + 2, 1, 1); c.fillRect(x + 5, y + 3, 1, 2); c.fillRect(x + 6, y + 5, 1, 1); c.fillRect(x + 7, y + 6, 1, 2);
+  if (q > 1) { c.fillRect(x + 13, y + 7, 1, 1); c.fillRect(x + 12, y + 5, 1, 2); c.fillRect(x + 13, y + 4, 1, 1); c.fillRect(x + 14, y + 2, 1, 2); c.fillRect(x + 11, y + 4, 1, 1); } }
+function desenhaTijolo(c, t, tt) {
+  var x = Math.round(t.x), y = t.y, w = t.w - 1, h = t.h - 1, p;
+  if (t.pisca > 0 && t.tp !== 'olho') { ret(c, x, y, w, h, '#ffffff'); return; }
+  if (t.tp === 'n') { p = COR[t.cor];
+    ret(c, x, y, w, h, p[2]); ret(c, x, y, w - 1, h - 1, p[0]); ret(c, x, y, w - 1, 1, p[1]); ret(c, x, y, 1, h - 1, p[1]); ret(c, x + 2, y + 2, 3, 1, '#ffffff');
+    if (t.hpM >= 2) { ret(c, x + 3, y + 4, w - 7, 2, p[2]); ret(c, x + 3, y + 4, w - 7, 1, p[1]); }                      // 2 pancadas: friso
+    if (t.hpM >= 3) { ret(c, x + 1, y + 1, 2, 2, '#fff8d0'); ret(c, x + w - 4, y + 1, 2, 2, '#fff8d0'); ret(c, x + 1, y + h - 4, 2, 2, '#fff8d0'); ret(c, x + w - 4, y + h - 4, 2, 2, '#fff8d0'); }   // 3: cravos
+    if (t.g >= 0) { ret(c, x + 1, y + h - 2, 2, 1, '#ffffff'); ret(c, x + w - 4, y + h - 2, 2, 1, '#ffffff'); }       // fileira que anda: rodinhas
+    if (t.hp < t.hpM) rachadura(c, x, y, t.hpM - t.hp);
+  } else if (t.tp === 'i') {
+    ret(c, x, y, w, h, '#252a48'); ret(c, x, y, w - 1, h - 1, '#6f7aa6'); ret(c, x, y, w - 1, 1, '#c4cdf0'); ret(c, x, y, 1, h - 1, '#c4cdf0');
+    c.fillStyle = '#4c5682'; for (var i = 3; i < w - 3; i += 4) { c.fillRect(x + i, y + 6, 1, 1); c.fillRect(x + i + 1, y + 5, 1, 1); c.fillRect(x + i + 2, y + 4, 1, 1); c.fillRect(x + i + 3, y + 3, 1, 1); }
+    ret(c, x + 1, y + 1, 1, 1, '#252a48'); ret(c, x + w - 3, y + 1, 1, 1, '#252a48'); ret(c, x + 1, y + h - 3, 1, 1, '#252a48'); ret(c, x + w - 3, y + h - 3, 1, 1, '#252a48');
+  } else if (t.tp === 'x') { var f = Math.floor(tt * 6 + x * .1) % 3;
+    ret(c, x, y, w, h, '#14060f'); ret(c, x, y, w - 1, h - 1, '#3a1220'); ret(c, x, y, w - 1, 1, '#7a2a36'); ret(c, x, y, 1, h - 1, '#7a2a36');
+    ret(c, x + 6 - f, y + 2, 6 + 2 * f, 5, '#e8541c'); ret(c, x + 7, y + 3, 4, 3, '#ffb347'); ret(c, x + 8, y + 3 + (f === 2 ? 1 : 0), 2, 2, '#fff3a6');
+    ret(c, x + 2, y + 2, 1, 1, '#ffb347'); ret(c, x + w - 4, y + h - 4, 1, 1, '#ffb347');
+  } else if (t.tp === 'pedra') {
+    ret(c, x, y, w, h, '#2e2356'); ret(c, x, y, w - 1, h - 1, '#5b4a8f'); ret(c, x, y, w - 1, 1, '#8d7cc4'); ret(c, x, y, 1, h - 1, '#8d7cc4');
+    ret(c, x + (((t.x0 / CW | 0) + (t.y / CH | 0)) % 2 ? 6 : 12), y + 1, 1, h - 2, '#3d3070'); ret(c, x + 1, y + 4, w - 3, 1, '#4a3c80');
+    if (t.hpM >= 3) { ret(c, x + 2, y + 2, 2, 1, '#d6b2ff'); ret(c, x + w - 5, y + h - 4, 2, 1, '#d6b2ff'); }
+    if (t.hp < t.hpM) rachadura(c, x, y, t.hpM - t.hp);
+  } else if (t.tp === 'dente') {
+    ret(c, x + 1, y, w - 2, 4, '#efe6cf'); ret(c, x + 1, y, w - 2, 1, '#ffffff'); ret(c, x + 3, y + 4, w - 6, 2, '#efe6cf'); ret(c, x + 5, y + 6, w - 10, 1, '#d8ceb4'); ret(c, x + 7, y + 7, w - 14, 2, '#b5a988'); ret(c, x + w - 4, y + 1, 2, 3, '#b5a988');
+  } else if (t.tp === 'olho') {
+    var raiva = 1 - t.hp / t.hpM, cx = x + 30, cy = y + 10, bx = cx, by = cy + 60, ba = G.bolas[0];
+    if (ba) { bx = ba.x; by = ba.y; }
+    ret(c, x, y, w, h, '#1a1030'); ret(c, x + 1, y + 1, w - 2, h - 2, t.pisca > 0 ? '#ff9ab8' : '#f4f0e0'); ret(c, x + 1, y + h - 4, w - 2, 3, t.pisca > 0 ? '#e86a90' : '#cfc8b0');
+    var v; if (t.pisca <= 0) { var ix = Math.round(cx + lim((bx - cx) / 60, -1, 1) * 15), iy = Math.round(cy + 1 + lim((by - cy) / 80, -1, 1) * 2);
+      for (v = 0; v < 3; v++) { ret(c, x + 3 + v * 2, y + 13 - v, 3, 1, '#e89ab0'); ret(c, x + w - 6 - v * 2, y + 13 - v, 3, 1, '#e89ab0'); }
+      ret(c, ix - 5, iy - 6, 11, 13, '#1a1030'); ret(c, ix - 6, iy - 5, 13, 11, '#1a1030');
+      ret(c, ix - 5, iy - 5, 11, 11, raiva > .6 ? '#c8181c' : raiva > .3 ? '#d8541c' : '#d8901c'); ret(c, ix - 4, iy - 4, 9, 9, raiva > .6 ? '#ff5a3c' : raiva > .3 ? '#ff9a3c' : '#ffc23c'); ret(c, ix - 1, iy - 4, 3, 9, '#14060f'); ret(c, ix - 4, iy - 4, 2, 2, '#ffffff'); }
+    var palp = 2 + Math.round(raiva * 5); ret(c, x + 1, y + 1, w - 2, palp, '#5b4a8f'); ret(c, x + 1, y + palp, w - 2, 1, '#2e2356');
+    for (v = 0; v < palp + 2; v++) { ret(c, x + 1, y + 1 + palp + v, Math.max(0, 8 - v * 2), 1, '#5b4a8f'); ret(c, x + w - 1 - Math.max(0, 8 - v * 2), y + 1 + palp + v, Math.max(0, 8 - v * 2), 1, '#5b4a8f'); }
+  }
+}
+function desenhaRaquete(c, P, t) {
+  var l = Math.round(P.x - P.larg / 2), w = Math.round(P.larg), y = PY, at = P.atord > 0 && Math.floor(t * 20) % 2;
+  ret(c, l + 2, y + PH, w - 4, 1, 'rgba(47,214,196,.35)'); ret(c, l + 5, y + PH + 1, w - 10, 1, 'rgba(47,214,196,.15)');
+  ret(c, l, y, w, PH, at ? '#4a4380' : '#0f5a66'); ret(c, l + 1, y, w - 2, PH - 1, at ? '#c8c2ee' : '#2fd6c4'); ret(c, l + 4, y + 1, w - 8, 1, at ? '#ffffff' : '#c8fff7'); ret(c, l + 4, y + PH - 2, w - 8, 1, at ? '#8f88c2' : '#1c9c98');
+  ret(c, l, y, 4, PH, '#9a2c6c'); ret(c, l, y, 3, PH - 1, '#ff4f9a'); ret(c, l + 1, y + 1, 1, 2, '#ffc0e0');
+  ret(c, l + w - 4, y, 4, PH, '#9a2c6c'); ret(c, l + w - 4, y, 3, PH - 1, '#ff4f9a'); ret(c, l + w - 3, y + 1, 1, 2, '#ffc0e0');
+  ret(c, Math.round(P.x) - 2, y + 2, 4, 2, '#ffd23f'); ret(c, Math.round(P.x) - 1, y + 2, 1, 1, '#fff3a6');
+  if (G.ef.laser > 0) { ret(c, l + 2, y - 4, 3, 4, '#a07a10'); ret(c, l + 2, y - 4, 2, 4, '#ffd23f'); ret(c, l + w - 5, y - 4, 3, 4, '#a07a10'); ret(c, l + w - 5, y - 4, 2, 4, '#ffd23f'); }
+  if (G.ef.ima > 0) { c.fillStyle = Math.floor(t * 10) % 2 ? '#d6b2ff' : '#7fd8ff'; for (var i = 5 + (Math.floor(t * 12) % 3); i < w - 5; i += 3) c.fillRect(l + i, y - 2, 1, 1); }
+}
+function desenhaBola(c, b, t) {
+  var fogo = G.ef.fogo > 0, x = Math.round(b.x), y = Math.round(b.y), i;
+  for (i = 0; i < b.rastro.length; i += 2) { var k = i / b.rastro.length; c.fillStyle = fogo ? (k > .5 ? 'rgba(255,150,40,.7)' : 'rgba(230,60,30,.45)') : 'rgba(255,240,170,' + (.12 + k * .3) + ')'; var d = k > .5 ? 2 : 1; c.fillRect(Math.round(b.rastro[i]) - d, Math.round(b.rastro[i + 1]) - d, d * 2, d * 2); }
+  ret(c, x - 2, y - 3, 4, 6, fogo ? '#e8301c' : '#d8a020'); ret(c, x - 3, y - 2, 6, 4, fogo ? '#e8301c' : '#d8a020');
+  ret(c, x - 2, y - 2, 4, 4, fogo ? '#ff9a3c' : '#fff3a6'); ret(c, x - 2, y - 2, 2, 2, fogo ? '#fff3a6' : '#ffffff');
+  if (fogo && Math.floor(t * 20) % 2) ret(c, x - 1, y - 5, 2, 2, '#ffd23f');
+}
+function desenhaIcone(c, ic, x, y, cor) { c.fillStyle = cor; for (var l = 0; l < 5; l++) for (var k = 0; k < 7; k++) if (ic[l].charAt(k) === '#') c.fillRect(x + k, y + l, 1, 1); }
+function desenhaItem(c, o, t) {
+  var x = Math.round(o.x) - 7, y = Math.round(o.y) - 4, d = ITENS[o.tp];
+  ret(c, x + 1, y, 13, 9, '#07061a'); ret(c, x, y + 1, 15, 7, '#07061a'); ret(c, x + 1, y + 1, 13, 7, d.cor);
+  ret(c, x + 2, y + 1, 11, 1, 'rgba(255,255,255,.45)'); ret(c, x + 2, y + 7, 11, 1, 'rgba(0,0,0,.3)');
+  desenhaIcone(c, d.ic, x + 4, y + 2, '#ffffff');
+  if (Math.floor(t * 8 + o.x) % 6 === 0) ret(c, x + 12, y + 2, 1, 1, '#ffffff');
+}
+function desenhaJogo(A, rel) {
+  var c = A.c, t = G.t, P = G.P, i, o;
+  c.imageSmoothingEnabled = false;
+  c.save(); if (G.tremor > 0) c.translate(Math.round((rv() - .5) * 4), Math.round((rv() - .5) * 3));
+  desenhaFundo(c, t);
+  for (i = 0; i < G.tij.length; i++) if (!G.tij[i].morto) desenhaTijolo(c, G.tij[i], t);
+  if (G.chefe && !G.chefe.olho.morto) { var e = G.chefe.olho; ret(c, 110, TETO + 5, 100, 4, '#07061a'); ret(c, 111, TETO + 6, Math.round(98 * e.hp / e.hpM), 2, '#ff4f9a'); }
+  for (i = 0; i < G.expl.length; i++) { o = G.expl[i]; if (o.feito) { var rr = Math.round((1 - o.t / .22) * 20) + 4; c.fillStyle = 'rgba(255,190,90,.35)'; c.fillRect(o.x - rr, o.y - rr * .6, rr * 2, rr * 1.2); c.fillStyle = 'rgba(255,255,220,.5)'; c.fillRect(o.x - rr / 2, o.y - rr * .3, rr, rr * .6); } }
+  for (i = 0; i < G.itens.length; i++) desenhaItem(c, G.itens[i], t);
+  for (i = 0; i < G.tiros.length; i++) { o = G.tiros[i]; ret(c, Math.round(o.x) - 1, Math.round(o.y) - 4, 2, 7, '#ffd23f'); ret(c, Math.round(o.x) - 1, Math.round(o.y) - 4, 1, 3, '#ffffff'); }
+  for (i = 0; i < G.raios.length; i++) { o = G.raios[i]; var rx = Math.round(o.x), ry = Math.round(o.y), fz = Math.floor(t * 14) % 2; ret(c, rx - 2, ry - 3, 4, 6, o.dev ? '#ffd23f' : '#ff4f9a'); ret(c, rx - 3, ry - 1, 6, 2, o.dev ? '#ffd23f' : '#ff4f9a'); ret(c, rx - 1, ry - 2 + fz, 2, 3, '#ffffff'); ret(c, rx - 1, ry - 7, 2, 3, o.dev ? 'rgba(255,210,63,.5)' : 'rgba(255,79,154,.5)'); }
+  if (!G.fim && G.fimT <= 0) desenhaRaquete(c, P, t);
+  for (i = 0; i < G.bolas.length; i++) desenhaBola(c, G.bolas[i], t);
+  for (i = 0; i < G.part.length; i++) { o = G.part[i]; c.fillStyle = o.cor; c.fillRect(Math.round(o.x), Math.round(o.y), 2, 2); }
+  for (i = 0; i < G.pop.length; i++) { o = G.pop[i]; txs(A, o.txt, lim(o.x, 40, W - 40), Math.max(TETO + 12, o.y), o.cor, o.g ? 10 : 8); }
+  c.restore();
+  // última bola
+  if (G.lento) { ret(c, 0, TETO, W, 5, 'rgba(7,6,26,.8)'); ret(c, 0, H - 14, W, 5, 'rgba(7,6,26,.8)'); ret(c, 0, TETO, W, H, 'rgba(70,120,255,.10)'); if (Math.floor(t * 6) % 2) txs(A, T[11], W / 2, 170, '#9fc4ff', 12); }
+  if (G.faixa && !G.fim) txs(A, G.faixa.txt, W / 2, 176, G.faixa.cor, 15);
+  var presa = G.bolas.length && G.bolas[0].presa && G.bolas[0].inicial && !G.faixa && G.fimT <= 0;
+  if (presa && rel % 1 < .6) txs(A, 'A · ' + T[14], W / 2, 196, '#8f88c2', 9);
+  // painel de baixo: fase, combo, itens ligados e o fôlego da última bola
+  ret(c, 0, H - 9, W, 9, 'rgba(7,6,26,.88)');
+  A.txt(T[2] + ' ' + G.fase, 4, H - 4, '#ffffff', 8);
+  A.txt('x' + G.combo, 78, H - 4, G.combo >= 10 ? '#ff4f9a' : G.combo >= 5 ? '#ffd23f' : G.combo > 0 ? '#4be3d0' : '#6a63a8', 8);
+  var ex = 104, efs = [['fogo', 8], ['ima', 14], ['laser', 12], ['lenta', 10]];
+  for (i = 0; i < efs.length; i++) { var q = G.ef[efs[i][0]]; if (q <= 0) continue; desenhaIcone(c, ITENS[efs[i][0]].ic, ex, H - 7, q < 2 && Math.floor(t * 8) % 2 ? '#6a63a8' : ITENS[efs[i][0]].cor); ret(c, ex + 9, H - 6, 16, 3, '#2a2650'); ret(c, ex + 9, H - 6, Math.round(16 * q / efs[i][1]), 3, ITENS[efs[i][0]].cor); ex += 30; }
+  if (A.vidas === 1) { desenhaIcone(c, ITENS.lenta.ic, W - 58, H - 7, '#9fc4ff'); ret(c, W - 48, H - 6, 44, 3, '#2a2650'); ret(c, W - 48, H - 6, Math.round(44 * G.folego), 3, '#9fc4ff'); }
+
+  if (G.fim) {
+    ret(c, 0, 170, W, 52, 'rgba(7,6,26,.78)');
+    A.txt(T[2] + ' ' + G.fase + '   ·   ' + T[16] + ' x' + G.comboMax, W / 2, 186, '#ffffff', 10, 'center');
+    if (A.pontos > G.recAntes && rel % .6 < .42) A.txt(T[1], W / 2, 206, '#4be3d0', 12, 'center');
+  } else if (G.pausa) { ret(c, 0, TETO, W, H, 'rgba(7,6,26,.7)'); A.txt(T[0], W / 2 + 2, 112, '#15122b', 24, 'center'); A.txt(T[0], W / 2, 110, '#ffd23f', 24, 'center'); if (rel % 1 < .6) A.txt('B', W / 2, 136, '#ff4f9a', 12, 'center'); }
+}
+
+function novaSemente() { return semFixa !== null ? semFixa : ((Date.now() & 0xffffff) * 251 + Math.floor(Math.random() * 1e6)) >>> 0; }
+var arrasto = { on: false, x: 0, ac: 0 };
+var AR = Arcade({ id: 'rebate', nome: 'Rebate', cor: '#2fd6c4',
+  capa: function (A, t) {   // uma parede pequena, a bola quicando e a raquete indo atrás
+    var c = A.c, i, l; c.imageSmoothingEnabled = false;
+    for (l = 0; l < 2; l++) for (i = 0; i < 11; i++) { if ((i + l * 3 + Math.floor(t / 2.4)) % 7 === 3) continue; var p = COR[1 + (i + l * 2) % 8], x = 50 + i * 20, y = 100 + l * 10;
+      ret(c, x, y, 19, 9, p[2]); ret(c, x, y, 18, 8, p[0]); ret(c, x, y, 18, 1, p[1]); ret(c, x, y, 1, 8, p[1]); ret(c, x + 2, y + 2, 3, 1, '#ffffff'); }
+    var k = (t % 2.4) / 2.4, bx = 60 + Math.abs(((t * 70) % 400) - 200), by = 122 + Math.abs(k * 2 - 1) * 10;
+    ret(c, Math.round(bx) - 2, Math.round(by) - 3, 4, 6, '#d8a020'); ret(c, Math.round(bx) - 3, Math.round(by) - 2, 6, 4, '#d8a020'); ret(c, Math.round(bx) - 2, Math.round(by) - 2, 4, 4, '#fff3a6');
+    var px = Math.round(bx) - 14; ret(c, px, 136, 28, 4, '#0f5a66'); ret(c, px + 1, 136, 26, 3, '#2fd6c4'); ret(c, px, 136, 3, 4, '#ff4f9a'); ret(c, px + 25, 136, 3, 4, '#ff4f9a');
+    A.txt('A · ' + T[14] + '     B · ' + T[0], A.W / 2, 193, '#8f88c2', 8, 'center'); },
+  inicia: function (A) { teclaP = false; arrasto.ac = 0; novoJogo(A, novaSemente()); },
+  passo: function (A, dt) {
+    var a = A.apertou('A');
+    if (A.apertou('B') || teclaP) G.pausa = !G.pausa; teclaP = false;
+    if (G.pausa || G.fim) { arrasto.ac = 0; return; }
+    acumulado += dt; var k = 0, ent = { esq: false, dir: false, A: false, arr: null };
+    while (acumulado >= PASSO && k < 4 && !G.fim) {
+      ent.esq = !!A.tec.esq; ent.dir = !!A.tec.dir; ent.A = !!A.tec.A;
+      if (arrasto.on) { ent.arr = lim(arrasto.ac, -14, 14); arrasto.ac -= ent.arr; } else ent.arr = null;
+      tique(A, ent, a); a = false; acumulado -= PASSO; k++;
+    }
+    if (k === 4) acumulado = 0;
+  },
+  desenha: function (A, t) { desenhaJogo(A, t); } });
+// toque: arrastar o dedo arrasta a raquete (movimento relativo); o toque curto, que é o botão A, é da base
+(function () {
+  var cv = AR.c && AR.c.canvas; if (!cv || typeof cv.addEventListener !== 'function') return;
+  cv.addEventListener('pointerdown', function (ev) { arrasto.on = true; arrasto.x = ev.clientX; arrasto.ac = 0; });
+  cv.addEventListener('pointermove', function (ev) { if (!arrasto.on) return; var r = cv.getBoundingClientRect(); arrasto.ac += (ev.clientX - arrasto.x) * W / (r.width || W); arrasto.x = ev.clientX; });
+  function fim() { arrasto.on = false; arrasto.ac = 0; }
+  cv.addEventListener('pointerup', fim); cv.addEventListener('pointercancel', fim);
+})();
+
+// Teste de fumaça: roda partidas aceleradas sem esperar o relógio. No console:
+//   Rebate.simula(20000, 7)                      -> 20 mil quadros com entradas sorteadas, a partir da semente 7
+//   Rebate.simula(60000, 7, { bot: true })       -> um piloto simples que vai atrás da bola e aperta A
+//   Rebate.simula(60000, 7, { bot: true, imortal: true, fase: 9 })  -> não perde vida; começa na fase 9
+//   opções: falha (0..1, o piloto se distrai), desenha (a cada N quadros), bruto (sem subpassos e 5x a velocidade: tem de acusar "dentro")
+//   Rebate.estado()                              -> resumo da partida que está na tela
+function piloto(ent, i, distraido) {
+  var P = G.P, b = null, k, alvo = P.x;
+  ent.esq = ent.dir = false; ent.A = G.ef.laser > 0; ent.arr = null;
+  if (distraido) return false;
+  for (k = 0; k < G.bolas.length; k++) { var q = G.bolas[k]; if (q.presa) continue; if (!b || (q.uy > 0 && (b.uy <= 0 || q.y > b.y)) || (q.uy <= 0 && b.uy <= 0 && q.y > b.y)) b = q; }
+  if (b) {
+    if (b.uy > 0) { var tt = (PY - RB - b.y) / b.uy, px = b.x + b.ux * tt, L = DX - EX - 2 * RB; px = ((px - EX - RB) % (2 * L) + 2 * L) % (2 * L); if (px > L) px = 2 * L - px; alvo = px + EX + RB - Math.sin(G.t * 1.3) * P.larg * .3; }
+    else { alvo = b.x; for (k = 0; k < G.itens.length; k++) if (G.itens[k].tp !== 'menor' && G.itens[k].y > 150) alvo = G.itens[k].x; }
+  }
+  if (alvo < P.x - 3) ent.esq = true; else if (alvo > P.x + 3) ent.dir = true;
+  return i % 14 === 0;
+}
+window.Rebate = {
+  textos: TX, desenhos: DESENHOS,
+  estado: function () { if (!G) return null; return { semente: G.semente, fase: G.fase, pontos: AR.pontos, vidas: AR.vidas, raquete: Math.round(G.P.x), largura: Math.round(G.P.larg), bolas: G.bolas.length, presa: !!(G.bolas[0] && G.bolas[0].presa),
+    tijolos: restam(), combo: G.combo, comboMax: G.comboMax, itens: G.itens.length, ef: G.ef, chefe: G.chefe ? G.chefe.olho.hp : null, lento: G.lento, folego: +G.folego.toFixed(2), pausa: G.pausa, fim: G.fim, n: G.n }; },
+  jogo: function () { return G; },
+  vaiPara: function (n) { if (G && !G.fim) montaFase(AR, n); },   // só para conferir fases altas na tela
+  fase: function (n, semente) {   // desenho da fase n em texto, para conferir a geração
+    var F = { vidas: 0, pontos: 0 }; novoJogo(F, semente || 1, n); var m = [], l, c, i;
+    for (l = 0; l < LIN; l++) { m.push([]); for (c = 0; c < COLS; c++) m[l].push('.'); }
+    for (i = 0; i < G.tij.length; i++) { var t = G.tij[i], cc = Math.round((t.x0 - EX) / CW), ll = Math.round((t.y - TY) / CH); if (ll >= 0 && ll < LIN && cc >= 0 && cc < COLS) m[ll][cc] = t.tp === 'i' ? '#' : t.tp === 'x' ? '*' : t.tp === 'olho' ? 'O' : t.tp === 'pedra' ? 'A' : t.tp === 'dente' ? 'v' : t.g >= 0 ? '~' : String(t.hp); }
+    return m.map(function (x) { return x.join(''); }).join('\n'); },
+  simula: function (quadros, semente, op) {
+    op = op || {}; var ri = mulberry((semente || 1) ^ 0x51ed270b), acabou = false, ent = { esq: false, dir: false, A: false, arr: null }, a = false, i, j, distr = 0;
+    var F = { W: W, H: H, c: AR.c, tec: {}, pontos: 0, vidas: 0, t: AR.t, txt: AR.txt, apertou: function () { return false; }, fim: function () { acabou = true; } };
+    var r = { quadros: 0, partidas: 1, fins: 0, faseMax: 0, pontosMax: 0, comboMax: 0, bolasMax: 0, tijMax: 0, partMax: 0, itensMax: 0, tirosMax: 0, raiosMax: 0, popMax: 0, explMax: 0, uyMin: 1, vidasMax: 0, assinatura: 0 }, soma = {};
+    function junta() { for (var k in G.n) soma[k] = (soma[k] || 0) + G.n[k]; r.comboMax = Math.max(r.comboMax, G.comboMax); r.uyMin = Math.min(r.uyMin, G.uyMin); }
+    imortal = !!op.imortal; bruto = !!op.bruto; detecta = true; novoJogo(F, semente || 1, op.fase);
+    try {
+      for (i = 0; i < quadros; i++) {
+        if (op.bot) { if (op.falha && i % 600 === 0 && ri() < op.falha) distr = 120; if (distr > 0) distr--; a = piloto(ent, i, distr > 0); }
+        else { if (i % 14 === 0) { var q = ri(); ent.esq = q < .4; ent.dir = q >= .4 && q < .8; } a = ri() < .03; ent.A = ri() < .3; }
+        tique(F, ent, a); r.quadros++;
+        var P = G.P; if (isNaN(P.x) || isNaN(P.v) || isNaN(F.pontos)) throw new Error('NaN na raquete, quadro ' + i);
+        var sb = 0; for (j = 0; j < G.bolas.length; j++) { var b = G.bolas[j]; if (isNaN(b.x) || isNaN(b.y) || isNaN(b.ux) || isNaN(b.uy)) throw new Error('NaN na bola, quadro ' + i); if (!op.bruto && (b.x < EX || b.x > DX || b.y < TETO)) throw new Error('bola fora do campo, quadro ' + i + ': ' + b.x + ',' + b.y); sb += Math.round(b.x * 8) + Math.round(b.y * 8); }
+        if (P.x - P.larg / 2 < EX - .01 || P.x + P.larg / 2 > DX + .01) throw new Error('raquete fora do campo, quadro ' + i);
+        r.faseMax = Math.max(r.faseMax, G.fase); r.pontosMax = Math.max(r.pontosMax, F.pontos); r.bolasMax = Math.max(r.bolasMax, G.bolas.length); r.tijMax = Math.max(r.tijMax, G.tij.length); r.partMax = Math.max(r.partMax, G.part.length);
+        r.itensMax = Math.max(r.itensMax, G.itens.length); r.tirosMax = Math.max(r.tirosMax, G.tiros.length); r.raiosMax = Math.max(r.raiosMax, G.raios.length); r.popMax = Math.max(r.popMax, G.pop.length); r.explMax = Math.max(r.explMax, G.expl.length); r.vidasMax = Math.max(r.vidasMax, F.vidas);
+        r.assinatura = (r.assinatura * 31 + F.pontos + Math.round(P.x * 8) + sb + G.fase * 7 + G.itens.length) % 2147483647;
+        if (op.desenha && i % op.desenha === 0) desenhaJogo(F, i / 60);
+        if (acabou) { r.fins++; junta(); r.partidas++; acabou = false; novoJogo(F, (semente || 1) + r.partidas, op.fase); }
+      }
+      junta(); for (var k in soma) r[k] = soma[k];
+    } finally { imortal = false; bruto = false; detecta = false; }
+    return r;
+  } };
+})();
+</script>
+</html>
