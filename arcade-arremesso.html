@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Arremesso · AcaliGames Arcade</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap">
+<style>html, body { height: 100%; margin: 0; background: #000; overflow: hidden; } body { display: grid; place-items: center; } canvas { image-rendering: pixelated; touch-action: none; display: block; }</style>
+<body>
+<script src="arcade.js"></script>
+<script>
+'use strict';
+// ARREMESSO: duelo de fruta por turnos. Um mico-leão no alto de um telhado, de uma copa, de um barco ou de um morro
+// contra uma fila sem fim de macacos brasileiros cada vez mais certeiros. Esquerda e direita giram a mira (ângulo),
+// cima e baixo mudam a força (toque curto = 1 ponto, segurar acelera), A arremessa, B (ou P) pausa.
+// O cenário é sorteado por semente e é destrutível (bitmap de cores: o que tem cor é sólido); o vento vale para a
+// rodada toda e aparece na biruta e nas nuvens. A fruta da vez é sorteada: coco, coco verde (quica), melancia
+// (espalha pedaços) e jaca (pesada, buraco grande, quase não sente vento). Roupa no varal freia a fruta, a pipa vale
+// bônus, o tucano rouba a fruta no ar. Quando a fruta vai acertar alguém, o jogo entra em câmera lenta.
+// A máquina acha o tiro certo por ensaio e erra de propósito: o erro encolhe a cada arremesso dela.
+// Para repetir uma partida: arcade-arremesso.html?semente=1234
+var W = 320, H = 240, TETO = 13, PAINEL = 25, VH = H - TETO - PAINEL, PASSO = 1 / 60, PI = Math.PI;
+var ALT = 400, GRAV = 140, V0 = 60, KV = 2.4, KVENTO = 5.5, T_MAX = 660, PROT = 18, MAX_TURNOS = 40;
+
+// textos: 0 pausa, 1 novo recorde, 2 ângulo, 3 força, 4 vento, 5 rodada, 6 e 7 modos, 8 sua vez, 9 vez de alguém, 10 acerto direto,
+// 11 acertou no primeiro, 12 sequência, 13 vitória, 14 foi acertado, 15 acertou a si mesmo, 16 pipa, 17 tucano, 18 a 21 frutas,
+// 22 jogador n, 23 alguém venceu, 24 botão A, 25 empate, 26 adversários vencidos, 27 acertou em n arremessos, 28 arremesso anterior
+var TX = {
+  pt: ['PAUSA', 'NOVO RECORDE!', 'ÂNGULO', 'FORÇA', 'VENTO', 'RODADA', '1 JOGADOR', '2 JOGADORES', 'SUA VEZ', 'VEZ DE {n}', 'EM CHEIO!', 'DE PRIMEIRA!', 'SEQUÊNCIA', 'VITÓRIA!', 'LEVOU UMA!', 'GOL CONTRA!', 'CORTOU A PIPA!', 'O TUCANO LEVOU!', 'COCO', 'COCO VERDE', 'MELANCIA', 'JACA', 'JOGADOR {n}', '{n} VENCEU!', 'ARREMESSA', 'EMPATE!', 'VENCIDOS', 'EM {n} ARREMESSOS', 'ANTERIOR'],
+  en: ['PAUSED', 'NEW HI-SCORE!', 'ANGLE', 'POWER', 'WIND', 'ROUND', '1 PLAYER', '2 PLAYERS', 'YOUR TURN', '{n}\'S TURN', 'BULLSEYE!', 'FIRST TRY!', 'STREAK', 'VICTORY!', 'YOU GOT HIT!', 'OWN GOAL!', 'KITE CUT!', 'THE TOUCAN TOOK IT!', 'COCONUT', 'GREEN COCONUT', 'WATERMELON', 'JACKFRUIT', 'PLAYER {n}', '{n} WINS!', 'THROW', 'DRAW!', 'DEFEATED', 'IN {n} THROWS', 'LAST'],
+  zh: ['暂停', '新纪录！', '角度', '力度', '风', '回合', '单人', '双人', '轮到你了', '轮到{n}', '正中！', '一发命中！', '连胜', '胜利！', '被砸中了！', '乌龙！', '风筝断线！', '巨嘴鸟叼走了！', '椰子', '青椰子', '西瓜', '菠萝蜜', '玩家{n}', '{n}获胜！', '投掷', '平局！', '击败', '{n}次投掷', '上次'],
+  es: ['PAUSA', '¡NUEVO RÉCORD!', 'ÁNGULO', 'FUERZA', 'VIENTO', 'RONDA', '1 JUGADOR', '2 JUGADORES', 'TU TURNO', 'TURNO DE {n}', '¡DE LLENO!', '¡A LA PRIMERA!', 'RACHA', '¡VICTORIA!', '¡TE DIERON!', '¡GOL EN CONTRA!', '¡COMETA CORTADA!', '¡SE LA LLEVÓ EL TUCÁN!', 'COCO', 'COCO VERDE', 'SANDÍA', 'YACA', 'JUGADOR {n}', '¡{n} GANA!', 'LANZA', '¡EMPATE!', 'VENCIDOS', 'EN {n} TIROS', 'ANTERIOR'],
+  de: ['PAUSE', 'NEUER REKORD!', 'WINKEL', 'KRAFT', 'WIND', 'RUNDE', '1 SPIELER', '2 SPIELER', 'DU BIST DRAN', '{n} IST DRAN', 'VOLLTREFFER!', 'AUF ANHIEB!', 'SERIE', 'SIEG!', 'GETROFFEN!', 'EIGENTOR!', 'DRACHEN GEKAPPT!', 'DER TUKAN HAT SIE!', 'KOKOSNUSS', 'GRÜNE KOKOSNUSS', 'WASSERMELONE', 'JACKFRUCHT', 'SPIELER {n}', '{n} GEWINNT!', 'WERFEN', 'UNENTSCHIEDEN!', 'BESIEGT', 'IN {n} WÜRFEN', 'ZULETZT'],
+  th: ['หยุดชั่วคราว', 'สถิติใหม่!', 'มุม', 'แรง', 'ลม', 'รอบ', '1 ผู้เล่น', '2 ผู้เล่น', 'ตาคุณ', 'ตาของ {n}', 'เข้าเป้าเต็มๆ!', 'ครั้งเดียวโดน!', 'ชนะรวด', 'ชนะแล้ว!', 'โดนเข้าแล้ว!', 'โดนตัวเอง!', 'ตัดว่าวขาด!', 'นกทูแคนคาบไป!', 'มะพร้าว', 'มะพร้าวอ่อน', 'แตงโม', 'ขนุน', 'ผู้เล่น {n}', '{n} ชนะ!', 'ขว้าง', 'เสมอ!', 'ชนะแล้ว', 'ใน {n} ครั้ง', 'ครั้งก่อน'],
+  fr: ['PAUSE', 'NOUVEAU RECORD !', 'ANGLE', 'FORCE', 'VENT', 'MANCHE', '1 JOUEUR', '2 JOUEURS', 'À TOI', 'AU TOUR DE {n}', 'EN PLEIN !', 'DU PREMIER COUP !', 'SÉRIE', 'VICTOIRE !', 'TOUCHÉ !', 'CONTRE SON CAMP !', 'CERF-VOLANT COUPÉ !', 'LE TOUCAN L\'A PRIS !', 'NOIX DE COCO', 'COCO VERTE', 'PASTÈQUE', 'JAQUE', 'JOUEUR {n}', '{n} GAGNE !', 'LANCER', 'ÉGALITÉ !', 'VAINCUS', 'EN {n} LANCERS', 'DERNIER'],
+  ru: ['ПАУЗА', 'НОВЫЙ РЕКОРД!', 'УГОЛ', 'СИЛА', 'ВЕТЕР', 'РАУНД', '1 ИГРОК', '2 ИГРОКА', 'ТВОЙ ХОД', 'ХОД: {n}', 'В ЯБЛОЧКО!', 'С ПЕРВОГО РАЗА!', 'СЕРИЯ', 'ПОБЕДА!', 'В ТЕБЯ ПОПАЛИ!', 'АВТОГОЛ!', 'ЗМЕЙ СРЕЗАН!', 'ТУКАН УТАЩИЛ!', 'КОКОС', 'ЗЕЛЁНЫЙ КОКОС', 'АРБУЗ', 'ДЖЕКФРУТ', 'ИГРОК {n}', 'ПОБЕДА: {n}!', 'БРОСОК', 'НИЧЬЯ!', 'ПОБЕЖДЕНО', 'БРОСКОВ: {n}', 'ПРОШЛЫЙ'],
+  it: ['PAUSA', 'NUOVO RECORD!', 'ANGOLO', 'FORZA', 'VENTO', 'ROUND', '1 GIOCATORE', '2 GIOCATORI', 'TOCCA A TE', 'TOCCA A {n}', 'IN PIENO!', 'AL PRIMO COLPO!', 'SERIE', 'VITTORIA!', 'COLPITO!', 'AUTOGOL!', 'AQUILONE TAGLIATO!', 'L\'HA PRESO IL TUCANO!', 'COCCO', 'COCCO VERDE', 'ANGURIA', 'GIACA', 'GIOCATORE {n}', '{n} VINCE!', 'LANCIA', 'PAREGGIO!', 'BATTUTI', 'IN {n} LANCI', 'ULTIMO'],
+  ja: ['ポーズ', 'ハイスコア更新！', '角度', 'パワー', '風', 'ラウンド', '1人プレイ', '2人プレイ', 'あなたの番', '{n}の番', '直撃！', '一発命中！', '連勝', '勝利！', 'やられた！', '自爆！', 'タコ糸を切った！', 'オオハシが持っていった！', 'ココナッツ', '青ココナッツ', 'スイカ', 'ジャックフルーツ', 'プレイヤー{n}', '{n}の勝ち！', '投げる', '引き分け！', '撃破', '{n}投で', '前回'] };
+var lg = 'pt';
+try { var g0 = localStorage.getItem('acali_idioma'); if (g0 && TX[g0]) lg = g0; else { var p0 = String(navigator.language || 'pt').slice(0, 2).toLowerCase(); if (TX[p0]) lg = p0; } } catch (e) {}
+var T = TX[lg];
+function com(s, n) { return s.replace('{n}', n); }
+
+// sorteio com semente (mulberry32): tudo o que decide a partida passa por G.rnd; o que é só enfeite usa rv
+function mulberry(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+var rv = mulberry(20261208);
+function lim(v, a, b) { return v < a ? a : v > b ? b : v; }
+function ruido(a, b) { var h = Math.imul(a, 374761393) + Math.imul(b, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; }
+
+// paleta do cenário: o bitmap guarda o índice da cor (0 = vazio); índice + NB = a mesma cor chamuscada (borda de buraco)
+var CORES = { rocha: '#2a2438', asfalto: '#3b3a4a', calcada: '#8d8a94', terra: '#7a4a2c', terra2: '#633a22', pedra: '#6f6a78', grama: '#4fa33b', grama2: '#3a842f', lama: '#4a3a2e',
+  muroA: '#e2b25a', muroA2: '#b98a3e', muroB: '#d9798a', muroB2: '#b05a6c', muroC: '#7fb7d6', muroC2: '#5c90b0', muroD: '#8fd0b0', muroD2: '#66a98a', muroE: '#e8e2d0', muroE2: '#bdb6a2',
+  vidro: '#2c3e63', luz: '#ffd866', peitoril: '#f4efe2', laje: '#a9a6ae', laje2: '#7d7a86', telha: '#c8552e', telha2: '#9c3d22', caixa: '#3f7fd0', caixa2: '#2b5ca3', caixa3: '#8fc0f2', ferro: '#55525e',
+  tronco: '#6b4426', tronco2: '#4e2f1a', folha: '#3f9a3a', folha2: '#2c7a33', folha3: '#6cc04a', folha4: '#1f5c2c', fruta: '#f08a2a', flor: '#e84f8a',
+  casco: '#8a4b2a', casco2: '#5f3119', cascoV: '#c8452e', cascoA: '#2f6fb0', conves: '#d9b77a', cabine: '#f0ead8', cabine2: '#c9c1a8', toldo: '#3aa08a', porta: '#5a3a24', branco: '#f6f3ea' };
+var NOMES = Object.keys(CORES), NB = NOMES.length, PAL = [null], K = {};
+function escurece(h) { var n = parseInt(h.slice(1), 16), r = (n >> 16) * .42 + 10 | 0, g = (n >> 8 & 255) * .38 + 8 | 0, b = (n & 255) * .42 + 14 | 0; return '#' + ((1 << 24) | r << 16 | g << 8 | b).toString(16).slice(1); }
+NOMES.forEach(function (n, i) { K[n] = i + 1; PAL[i + 1] = CORES[n]; PAL[i + 1 + NB] = escurece(CORES[n]); });
+var CEU = [['#2f6fd0', '#4a8be0', '#6fa9ec', '#9cc8f4', '#c9e6fa'], ['#2e2360', '#6a3a8a', '#b8507f', '#ee8558', '#f8c46a'], ['#070820', '#0d1134', '#151b4a', '#202862', '#2f387c']];
+var LONGE = ['#86a9d6', '#7a4672', '#10153a'], NUVEM = ['#f4f9ff', '#ffd9c0', '#3a4488'], NUVEM2 = ['#d6e6f8', '#e8a898', '#2c356e'];
+var MUROS = ['muroA', 'muroB', 'muroC', 'muroD', 'muroE'], ROUPAS = ['#f6f3ea', '#ff4f9a', '#ffd23f', '#4be3d0', '#6f8cff', '#ff8a2a'];
+
+// frutas: raio do buraco, quanto sente o vento, quantas vezes quica, em quantos pedaços espalha (o tipo 4 é o pedaço de melancia)
+var TIPOS = [{ raio: 9, vento: 1, quiques: 0, cor: '#f4efe2' }, { raio: 7, vento: 1, quiques: 2, cor: '#a6de6a' }, { raio: 6, vento: 1.15, quiques: 0, espalha: 4, cor: '#e8364a' },
+  { raio: 14, vento: .25, quiques: 0, cor: '#dfe06a' }, { raio: 5, vento: 1, quiques: 0, cor: '#e8364a' }];
+
+// bichos: o mico-leão do jogador e os adversários (o: contorno, p: pelo, s: sombra do pelo, c: cara, e: olho, n: nariz, t: tufo, b: barriga, r: rabo, r2: anel do rabo)
+var BICHOS = [
+  { nome: 'MICO', o: '#3a1f10', p: '#f39a26', s: '#c96b12', c: '#5a3b2e', e: '#fff3c4', n: '#2a1a14', t: '#ffc04a', b: '#ffb648', r: '#e07f18' },
+  { nome: 'SAGUI', o: '#26222e', p: '#8a8794', s: '#5f5c6b', c: '#3b2f33', e: '#ffe9a8', n: '#1c1820', t: '#f4f1ea', b: '#a9a6b2', r: '#8a8794', r2: '#2e2b38' },
+  { nome: 'PREGO', o: '#22140a', p: '#6b4a2e', s: '#4a301c', c: '#e8c79a', e: '#1c1410', n: '#7a4f30', t: '#2a1a10', b: '#8a6440', r: '#4a301c' },
+  { nome: 'BUGIO', o: '#3a130a', p: '#b5482a', s: '#86301a', c: '#3a2420', e: '#ffd9a0', n: '#1a0f0c', t: '#d2603a', b: '#cf6a3a', r: '#86301a' },
+  { nome: 'MURIQUI', o: '#4a3a22', p: '#d9c08a', s: '#b09a64', c: '#4a3a36', e: '#ffffff', n: '#1e1614', t: '#ecdcae', b: '#ecdcae', r: '#b09a64' },
+  { nome: 'UACARI', o: '#5a5444', p: '#e8e2d0', s: '#bdb6a2', c: '#d9382e', e: '#2a0a08', n: '#8a1a14', t: '#e8e2d0', b: '#f6f1e4', r: '#bdb6a2' },
+  { nome: 'SAUIM', o: '#1e1612', p: '#7a5a3a', s: '#54391f', c: '#2a2226', e: '#ffe9a8', n: '#0e0a0c', t: '#f4f1ea', b: '#f4f1ea', r: '#c4763a' },
+  { nome: 'GUARIBA', o: '#0c0a12', p: '#3a3644', s: '#24202e', c: '#6a5458', e: '#ffcf6a', n: '#0a0810', t: '#4a4554', b: '#4a4554', r: '#24202e' }];
+var CORPO = [
+  '................', '.....oooooo.....', '...ooppppppoo...', '.ttoppppppppott.', '.ttpccccccccptt.', '..opceccccecpo..', '..opccccccccpo..', '...opccnnccpo...', '....oppccppo....',
+  '....opbbbbpo....', 'r...opbbbbpo....', 'r...opbbbbpo....', 'rr..opbbbbpo....', '.r..opbbbbpo....', '.rr.oppppppo....', '..rropp..ppo....', '...oppo..oppo...', '...oooo..oooo...'];
+
+var G = null, C = null, acumulado = 0, teclaP = false, semFixa = null, modo2 = false, cvT = null;
+try { var ms = /[?&]semente=(\d+)/.exec(location.search); if (ms) semFixa = +ms[1]; } catch (e) {}
+addEventListener('keydown', function (ev) { if (ev.code === 'KeyP' && !ev.repeat) teclaP = true; });
+
+// ---------- cenário ----------
+// tema 0 bairro (telhados, caixas d'água, antenas, varal), 1 mata (copas), 2 rio (barcos), 3 morro (casinhas e coqueiros)
+function geraCena(sem, L, tema) {
+  var r = mulberry(sem), M = new Uint8Array(L * ALT), base = ALT - 30, i, x, y, k;
+  var cena = { sem: sem, L: L, M: M, tema: tema, agua: 0, roupas: [], varais: [], pipa: null, x: [52, L - 52], y: [0, 0], hora: Math.floor(r() * 3), sujo: [0, L - 1], vento: 0, fundo: [], nuvens: [] };
+  function pt(x, y, c) { if (x >= 0 && x < L && y >= 0 && y < ALT) M[y * L + x] = c; }
+  function ret(x, y, w, h, c) { for (var b = y; b < y + h; b++) for (var a = x; a < x + w; a++) pt(a, b, c); }
+  function topo(x) { x = lim(x, 0, L - 1); for (var y = 0; y < ALT; y++) if (M[y * L + x]) return y; return ALT; }
+  function perto(lista, alvo) { var m = 0; for (var j = 1; j < lista.length; j++) if (Math.abs(lista[j].m - alvo) < Math.abs(lista[m].m - alvo)) m = j; return m; }
+  function aplaina(x0, cor) {   // um patamar de 15 pixels para o bicho ficar de pé
+    var t0 = topo(x0) + 1;
+    for (var x = x0 - 7; x <= x0 + 7; x++) { for (var y = 0; y < t0; y++) pt(x, y, 0); for (y = t0; y < t0 + 14 && y < ALT && !M[y * L + lim(x, 0, L - 1)]; y++) pt(x, y, cor); }
+  }
+  function antena(x, y) { ret(x, y - 16, 1, 16, K.ferro); ret(x - 4, y - 15, 9, 1, K.ferro); ret(x - 3, y - 12, 7, 1, K.ferro); ret(x - 2, y - 9, 5, 1, K.ferro); }
+  function caixaDagua(x, y) { ret(x + 1, y - 3, 1, 3, K.ferro); ret(x + 9, y - 3, 1, 3, K.ferro); ret(x, y - 12, 11, 9, K.caixa); ret(x + 8, y - 12, 3, 9, K.caixa2); ret(x + 1, y - 11, 2, 7, K.caixa3); ret(x - 1, y - 13, 13, 1, K.caixa2); }
+  function casa(x, fy, w, hh, cor, tel) {
+    ret(x, fy - hh, w, hh, K[cor]); ret(x + w - 2, fy - hh, 2, hh, K[cor + '2']); ret(x + 2, fy - 8, 4, 8, K.porta);
+    ret(x + w - 8, fy - hh + 3, 4, 4, r() < (cena.hora === 2 ? .7 : .2) ? K.luz : K.vidro);
+    ret(x - 1, fy - hh - 2, w + 2, 2, tel ? K.telha : K.laje); ret(x - 1, fy - hh - 1, w + 2, 1, tel ? K.telha2 : K.laje2);
+  }
+  ret(0, ALT - 5, L, 5, K.rocha);
+
+  if (tema === 0) {
+    ret(0, base, L, 25, K.asfalto); ret(0, base, L, 2, K.calcada); for (x = 6; x < L; x += 14) ret(x, base + 10, 6, 1, K.calcada);
+    var ps = []; x = -Math.floor(r() * 12);
+    while (x < L) { var w = 30 + Math.floor(r() * 24), h = 38 + Math.floor(r() * 112); ps.push({ x: x, w: w, h: h, m: x + w / 2, cor: MUROS[Math.floor(r() * 5)], tel: r() < .35, dec: r() }); x += w + (r() < .3 ? 2 + Math.floor(r() * 5) : 0); }
+    var s0 = perto(ps, 54), s1 = perto(ps, L - 54);
+    ps.forEach(function (p, n) {
+      var t = base - p.h, c1 = K[p.cor], c2 = K[p.cor + '2'], sp = n === s0 || n === s1, wx, wy, a;
+      ret(p.x, t, p.w, p.h, c1); ret(p.x + p.w - 3, t, 3, p.h, c2);
+      for (wy = t + 9; wy + 8 < base - 12; wy += 13) for (wx = p.x + 5; wx + 5 <= p.x + p.w - 5; wx += 10) { var ac = r() < (cena.hora === 2 ? .55 : .12); ret(wx, wy, 5, 7, ac ? K.luz : K.vidro); ret(wx - 1, wy + 7, 7, 1, K.peitoril); if (!ac) pt(wx + 1, wy + 1, K.caixa3); }
+      ret(p.x + (p.w >> 1) - 3, base - 9, 6, 9, K.porta);
+      if (p.tel && !sp) { a = Math.min(11, p.w >> 2); for (i = 0; i < p.w + 2; i++) { var hh = Math.min(a, Math.floor(Math.min(i, p.w + 1 - i) / 1.5) + 2); for (y = 0; y < hh; y++) pt(p.x - 1 + i, t - 1 - y, (i + y * 2) % 4 < 1 || y === hh - 1 ? K.telha2 : K.telha); } }
+      else { ret(p.x - 1, t - 3, p.w + 2, 3, K.laje); ret(p.x - 1, t - 1, p.w + 2, 1, K.laje2);
+        if (!sp) { if (p.dec < .4) caixaDagua(p.x + 4 + Math.floor(r() * (p.w - 19)), t - 3); else if (p.dec < .75) antena(p.x + 6 + Math.floor(r() * (p.w - 12)), t - 3); } }
+    });
+    for (i = 0; i + 2 < ps.length && cena.varais.length < 2; i++) {   // varal por cima de um prédio mais baixo
+      var pa = ps[i], pb = ps[i + 2], pm = ps[i + 1];
+      if (Math.min(pa.h, pb.h) - pm.h < 22 || r() > .75) continue;
+      var x1 = pa.x + pa.w - 3, y1 = base - pa.h - 3, x2 = pb.x + 2, y2 = base - pb.h - 3;
+      if (x1 < 4 || x2 > L - 4) continue;
+      ret(x1, y1 - 10, 1, 10, K.ferro); ret(x2, y2 - 10, 1, 10, K.ferro);
+      var v = { x1: x1, y1: y1 - 10, x2: x2, y2: y2 - 10, cai: 5 }, n = Math.max(1, Math.floor((x2 - x1) / 13)); cena.varais.push(v);
+      for (k = 0; k < n; k++) { var q = (k + 1) / (n + 1); cena.roupas.push({ x: Math.round(x1 + (x2 - x1) * q) - 3, y: Math.round(v.y1 + (v.y2 - v.y1) * q + v.cai * 4 * q * (1 - q)), w: 7, h: 9, cor: ROUPAS[Math.floor(r() * 6)], tp: Math.floor(r() * 3), viva: true }); }
+      i += 2;
+    }
+    cena.x = [lim(lim(Math.round(ps[s0].m), ps[s0].x + 8, ps[s0].x + ps[s0].w - 8), 36, 74), lim(lim(Math.round(ps[s1].m), ps[s1].x + 8, ps[s1].x + ps[s1].w - 8), L - 74, L - 36)];
+    var pp = ps[perto(ps, L / 2 + (r() - .5) * 60)]; if (pp !== ps[s0] && pp !== ps[s1]) cena.pipa = { ax: Math.round(pp.m), ay: base - pp.h - 4 };
+  } else if (tema === 1) {
+    var f1 = r() * 6, f2 = r() * 6, hs = [], arv = [];
+    for (x = 0; x < L; x++) { var g = base - 4 - Math.round(5 * Math.sin(x * .035 + f1) + 3 * Math.sin(x * .09 + f2)); hs[x] = g; for (y = g; y < ALT - 5; y++) pt(x, y, y < g + 3 ? ((x + y) % 5 ? K.grama : K.grama2) : (ruido(x, y) < .1 ? K.terra2 : K.terra)); }
+    x = 16 + Math.floor(r() * 10); while (x < L - 12) { arv.push({ m: x, alt: 34 + Math.floor(r() * 92) }); x += 30 + Math.floor(r() * 22); }
+    var a0 = perto(arv, 52), a1 = perto(arv, L - 52); arv[a0].m = lim(arv[a0].m, 36, 74); arv[a1].m = lim(arv[a1].m, L - 74, L - 36);
+    arv.forEach(function (a, n) {
+      var tx = a.m, sp = n === a0 || n === a1, alt = sp ? Math.max(50, a.alt) : a.alt, top = hs[tx] - alt, ds, j, d;
+      ret(tx - 2, top, 5, alt + 2, K.tronco); ret(tx + 1, top, 2, alt + 2, K.tronco2); pt(tx - 3, hs[tx] - 1, K.tronco); pt(tx + 3, hs[tx] - 1, K.tronco2);
+      for (y = top + 6; y < hs[tx] - 3; y += 7) pt(tx - 1, y, K.tronco2);
+      ds = [{ x: tx, y: top - 3, r: 14 + Math.floor(r() * 5) }];
+      for (j = 0; j < 3; j++) ds.push({ x: tx + (j === 1 ? 1 : -1) * (j === 2 ? 0 : 9 + Math.floor(r() * 6)), y: top + (j === 2 ? -12 : 2 + Math.floor(r() * 6)), r: 9 + Math.floor(r() * 5) });
+      ds.forEach(function (d) {
+        for (var yy = -d.r; yy <= d.r; yy++) for (var xx = -d.r; xx <= d.r; xx++) { if (xx * xx + yy * yy > d.r * d.r + 2) continue;
+          var v = ruido(d.x + xx, d.y + yy), lz = (-xx - yy * 1.4) / d.r;
+          pt(d.x + xx, d.y + yy, lz > .75 && v < .62 ? K.folha3 : lz < -.85 && v < .7 ? K.folha4 : v < .22 ? K.folha2 : v > .93 ? K.folha3 : K.folha); } });
+      for (j = 0; j < 4; j++) { d = ds[Math.floor(r() * ds.length)]; var fx = d.x + Math.floor((r() - .5) * d.r), fy = d.y + Math.floor((r() - .3) * d.r * .9); ret(fx, fy, 2, 2, n % 3 ? K.fruta : K.flor); }
+    });
+    for (i = 0; i < 5; i++) { x = 20 + Math.floor(r() * (L - 40)); for (y = -5; y <= 0; y++) for (k = -6; k <= 6; k++) if (k * k + y * y * 2 < 38) pt(x + k, hs[lim(x, 0, L - 1)] + y, ruido(x + k, y) < .3 ? K.folha2 : K.folha4); }
+    cena.x = [arv[a0].m, arv[a1].m]; aplaina(cena.x[0], K.folha); aplaina(cena.x[1], K.folha);
+  } else if (tema === 2) {
+    var ag = cena.agua = ALT - 36, bs = []; ret(0, ALT - 11, L, 6, K.lama);
+    x = 3 + Math.floor(r() * 6);
+    while (x < L - 36) { var bw = Math.min(40 + Math.floor(r() * 30), L - 3 - x); bs.push({ x: x, w: bw, m: x + bw / 2, an: 1 + Math.floor(r() * r() * 5.6), cor: ['casco', 'cascoV', 'cascoA'][Math.floor(r() * 3)], dec: r() }); x += bw + 5 + Math.floor(r() * 9); }
+    var b0 = perto(bs, 52), b1 = perto(bs, L - 52);
+    bs.forEach(function (b, n) {
+      var sp = n === b0 || n === b1, j, a, top, cx0 = b.x + 5, cw = b.w - 10, wx;
+      for (j = 0; j < 16; j++) { var rec = j < 3 ? 0 : Math.floor((j - 2) * .85); ret(b.x + rec, ag - 9 + j, b.w - rec * 2, 1, j < 2 ? K.branco : j > 10 ? K.casco2 : K[b.cor]); }
+      ret(b.x, ag - 10, b.w, 1, K.conves);
+      for (a = 0; a < b.an; a++) { top = ag - 10 - (a + 1) * 17; var ex = cx0 + a * 2, ew = cw - a * 4;
+        ret(ex, top + 2, ew, 15, K.cabine); ret(ex + ew - 2, top + 2, 2, 15, K.cabine2); ret(ex - 2, top, ew + 4, 2, a === b.an - 1 ? K.toldo : K.conves);
+        for (wx = ex + 3; wx + 4 <= ex + ew - 3; wx += 8) { ret(wx, top + 6, 4, 5, r() < (cena.hora === 2 ? .6 : .1) ? K.luz : K.vidro); }
+        ret(ex, top + 14, ew, 1, K.cascoV); }
+      top = ag - 10 - b.an * 17;
+      if (!sp) { if (b.dec < .4) { ret(b.x + (b.w >> 1) - 2, top - 10, 5, 10, K.cascoV); ret(b.x + (b.w >> 1) - 3, top - 11, 7, 2, K.rocha); }
+        else if (b.dec < .8) { var mx = b.x + 9 + Math.floor(r() * (b.w - 18)); ret(mx, top - 22, 1, 22, K.tronco2); ret(mx + 1, top - 21, 7, 4, K.flor); ret(mx + 1, top - 19, 5, 1, K.branco); } }
+    });
+    cena.x = [lim(lim(Math.round(bs[b0].m), 36, 74), bs[b0].x + 6, bs[b0].x + bs[b0].w - 6), lim(lim(Math.round(bs[b1].m), L - 74, L - 36), bs[b1].x + 6, bs[b1].x + bs[b1].w - 6)];
+  } else {
+    var nm = 2 + Math.floor(r() * 2), ms2 = [], hm = [], f3 = r() * 6, casas = [];
+    for (i = 0; i < nm; i++) ms2.push({ c: L * (i + .5) / nm + (r() - .5) * 46, a: 42 + r() * 88, s: 36 + r() * 30 });
+    for (x = 0; x < L; x++) { var hx = 20 + 4 * Math.sin(x * .11 + f3); for (i = 0; i < nm; i++) { var dd = (x - ms2[i].c) / ms2[i].s; hx += ms2[i].a * Math.exp(-dd * dd); }
+      hm[x] = Math.round(base + 6 - hx); for (y = hm[x]; y < ALT - 5; y++) pt(x, y, y < hm[x] + 3 ? ((x + y) % 5 ? K.grama : K.grama2) : ((y + Math.floor(5 * Math.sin(x * .05))) % 19 < 2 ? K.terra2 : ruido(x, y) < .025 ? K.pedra : K.terra)); }
+    cena.x = [lim(52 + Math.floor((r() - .5) * 24), 14, L - 14), lim(L - 52 + Math.floor((r() - .5) * 24), 14, L - 14)];
+    for (i = 0; i < 9; i++) { var cw2 = 16 + Math.floor(r() * 8), ch = 12 + Math.floor(r() * 6), cx2 = 8 + Math.floor(r() * (L - 16 - cw2)), livre = Math.abs(cx2 + cw2 / 2 - cena.x[0]) > 24 && Math.abs(cx2 + cw2 / 2 - cena.x[1]) > 24, cor2 = MUROS[Math.floor(r() * 5)], tl = r() < .6;
+      casas.forEach(function (o) { if (cx2 < o.x + o.w + 3 && o.x < cx2 + cw2 + 3) livre = false; });
+      if (!livre) continue; var fy2 = Math.round((hm[cx2] + hm[cx2 + cw2 - 1]) / 2);
+      for (x = cx2; x < cx2 + cw2; x++) for (y = fy2; y < hm[x]; y++) pt(x, y, K.pedra);
+      casa(cx2, fy2, cw2, ch, cor2, tl); casas.push({ x: cx2, w: cw2, y: fy2 - ch - 2 }); }
+    for (i = 0; i < 4; i++) { x = 10 + Math.floor(r() * (L - 20)); if (Math.abs(x - cena.x[0]) < 20 || Math.abs(x - cena.x[1]) < 20) continue;
+      var len = 22 + Math.floor(r() * 14), inc = r() < .5 ? -1 : 1, tx2 = x, ty2 = topo(x);
+      for (k = 0; k < len; k++) { tx2 = x + Math.round(inc * 6 * k * k / (len * len)); pt(tx2, ty2 - k, k % 4 ? K.tronco : K.tronco2); pt(tx2 + 1, ty2 - k, K.tronco2); }
+      ty2 -= len; [[-1, -.5], [-1, .15], [1, -.5], [1, .15], [0, -1]].forEach(function (d) { for (var j = 1; j < 10; j++) { var qx = tx2 + Math.round(d[0] * j * (d[0] ? 1 : 0)), qy = ty2 + Math.round(d[1] * j + j * j * .05) - (d[0] ? 0 : 0); if (!d[0]) { qx = tx2 + (j % 2); qy = ty2 - Math.min(j, 5); } pt(qx, qy, j % 3 ? K.folha : K.folha3); pt(qx, qy + 1, K.folha2); } });
+      ret(tx2 - 1, ty2 + 1, 2, 2, K.tronco2); ret(tx2 + 2, ty2 + 2, 2, 2, K.tronco2); }
+    aplaina(cena.x[0], K.grama); aplaina(cena.x[1], K.grama);
+    if (casas.length) { var cp = casas[Math.floor(r() * casas.length)]; cena.pipa = { ax: cp.x + (cp.w >> 1), ay: cp.y }; }
+  }
+  cena.y = [topo(cena.x[0]), topo(cena.x[1])];
+  if (cena.pipa) { cena.pipa.x = cena.pipa.ax; cena.pipa.y = cena.pipa.ay - 60; cena.pipa.viva = true; cena.pipa.vy = 0; }
+  // enfeite: silhueta ao longe e nuvens (sorteio à parte)
+  var rf = mulberry(sem ^ 0x5bd1e995), f = cena.fundo; i = 0;
+  if (tema === 0) while (i < 256) { var fw = 7 + Math.floor(rf() * 14), fh = 14 + Math.floor(rf() * 52); while (fw-- > 0 && i < 256) f[i++] = fh; }
+  else for (; i < 256; i++) f[i] = tema === 1 ? 26 + Math.round(10 * Math.abs(Math.sin(i * PI / 16)) + 8 * Math.abs(Math.sin(i * PI / 6.4 + 1)) + 12 * Math.sin(i * PI / 64))
+    : tema === 2 ? 9 + Math.round(4 * Math.abs(Math.sin(i * PI / 8)) + 5 * Math.pow(Math.sin(i * PI / 128), 2))
+    : 26 + Math.round(40 * Math.pow(Math.sin(i * PI / 128 + .4), 2) + 24 * Math.abs(Math.sin(i * PI / 64 + .8)) + 3 * Math.sin(i * PI / 8));
+  for (i = 0; i < 5; i++) cena.nuvens.push({ x: rf() * 400, y: 8 + rf() * 90, w: 26 + Math.floor(rf() * 22) });
+  return cena;
+}
+function solido(x, y) { if (y >= ALT) return true; if (x < 0 || x >= C.L || y < 0) return false; return C.M[y * C.L + x] !== 0; }
+function cratera(cx, cy, r) {
+  var L = C.L, M = C.M, x, y, d2, i, r2 = r * r + 1, R2 = (r + 2) * (r + 2) + 1, n = 0;
+  for (y = cy - r - 2; y <= cy + r + 2; y++) { if (y < 0 || y >= ALT - 5) continue;
+    for (x = cx - r - 2; x <= cx + r + 2; x++) { if (x < 0 || x >= L) continue; i = y * L + x; if (!M[i]) continue; d2 = (x - cx) * (x - cx) + (y - cy) * (y - cy);
+      if (d2 <= r2) { if ((n++ & 7) === 0) po(x, y, PAL[M[i]], 1, 90); M[i] = 0; } else if (d2 <= R2 && M[i] <= NB) M[i] += NB; } }
+  var a = Math.max(0, cx - r - 2), b = Math.min(L - 1, cx + r + 2); if (a <= b) C.sujo = C.sujo ? [Math.min(C.sujo[0], a), Math.max(C.sujo[1], b)] : [a, b];
+}
+
+// ---------- partida ----------
+function novoBicho(k, esp, ia, nome) { return { k: k, esp: esp, pal: BICHOS[esp], nome: nome, ia: ia, nv: 1, x: 0, y: 0, lado: k ? -1 : 1, vy: 0, caindo: false, ang: 45, forca: 60, pose: 'parado', tPose: 0, fase: k * 5, arremessos: 0, ult: null, eA: 0, eF: 0, pref: 50, alvoA: 45, alvoF: 60 }; }
+function novoJogo(A, semente, op) {
+  op = op || {};
+  var rec = 0; try { rec = +localStorage.getItem('acali_rec_arremesso') || 0; } catch (e) {}
+  G = { semente: semente >>> 0, rnd: mulberry(semente >>> 0), t: 0, dois: !!op.dois, auto0: op.auto0 || 0, nivel: op.nivel || 1, rodada: 0, seq: 0, vencidos: 0, fase: '', tf: 0, vez: 0, turnos: 0, tipo: 0,
+    b: [null, null], vidas: [3, op.dois ? 3 : 1], projs: [], parts: [], flut: [], vit: [], cam: { x: 0, y: 0 }, tremor: 0, lento: 0, direto: false, pausa: false, fim: false, recAntes: rec, temaAnt: -1, tucano: null, res: null,
+    seg: { esq: 0, dir: 0, cima: 0, baixo: 0 },
+    n: { rodadas: 0, vitorias: 0, derrotas: 0, empates: 0, arremessos: 0, diretos: 0, contra: 0, tucano: 0, pipas: 0, roupas: 0, quiques: 0, espalha: 0, tempo: 0, fora: 0, agua: 0, semTiro: 0, limite: 0, refeitas: 0, lentos: 0, quedas: 0, turnosMax: 0, temas: {}, tipos: {}, erroIA: [0, 0, 0, 0, 0, 0], tirosIA: [0, 0, 0, 0, 0, 0] } };
+  G.b[0] = novoBicho(0, 0, !!G.auto0, G.dois ? com(T[22], 1) : 'MICO'); G.b[0].nv = G.auto0 || 1;
+  A.pontos = 0; A.vidas = G.dois ? 0 : 3;
+  novaRodada(A);
+}
+function novaRodada(A) {
+  var r = G.rnd, tent, k, ok = false, b, larg = G.dois ? 416 : (384 + Math.min(96, (G.nivel - 1) * 12)), vmax = G.dois ? 7 : Math.min(10, 3 + G.nivel * .8), tema;
+  G.rodada++; G.n.rodadas++; G.turnos = 0; G.projs = []; G.vit = []; G.res = null; G.lento = 0; G.tucano = null;
+  do { tema = Math.floor(r() * 4); } while (tema === G.temaAnt); G.temaAnt = tema; G.n.temas[tema] = 1;
+  var esp = 1 + (G.nivel - 1) % (BICHOS.length - 1);
+  G.b[1] = novoBicho(1, G.dois ? 1 : esp, !G.dois, G.dois ? com(T[22], 2) : BICHOS[esp].nome); G.b[1].nv = G.nivel;
+  for (tent = 0; tent < 8 && !ok; tent++) {
+    C = geraCena(Math.floor(r() * 4294967296), larg, tema);
+    for (k = 0; k < 2; k++) { b = G.b[k]; b.x = C.x[k]; b.y = C.y[k]; b.vy = 0; b.caindo = false; }
+    for (k = 0; k < 4 && !ok; k++) { C.vento = k === 3 ? 0 : Math.round((r() * 2 - 1) * vmax); ok = achaTiro(0, 0, 50).acerta && achaTiro(1, 0, 50).acerta; }
+    if (!ok) G.n.refeitas++;
+  }
+  if (!ok) G.n.semTiro++;
+  for (k = 0; k < 2; k++) { b = G.b[k]; b.ang = 45; b.forca = 60; b.pose = 'parado'; b.tPose = 0; b.arremessos = 0; b.ult = null;
+    var E = Math.max(4, 17 - 1.5 * (b.nv - 1)); b.eF = (r() < .5 ? -1 : 1) * E * (.6 + .4 * r()); b.eA = (r() < .5 ? -1 : 1) * E * .4 * (.5 + .5 * r()); b.pref = 38 + r() * 34; }
+  G.vez = G.dois ? (G.rodada + 1) % 2 : 0; G.fase = 'entra'; G.tf = 0; G.cam = foco(1 - G.vez);
+}
+function apoiado(b) { if (C.agua && b.y >= C.agua + 7) return true; return solido(b.x - 3, b.y) || solido(b.x, b.y) || solido(b.x + 3, b.y); }
+function distCaixa(px, py, b) { var dx = Math.max(Math.abs(px - b.x) - 6, 0), dy = Math.max(Math.abs(py - (b.y - 9.5)) - 8.5, 0); return Math.sqrt(dx * dx + dy * dy); }
+function novoProj(k, ang, f, tipo) { var b = G.b[k], a = ang * PI / 180, v = V0 + f * KV; return { x: b.x + b.lado * 5, y: b.y - 21, vx: Math.cos(a) * v * b.lado, vy: -Math.sin(a) * v, tipo: tipo, t: 0, dono: k, quiques: TIPOS[tipo].quiques, rm: 0, pedaco: false, principal: true }; }
+
+// um passo (1/60 s) da fruta. Devolve null enquanto voa, ou o que aconteceu. No ensaio (mira da máquina, câmera lenta) nada do mundo muda.
+function passoProj(p, ens) {
+  var tp = TIPOS[p.tipo];
+  p.vx += C.vento * KVENTO * tp.vento * PASSO; p.vy += GRAV * PASSO;
+  var dx = p.vx * PASSO, dy = p.vy * PASSO, n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)))), i, x, y, xi, yi, k, b, j, ro;
+  dx /= n; dy /= n;
+  for (i = 0; i < n; i++) {
+    x = p.x + dx; y = p.y + dy; xi = Math.floor(x); yi = Math.floor(y);
+    for (k = 0; k < 2; k++) { b = G.b[k]; if ((k !== p.dono || p.t >= PROT) && Math.abs(x - b.x) <= 6.5 && y >= b.y - 18 && y <= b.y - 1) { p.x = x; p.y = y; return { q: 'direto', alvo: k, x: x, y: y }; } }
+    if ((p.t >= 4 || p.pedaco) && solido(xi, yi)) {
+      if (p.quiques > 0) {   // quica: espelha a velocidade na inclinação do terreno em volta
+        var nx = 0, ny = 0, a, c, m, pe;
+        for (a = -3; a <= 3; a++) for (c = -3; c <= 3; c++) if (solido(xi + a, yi + c)) { nx -= a; ny -= c; }
+        m = Math.sqrt(nx * nx + ny * ny); if (m < .01) { nx = 0; ny = -1; } else { nx /= m; ny /= m; }
+        pe = p.vx * nx + p.vy * ny; if (pe < 0) { p.vx -= 2 * pe * nx; p.vy -= 2 * pe * ny; }
+        p.vx *= .62; p.vy *= .62; p.quiques--;
+        if (p.vx * p.vx + p.vy * p.vy > 900 && !solido(Math.floor(p.x), Math.floor(p.y))) { if (!ens) { G.n.quiques++; po(x, y, '#f4efe2', 4, 60); } break; }
+      }
+      return { q: 'terreno', x: x, y: y };
+    }
+    if (C.agua && y >= C.agua + 3) { p.x = x; p.y = y; return { q: 'agua', x: x, y: y }; }
+    for (j = 0; j < C.roupas.length; j++) { ro = C.roupas[j]; if (ro.viva && !(p.rm >> j & 1) && x >= ro.x && x <= ro.x + ro.w && y >= ro.y && y <= ro.y + ro.h) {   // a roupa no varal freia a fruta
+      p.rm |= 1 << j; p.vx *= .3; if (p.vy < 0) p.vy *= .3; dx *= .3; dy *= .3;
+      if (!ens) { ro.viva = false; G.n.roupas++; G.parts.push({ x: ro.x, y: ro.y, vx: p.vx * .5, vy: -30, cor: ro.cor, t: 90, w: ro.w, h: ro.h }); } } }
+    p.x = x; p.y = y;
+  }
+  p.t++;
+  if (p.x < -90 || p.x > C.L + 90) return { q: 'fora', x: p.x, y: p.y };
+  if (p.t > T_MAX) return { q: 'tempo', x: p.x, y: p.y };
+  return null;
+}
+function vitimas(p, res) {   // quem a fruta pega: quem levou em cheio e quem está colado no estouro
+  var v = [], r = TIPOS[p.tipo].raio, k;
+  if (res.q === 'direto') v.push(res.alvo);
+  if (res.q === 'direto' || res.q === 'terreno') for (k = 0; k < 2; k++) if (v.indexOf(k) < 0 && (k !== p.dono || p.t >= PROT) && distCaixa(res.x, res.y, G.b[k]) <= r + 2) v.push(k);
+  return v;
+}
+function ensaia(k, ang, f, tipo) {
+  var p = novoProj(k, ang, f, tipo), res = null, i, alvo = G.b[1 - k], o = { d: 1e4, acerta: false, direto: false, x: 0, y: 0 }, v;
+  for (i = 0; i < T_MAX + 3 && !res; i++) res = passoProj(p, true);
+  if (!res) return o;
+  o.x = res.x; o.y = res.y;
+  if (res.q === 'direto') { if (res.alvo === 1 - k) { o.d = 0; o.acerta = o.direto = true; } else o.d = 2000; return o; }
+  if (res.q === 'terreno') { v = vitimas(p, res); o.d = distCaixa(res.x, res.y, alvo); if (v.indexOf(k) >= 0) o.d += 2000; else if (v.indexOf(1 - k) >= 0) o.acerta = true; return o; }
+  o.d = 300 + Math.abs(res.x - alvo.x); return o;
+}
+// procura, por ensaio, o melhor arremesso de k com a fruta dada (o que acerta, de preferência em cheio e perto do ângulo de costume)
+function achaTiro(k, tipo, pref) {
+  var top = [], ang, f, o, c, i, m, da, df, a2, f2;
+  function custo(o, ang) { return (o.acerta ? (o.direto ? 0 : 4 + o.d * .5) : 1000 + o.d) + Math.abs(ang - pref) * .15; }
+  function guarda(ang, f, o) { c = custo(o, ang); if (top.length < 3 || c < top[top.length - 1].c) { top.push({ ang: ang, f: f, c: c, acerta: o.acerta, direto: o.direto, d: o.d }); top.sort(function (a, b) { return a.c - b.c; }); if (top.length > 3) top.pop(); } }
+  for (ang = 18; ang <= 84; ang += 3) for (f = 13; f <= 100; f += 3) guarda(ang, f, ensaia(k, ang, f, tipo));
+  m = top.slice();
+  for (i = 0; i < m.length; i++) for (da = -2; da <= 2; da++) for (df = -2; df <= 2; df++) { if (!da && !df) continue; a2 = m[i].ang + da; f2 = m[i].f + df; if (a2 < 5 || a2 > 90 || f2 < 5 || f2 > 100) continue; guarda(a2, f2, ensaia(k, a2, f2, tipo)); }
+  return top[0];
+}
+
+function foco(k) {   // enquadra quem mira e, se couber, o outro
+  var b = G.b[k], o = G.b[1 - k], x = (b.x + o.x) / 2 - W / 2, y = (b.y + o.y) / 2 - VH / 2 - 26;
+  return limCam(lim(x, b.x - W + 22, b.x - 22), lim(y, b.y - VH + 26, b.y - 86));
+}
+function limCam(x, y) { return { x: lim(x, 0, C.L - W), y: lim(y, -280, ALT - VH) }; }
+function camera() {
+  var al = null, v = .09, p, k;
+  if (G.fase === 'voo' && G.projs.length) { p = G.projs[0]; al = limCam(lim(G.cam.x, p.x - W + 96, p.x - 96), lim(G.cam.y, p.y - VH + 58, p.y - 46)); v = .32; }
+  else if (G.fase === 'entra') al = foco(G.tf < 45 ? 1 - G.vez : G.vez);
+  else if (G.fase === 'acerto' || G.fase === 'assenta') { if (G.vit.length) { k = G.b[G.vit[0]]; al = limCam(k.x - W / 2, k.y - VH * .62); } }
+  else al = foco(G.vez);
+  if (al) { G.cam.x += (al.x - G.cam.x) * v; G.cam.y += (al.y - G.cam.y) * v; }
+}
+function po(x, y, cor, n, vel) { for (var i = 0; i < n && G.parts.length < 170; i++) { var a = rv() * PI * 2, v = vel * (.3 + rv() * .7); G.parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - vel * .5, cor: cor, t: 26 + rv() * 30 | 0 }); } }
+function avisa(txt, x, y, cor) { if (G.flut.length > 7) G.flut.shift(); G.flut.push({ txt: txt, x: x, y: y, t: 85, cor: cor || '#fff' }); }
+
+function comecaVez(A, k) {
+  var b = G.b[k], r = G.rnd, q, sol;
+  G.turnos++; G.n.turnosMax = Math.max(G.n.turnosMax, G.turnos);
+  if (G.turnos > MAX_TURNOS) { G.n.limite++; G.n.empates++; G.res = { ganhador: -1, linhas: [{ txt: T[25], cor: '#ffd23f' }] }; G.fase = 'acerto'; G.tf = 0; return; }
+  G.vez = k; G.tf = 0; q = r();
+  G.tipo = G.rodada === 1 && G.turnos <= 2 ? 0 : q < .52 ? 0 : q < .68 ? 1 : q < .84 ? 2 : 3; G.n.tipos[G.tipo] = 1;
+  b.pose = 'prepara'; b.tPose = 0; G.b[1 - k].pose = 'parado';
+  if (!G.tucano && G.rodada > 1 && r() < .3) { var esq = r() < .5; G.tucano = { x: esq ? -24 : C.L + 24, y: Math.min(G.b[0].y, G.b[1].y) - 48 - r() * 70, vx: (esq ? 1 : -1) * (36 + r() * 22), leva: -1 }; }
+  if (b.ia) { sol = achaTiro(k, G.tipo, b.pref); b.pref = sol.ang; b.alvoA = lim(Math.round(sol.ang + b.eA), 5, 90); b.alvoF = lim(Math.round(sol.f + b.eF), 5, 100); G.fase = 'pensa'; }
+  else G.fase = 'mira';
+}
+function arremessa(k) {
+  var b = G.b[k], r = G.rnd, cv, j;
+  G.projs = [novoProj(k, b.ang, b.forca, G.tipo)]; b.pose = 'arremessa'; b.tPose = 0; b.arremessos++; G.n.arremessos++;
+  b.ult = { ang: b.ang, forca: b.forca, trilha: [], fx: null, fy: null }; G.fase = 'voo'; G.tf = 0; G.vit = []; G.lento = 0; G.direto = false;
+  if (b.ia) { cv = Math.max(.3, .64 - .03 * b.nv); j = Math.max(.35, 1.3 - .1 * b.nv); b.eF = b.eF * cv + (r() * 2 - 1) * j; b.eA = b.eA * cv + (r() * 2 - 1) * j * .5; }   // a máquina corrige a mira
+}
+function estoura(A, p, res) {
+  var tp = TIPOS[p.tipo], i = G.projs.indexOf(p), v, k, b = G.b[p.dono], alvo = G.b[1 - p.dono];
+  if (i >= 0) G.projs.splice(i, 1);
+  if (p.principal) { b.ult.fx = res.x; b.ult.fy = res.y; }
+  if (res.q === 'agua') { G.n.agua++; po(res.x, res.y, '#bfe6ff', 12, 110); }
+  else if (res.q === 'fora') G.n.fora++; else if (res.q === 'tempo') G.n.tempo++;
+  else if (res.q === 'tucano') { G.n.tucano++; avisa(T[17], res.x, res.y - 14, '#ffd23f'); }
+  else {
+    v = vitimas(p, res); cratera(Math.floor(res.x), Math.floor(res.y), tp.raio); po(res.x, res.y, tp.cor, p.pedaco ? 5 : 14, 120); G.tremor = Math.max(G.tremor, p.pedaco ? 4 : tp.raio);
+    for (i = 0; i < v.length; i++) { k = v[i]; if (G.vit.indexOf(k) < 0) { G.vit.push(k); if (res.q === 'direto' && res.alvo === k && k !== p.dono && p.principal) G.direto = true; G.b[k].pose = 'leva'; G.b[k].tPose = 0; po(G.b[k].x, G.b[k].y - 10, '#ffd23f', 10, 100); } }
+    if (tp.espalha && !p.pedaco) { G.n.espalha++; [-155, -118, -62, -25].forEach(function (g) { var a = g * PI / 180; G.projs.push({ x: res.x, y: res.y - 3, vx: Math.cos(a) * 78, vy: Math.sin(a) * 78, tipo: 4, t: 0, dono: p.dono, quiques: 0, rm: p.rm, pedaco: true, principal: false }); }); }
+  }
+  if (p.principal && b.ia && res.q !== 'tucano') { i = Math.min(b.arremessos, 6) - 1; G.n.tirosIA[i]++; G.n.erroIA[i] += G.vit.indexOf(1 - p.dono) >= 0 ? 0 : res.q === 'terreno' || res.q === 'direto' || res.q === 'agua' ? Math.min(300, distCaixa(res.x, res.y, alvo)) : 300; }   // para o teste: por quanto a máquina errou
+}
+function resolve(A) {
+  var at = G.vez, pegouAlvo = G.vit.indexOf(1 - at) >= 0, pegouEu = G.vit.indexOf(at) >= 0, g = pegouAlvo && pegouEu ? -1 : pegouAlvo ? at : 1 - at, L = [], n, bn, pts;
+  if (g < 0) { G.n.empates++; L.push({ txt: T[25], cor: '#ffd23f' }); }
+  else {
+    if (!pegouAlvo) G.n.contra++;
+    G.b[g].pose = 'comemora'; G.b[g].tPose = 0;
+    if (G.dois) { G.vidas[1 - g]--; if (!pegouAlvo) L.push({ txt: T[15], cor: '#ff4f9a' }); if (G.direto) L.push({ txt: T[10], cor: '#4be3d0' }); L.push({ txt: com(T[23], G.b[g].nome), cor: '#ffd23f' }); G.n.vitorias++; }
+    else if (g === 0) {
+      G.n.vitorias++; G.seq++; G.vencidos++; pts = 300 + 50 * G.nivel; L.push({ txt: (pegouAlvo ? T[13] : T[15]) + ' +' + pts, cor: '#ffd23f' });
+      if (pegouAlvo) { n = G.b[0].arremessos; bn = n === 1 ? 500 : n === 2 ? 300 : n === 3 ? 150 : n === 4 ? 50 : 0; if (bn) { L.push({ txt: (n === 1 ? T[11] : com(T[27], n)) + ' +' + bn, cor: '#4be3d0' }); pts += bn; }
+        if (G.direto) { G.n.diretos++; L.push({ txt: T[10] + ' +200', cor: '#ff8a2a' }); pts += 200; } }
+      if (G.seq > 1) { bn = Math.min(1000, 100 * (G.seq - 1)); L.push({ txt: T[12] + ' x' + G.seq + ' +' + bn, cor: '#ff4f9a' }); pts += bn; }
+      A.pontos += pts; G.nivel++;
+    } else { G.n.derrotas++; G.seq = 0; G.vidas[0]--; A.vidas = G.vidas[0]; L.push({ txt: pegouAlvo ? T[14] : T[15], cor: '#ff4f9a' }); }
+  }
+  G.res = { ganhador: g, linhas: L }; G.fase = 'acerto'; G.tf = 0;
+}
+function vezes(n) { return n === 1 || (n > 14 && (n < 45 ? (n - 14) % 5 === 0 : n < 90 ? (n & 1) === 0 : true)) ? 1 : 0; }
+function tique(A, tec, a) {
+  var b, k, i, p, res, n, o, S = G.seg;
+  G.t++;
+  if (G.lento && G.fase === 'voo' && G.t % 4) { camera(); return; }
+  for (k = 0; k < 2; k++) { b = G.b[k]; b.tPose++;
+    if (!apoiado(b)) { b.vy = Math.min(b.vy + .3, 5); n = Math.ceil(b.vy); while (n-- > 0 && !apoiado(b)) b.y++; if (!b.caindo) { b.caindo = true; G.n.quedas++; } }
+    else { if (b.caindo && b.vy > 2) po(b.x, b.y, C.agua && b.y >= C.agua ? '#bfe6ff' : '#d9c8a8', 6, 60); b.vy = 0; b.caindo = false; }
+    if (b.pose === 'arremessa' && b.tPose > 16) b.pose = 'parado'; }
+  if ((o = G.tucano)) { o.x += o.vx * PASSO; if (o.leva >= 0) o.y -= .5; if (o.x < -40 || o.x > C.L + 40 || o.y < -330) G.tucano = null; }
+  if ((o = C.pipa)) { if (o.viva) { var av = Math.abs(C.vento), sg = C.vento < 0 ? -1 : 1; o.x += (o.ax + (av ? sg * (20 + av * 3.5) : 0) + Math.sin(G.t * .031) * 5 - o.x) * .05; o.y += (o.ay - 64 + av * 2 + Math.cos(G.t * .043) * 4 - o.y) * .05; }
+    else if (o.y < ALT) { o.vy = Math.min(o.vy + .03, 1.2); o.y += o.vy; o.x += C.vento * .08 + Math.sin(G.t * .1) * .6; } }
+  for (i = G.parts.length - 1; i >= 0; i--) { p = G.parts[i]; p.vy += (p.w ? 120 : 320) * PASSO; p.x += p.vx * PASSO; p.y += p.vy * PASSO; if (p.w) p.vx += C.vento * .4; if (--p.t <= 0) G.parts.splice(i, 1); }
+  for (i = G.flut.length - 1; i >= 0; i--) { p = G.flut[i]; p.y -= .25; if (--p.t <= 0) G.flut.splice(i, 1); }
+  if (G.tremor > 0) G.tremor--;
+  G.tf++;
+  if (G.fase === 'entra') { if (G.tf > 95 || (G.tf > 30 && a)) comecaVez(A, G.vez); }
+  else if (G.fase === 'mira') {
+    b = G.b[G.vez];
+    S.esq = tec.esq ? S.esq + 1 : 0; S.dir = tec.dir ? S.dir + 1 : 0; S.cima = tec.cima ? S.cima + 1 : 0; S.baixo = tec.baixo ? S.baixo + 1 : 0;
+    b.ang = lim(b.ang + (vezes(S.esq) - vezes(S.dir)) * b.lado, 5, 90); b.forca = lim(b.forca + vezes(S.cima) - vezes(S.baixo), 5, 100);
+    if (a && G.tf > 10) arremessa(G.vez);
+  } else if (G.fase === 'pensa') {
+    b = G.b[G.vez];
+    if (G.tf > 20) { if (G.tf % 2 === 0 && b.ang !== b.alvoA) b.ang += b.ang < b.alvoA ? 1 : -1; if (b.forca !== b.alvoF) b.forca += b.forca < b.alvoF ? 1 : -1; }
+    if (G.tf > 48 && b.ang === b.alvoA && b.forca === b.alvoF) arremessa(G.vez);
+  } else if (G.fase === 'voo') {
+    var lista = G.projs.slice();
+    for (i = 0; i < lista.length; i++) { p = lista[i]; res = passoProj(p, false);
+      if (p.principal && p.t % 3 === 0 && G.b[p.dono].ult.trilha.length < 240) G.b[p.dono].ult.trilha.push(Math.round(p.x), Math.round(p.y));
+      if (!res && (o = G.tucano) && o.leva < 0 && p.principal && Math.abs(p.x - o.x) < 10 && Math.abs(p.y - o.y) < 8) { o.leva = p.tipo; o.vx *= 2.2; res = { q: 'tucano', x: p.x, y: p.y }; }
+      if ((o = C.pipa) && o.viva && Math.abs(p.x - o.x) < 7 && Math.abs(p.y - o.y) < 8) { o.viva = false; o.vy = -.6; G.n.pipas++; if (!G.dois && p.dono === 0) { A.pontos += 200; avisa(T[16] + ' +200', o.x, o.y - 10, '#4be3d0'); } else avisa(T[16], o.x, o.y - 10, '#4be3d0'); }
+      if (res) estoura(A, p, res);
+      else if (!G.lento && p.t > 12) {   // vai acertar alguém no próximo terço de segundo? câmera lenta
+        var q = { x: p.x, y: p.y, vx: p.vx, vy: p.vy, tipo: p.tipo, t: p.t, dono: p.dono, quiques: p.quiques, rm: p.rm, pedaco: p.pedaco }, rq = null;
+        for (k = 0; k < 20 && !rq; k++) rq = passoProj(q, true);
+        if (rq && vitimas(q, rq).length) { G.lento = 1; G.n.lentos++; }
+      } }
+    if (!G.projs.length) { G.fase = 'assenta'; G.tf = 0; G.lento = 0; }
+  } else if (G.fase === 'assenta') {
+    if (G.tf > 34 && !G.b[0].caindo && !G.b[1].caindo) { if (G.vit.length) resolve(A); else comecaVez(A, 1 - G.vez); }
+  } else if (G.fase === 'acerto') {
+    if (G.tf > 175 || (G.tf > 55 && a)) {
+      if (G.dois ? (G.vidas[0] <= 0 || G.vidas[1] <= 0) : G.vidas[0] <= 0) { G.fim = true; G.fase = 'fim'; A.fim(); }
+      else novaRodada(A);
+    }
+  }
+  camera();
+}
+
+// ---------- desenho ----------
+function disco(c, x, y, r, cor) { c.fillStyle = cor; for (var d = -r; d <= r; d++) { var w = Math.floor(Math.sqrt((r + .4) * (r + .4) - d * d)); c.fillRect(x - w, y + d, w * 2 + 1, 1); } }
+function desenhaFruta(c, tipo, x, y, g) {
+  g &= 3;
+  if (tipo === 0) { disco(c, x, y, 3, '#3a2210'); disco(c, x, y, 2, '#8a5a2e'); c.fillStyle = '#b98852'; c.fillRect(x - 1, y - 2, 2, 1); c.fillStyle = '#2a1608'; c.fillRect(x + [1, 0, -2, -1][g], y + [0, 1, 0, -1][g], 1, 1); c.fillRect(x + [0, -1, -1, 1][g], y + [1, 0, -1, 0][g], 1, 1); }
+  else if (tipo === 1) { disco(c, x, y, 3, '#2f6a22'); disco(c, x, y, 2, '#5fae3a'); c.fillStyle = '#b6ea7a'; c.fillRect(x - 1 + (g & 1), y - 2 + (g >> 1), 2, 1); c.fillStyle = '#f4efe2'; c.fillRect(x + [0, 2, 0, -2][g], y + [-3, 0, 3, 0][g], 1, 1); }
+  else if (tipo === 2) { disco(c, x, y, 4, '#1e5c28'); disco(c, x, y, 3, '#3fa046'); c.fillStyle = '#1e5c28'; if (g & 1) { c.fillRect(x - 3, y - 2, 7, 1); c.fillRect(x - 3, y, 7, 1); c.fillRect(x - 3, y + 2, 7, 1); } else { c.fillRect(x - 2, y - 3, 1, 7); c.fillRect(x, y - 3, 1, 7); c.fillRect(x + 2, y - 3, 1, 7); } c.fillStyle = '#8fdc7a'; c.fillRect(x - 2, y - 3, 2, 1); }
+  else if (tipo === 3) { c.fillStyle = '#5a6414'; c.fillRect(x - 3, y - 6, 7, 12); c.fillRect(x - 4, y - 4, 9, 8); c.fillStyle = '#b5b83a'; c.fillRect(x - 3, y - 4, 7, 8); c.fillRect(x - 2, y - 5, 5, 10); c.fillStyle = '#7f8a1e'; for (var i = 0; i < 6; i++) c.fillRect(x - 2 + (i * 2 + g) % 5, y - 4 + (i * 3 + g) % 8, 1, 1); c.fillStyle = '#e6e87a'; c.fillRect(x - 2, y - 4, 2, 2); c.fillStyle = '#4e2f1a'; c.fillRect(x, y - 7, 1, 2); }
+  else { c.fillStyle = '#e8364a'; c.fillRect(x - 1, y - 1, 3, 3); c.fillStyle = '#2f8a3a'; c.fillRect(x - 1 + (g & 1) * 2, y - 1, 1, 3); c.fillStyle = '#1a1014'; c.fillRect(x, y, 1, 1); }
+}
+function desenhaBicho(c, b, sx, sy, t, fruta) {
+  var P = b.pal, pose = b.pose, tp = b.tPose, lado = b.lado, deitado = pose === 'leva' && tp > 22, oy = 0, r, q, ch, cor, lin, f;
+  var pisca = pose !== 'leva' && ((t * 60 + b.fase * 37 | 0) % 190) < 7, bob = pose === 'parado' && (t * 1.6 + b.fase * .3) % 1 < .5 ? 1 : 0;
+  if (pose === 'comemora') oy = -Math.round(Math.abs(Math.sin(tp * .17)) * 5);
+  if (pose === 'leva' && !deitado) oy = -Math.round(Math.sin(tp / 22 * PI) * 9);
+  function px(q, r, cor) { c.fillStyle = cor; if (deitado) c.fillRect(sx - lado * (9 - r) - (lado < 0 ? 1 : 0), sy - 1 - q, 1, 1); else c.fillRect(lado > 0 ? sx - 8 + q : sx + 7 - q, sy - 18 + r + oy, 1, 1); }
+  function braco(x0, y0, x1, y1) { var n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)), i, x, y; for (i = 0; i <= n; i++) { x = Math.round(x0 + (x1 - x0) * i / n); y = Math.round(y0 + (y1 - y0) * i / n); px(x, y, i === n ? P.c : P.s); px(x + 1, y, i === n ? P.c : P.s); } }
+  for (r = 17; r >= 0; r--) { lin = CORPO[r];
+    for (q = 0; q < 16; q++) { ch = lin.charAt(q); if (ch === '.') continue;
+      cor = ch === 'e' ? (pose === 'leva' ? '#ffffff' : pisca ? P.c : P.e) : ch === 'r' ? (P.r2 && r % 2 ? P.r2 : P.r) : P[ch];
+      px(q, r <= 8 && r > 0 ? r + bob : r, cor); } }
+  if (pose === 'comemora' || pose === 'leva') { px(7, 8, '#d9364a'); px(8, 8, '#d9364a'); }
+  if (pose === 'prepara') { braco(3, 10, 1, 5); braco(11, 10, 13, 9); if (fruta >= 0) { if (lado > 0) desenhaFruta(c, fruta, sx - 8 + 1, sy - 18 + 2, 0); else desenhaFruta(c, fruta, sx + 7 - 1, sy - 18 + 2, 0); } }
+  else if (pose === 'arremessa') { braco(11, 10, 14, 5); braco(3, 10, 2, 13); }
+  else if (pose === 'comemora') { f = Math.floor(tp / 9) % 2; braco(3, 10, 0, 4 + f); braco(11, 10, 14, 4 + f); }
+  else if (pose === 'leva') { braco(3, 10, 1, 8); braco(11, 10, 13, 8); }
+  else { braco(3, 10 + bob, 2, 13); braco(11, 10 + bob, 12, 13); }
+  if (deitado) { c.fillStyle = '#ffd23f'; for (q = 0; q < 3; q++) { f = t * 5 + q * 2.1; c.fillRect(Math.round(sx - lado * 8 + Math.cos(f) * 7), Math.round(sy - 18 + Math.sin(f) * 2), 2, 2); } }
+}
+function desenhaTucano(c, o, x, y, t) {
+  var d = o.vx > 0 ? 1 : -1, f = Math.floor(t * 9) % 2;
+  c.fillStyle = '#14121c'; c.fillRect(x - 5, y - 3, 10, 6); c.fillRect(x - 7 * d - (d < 0 ? 0 : 2), y - 1, 3, 2);
+  c.fillRect(x - 3, f ? y - 7 : y + 2, 6, 5); c.fillStyle = '#34303e'; c.fillRect(x - 2, f ? y - 6 : y + 3, 4, 3);
+  c.fillStyle = '#f6f3ea'; c.fillRect(d > 0 ? x + 2 : x - 5, y - 2, 3, 4);
+  c.fillStyle = '#ff9a1e'; c.fillRect(d > 0 ? x + 5 : x - 12, y - 3, 7, 3); c.fillStyle = '#ffd23f'; c.fillRect(d > 0 ? x + 5 : x - 10, y - 3, 5, 1); c.fillStyle = '#c8301e'; c.fillRect(d > 0 ? x + 11 : x - 12, y - 2, 1, 2);
+  c.fillStyle = '#4be3d0'; c.fillRect(d > 0 ? x + 3 : x - 4, y - 2, 1, 1);
+  if (o.leva >= 0) desenhaFruta(c, o.leva, x + d * 9, y + 4, 0);
+}
+function linha(c, x0, y0, x1, y1, cai, cor, pula) { var n = Math.max(1, Math.abs(x1 - x0), Math.abs(y1 - y0)), i, q; c.fillStyle = cor; for (i = 0; i <= n; i += pula || 1) { q = i / n; c.fillRect(Math.round(x0 + (x1 - x0) * q), Math.round(y0 + (y1 - y0) * q + cai * 4 * q * (1 - q)), 1, 1); } }
+function pintaTerreno() {
+  if (!cvT) cvT = document.createElement('canvas');
+  if (cvT.cena !== C) { cvT.width = C.L; cvT.height = ALT; cvT.cena = C; C.sujo = [0, C.L - 1]; }
+  if (!C.sujo) return;
+  var g = cvT.getContext('2d'), x, y, y1, v, L = C.L, M = C.M;
+  g.clearRect(C.sujo[0], 0, C.sujo[1] - C.sujo[0] + 1, ALT);
+  for (x = C.sujo[0]; x <= C.sujo[1]; x++) { y = 0; while (y < ALT) { v = M[y * L + x]; if (!v) { y++; continue; } y1 = y + 1; while (y1 < ALT && M[y1 * L + x] === v) y1++; g.fillStyle = PAL[v]; g.fillRect(x, y, 1, y1 - y); y = y1; } }
+  C.sujo = null;
+}
+function caixaTxt(A, linhas, y) {
+  var c = A.c, h = linhas.length * 15 + 10, i; c.fillStyle = 'rgba(7,6,26,.8)'; c.fillRect(0, y - h / 2, W, h); c.fillStyle = '#ffd23f'; c.fillRect(0, y - h / 2, W, 1); c.fillRect(0, y + h / 2 - 1, W, 1);
+  for (i = 0; i < linhas.length; i++) A.txt(linhas[i].txt, W / 2, y - h / 2 + 12 + i * 15, linhas[i].cor, i ? 10 : 13, 'center');
+}
+function desenhaJogo(A, rel) {
+  var c = A.c, t = G.t / 60, i, j, o, b, k, x, y, h = C.hora, base = TETO + VH;
+  var cx = Math.round(G.cam.x), cy = Math.round(G.cam.y); if (G.tremor > 0 && !G.pausa) { cx += Math.round((rv() - .5) * Math.min(5, G.tremor)); cy += Math.round((rv() - .5) * Math.min(5, G.tremor)); }
+  var sob = Math.round((cy - (ALT - VH)) * .3);   // quanto a câmera subiu, para o céu e o fundo andarem mais devagar
+  c.imageSmoothingEnabled = false; c.globalAlpha = 1;
+  // céu em faixas, astro, estrelas, silhueta ao longe e nuvens que andam com o vento
+  c.fillStyle = CEU[h][0]; c.fillRect(0, TETO, W, VH);
+  for (i = 1; i < 5; i++) { y = TETO + 150 - (4 - i) * 44 - sob; if (y < base) { c.fillStyle = CEU[h][i]; c.fillRect(0, Math.max(TETO, y), W, base - Math.max(TETO, y)); if (y - 3 >= TETO) c.fillRect(0, y - 3, W, 1); } }
+  if (h === 2) for (i = 0; i < 36; i++) { c.fillStyle = (i + Math.floor(t * 2)) % 7 ? '#cfd6ff' : '#6f78c0'; c.fillRect((i * 97 + 13) % W, TETO + (i * 53) % 150 - (sob >> 2), 1, 1); }
+  x = 236 - Math.round(cx * .08); y = TETO + 44 - Math.round(sob * .6);
+  if (h === 2) { disco(c, x, y, 9, '#e8ecf8'); disco(c, x + 4, y - 2, 7, CEU[2][1]); } else { disco(c, x, y, 13, h ? '#f9b45a' : '#bfe0fa'); disco(c, x, y, 10, h ? '#fff0b0' : '#fff8c8'); }
+  y = TETO + 168 - Math.round(sob * 1.6); c.fillStyle = LONGE[h];
+  for (i = 0; i < W;) { k = C.fundo[(i + Math.floor(cx * .4)) & 255]; j = i + 1; while (j < W && C.fundo[(j + Math.floor(cx * .4)) & 255] === k) j++; if (y - k < base) c.fillRect(i, Math.max(TETO, y - k), j - i, base - Math.max(TETO, y - k)); i = j; }
+  for (i = 0; i < C.nuvens.length; i++) { o = C.nuvens[i]; x = Math.round(((o.x + G.t * C.vento * .012 - cx * .5) % (W + 90) + W + 90) % (W + 90)) - 50; y = TETO + Math.round(o.y - sob * .9);
+    c.fillStyle = NUVEM2[h]; c.fillRect(x + 2, y + 5, o.w - 6, 2); c.fillStyle = NUVEM[h]; c.fillRect(x, y, o.w, 5); c.fillRect(x + 5, y - 3, o.w - 13, 3); c.fillRect(x + 10, y - 5, o.w - 26, 2); }
+  // terreno
+  pintaTerreno();
+  var sx0 = cx, sy0 = cy, sw = W, sh = VH, dx0 = 0, dy0 = TETO; if (sy0 < 0) { dy0 -= sy0; sh += sy0; sy0 = 0; } if (sy0 + sh > ALT) sh = ALT - sy0; if (sx0 < 0) { dx0 -= sx0; sw += sx0; sx0 = 0; } if (sx0 + sw > C.L) sw = C.L - sx0;
+  if (sh > 0 && sw > 0) c.drawImage(cvT, sx0, sy0, sw, sh, dx0, dy0, sw, sh);
+  if (C.agua) { y = C.agua - cy + TETO; if (y < base) { c.fillStyle = h === 2 ? 'rgba(20,50,110,.74)' : h ? 'rgba(70,80,150,.7)' : 'rgba(40,120,190,.7)'; c.fillRect(0, Math.max(TETO, y), W, base - Math.max(TETO, y));
+    c.fillStyle = h === 2 ? '#5f86d0' : '#bfe6ff'; for (i = -1; i < 9; i++) { x = i * 44 - (cx % 44) + Math.round(Math.sin(t * 1.5 + i) * 4); if (y >= TETO) { c.fillRect(x, y, 14, 1); c.fillRect(x + 22, y + 4, 9, 1); } } } }
+  // varal, roupa, pipa
+  for (i = 0; i < C.varais.length; i++) { o = C.varais[i]; linha(c, o.x1 - cx, o.y1 - cy + TETO, o.x2 - cx, o.y2 - cy + TETO, o.cai, '#e8e2d0'); }
+  for (i = 0; i < C.roupas.length; i++) { o = C.roupas[i]; if (!o.viva) continue; x = o.x - cx; y = o.y - cy + TETO; k = Math.round(C.vento * .25 + Math.sin(t * 4 + i) * Math.min(2, Math.abs(C.vento) * .3));
+    c.fillStyle = o.cor; c.fillRect(x, y, o.w, 3); c.fillRect(x + (k > 0 ? 1 : k < 0 ? -1 : 0), y + 3, o.w, 3); c.fillRect(x + k, y + 6, o.tp === 1 ? 3 : o.w, 3); if (o.tp === 1) c.fillRect(x + k + 4, y + 6, 3, 3); if (o.tp === 2) { c.fillRect(x - 2, y, 2, 3); c.fillRect(x + o.w, y, 2, 3); }
+    c.fillStyle = 'rgba(7,6,26,.25)'; c.fillRect(x + o.w - 2 + k, y + 3, 2, 6); c.fillStyle = '#55525e'; c.fillRect(x + 1, y - 1, 1, 2); c.fillRect(x + o.w - 2, y - 1, 1, 2); }
+  if ((o = C.pipa) && o.y < ALT) { x = Math.round(o.x) - cx; y = Math.round(o.y) - cy + TETO; if (o.viva) linha(c, o.ax - cx, o.ay - cy + TETO, x, y + 6, -3, '#f4efe2', 2);
+    for (i = -5; i <= 6; i++) { k = i <= 0 ? 5 + i : Math.round(5 - i * .8); if (k < 0) continue; c.fillStyle = i <= 0 ? '#ff4f9a' : '#ffd23f'; c.fillRect(x - k, y + i, k, 1); c.fillStyle = i <= 0 ? '#ffd23f' : '#4be3d0'; c.fillRect(x, y + i, k + 1, 1); }
+    c.fillStyle = '#15122b'; c.fillRect(x, y - 5, 1, 12); for (i = 0; i < 3; i++) { c.fillStyle = i % 2 ? '#4be3d0' : '#ff4f9a'; c.fillRect(x + Math.round(Math.sin(t * 6 + i * 1.3) * 2) - (C.vento > 0 ? i : -i), y + 8 + i * 3, 2, 2); } }
+  // marca do arremesso anterior de quem está na vez
+  b = G.b[G.vez];
+  if (b.ult && G.fase !== 'entra') { o = b.ult.trilha; c.fillStyle = G.vez ? '#ff9ac4' : '#fff2a8'; c.globalAlpha = G.fase === 'voo' ? .9 : .6; for (i = 0; i < o.length; i += 2) c.fillRect(o[i] - cx, o[i + 1] - cy + TETO, 1, 1); c.globalAlpha = 1;
+    if (b.ult.fx !== null && G.fase !== 'voo') { x = Math.round(b.ult.fx) - cx; y = Math.round(b.ult.fy) - cy + TETO; c.fillStyle = '#15122b'; for (i = -3; i <= 3; i++) { c.fillRect(x + i - 1, y + i, 3, 1); c.fillRect(x + i - 1, y - i, 3, 1); } c.fillStyle = G.vez ? '#ff4f9a' : '#ffd23f'; for (i = -3; i <= 3; i++) { c.fillRect(x + i, y + i, 1, 1); c.fillRect(x + i, y - i, 1, 1); } } }
+  // bichos
+  for (k = 0; k < 2; k++) { b = G.b[k]; x = b.x - cx; y = b.y - cy + TETO; desenhaBicho(c, b, x, y, t, k === G.vez ? G.tipo : -1);
+    if (C.agua && b.y > C.agua) { c.fillStyle = h === 2 ? 'rgba(20,50,110,.74)' : 'rgba(40,120,190,.7)'; c.fillRect(x - 9, C.agua - cy + TETO, 18, b.y - C.agua); }
+    if (x < -6 || x > W + 6) { j = x < 0 ? 3 : W - 4; y = lim(y - 9, TETO + 8, base - 8); c.fillStyle = k ? '#ff4f9a' : '#ffd23f'; for (i = 0; i < 4; i++) c.fillRect(x < 0 ? j + i : j - i, y - i, 1, i * 2 + 1); } }
+  // mira: só o comecinho da trajetória
+  if (G.fase === 'mira' || G.fase === 'pensa') { b = G.b[G.vez]; o = novoProj(G.vez, b.ang, b.forca, G.tipo); var tv = TIPOS[G.tipo].vento;
+    for (i = 1; i <= 21; i++) { o.vx += C.vento * KVENTO * tv * PASSO; o.vy += GRAV * PASSO; o.x += o.vx * PASSO; o.y += o.vy * PASSO; if (i % 3 === 0) { x = Math.round(o.x) - cx; y = Math.round(o.y) - cy + TETO; c.fillStyle = '#15122b'; c.fillRect(x - 1, y - 1, i < 12 ? 4 : 3, i < 12 ? 4 : 3); c.fillStyle = G.vez ? '#ff9ac4' : '#ffe14a'; c.fillRect(x, y, i < 12 ? 2 : 1, i < 12 ? 2 : 1); } }
+    x = b.x - cx; y = b.y - cy + TETO; k = Math.round(Math.sin(t * 7) * 1.5); c.fillStyle = G.vez ? '#ff4f9a' : '#ffd23f'; for (i = 0; i < 3; i++) c.fillRect(x - 2 + i - (b.lado > 0 ? 9 : -8), y - 30 + i + k, 5 - i * 2, 1);
+    A.txt(b.ang + '°  ' + b.forca, x + 1 - b.lado * 4, y + 9, '#15122b', 9, 'center'); A.txt(b.ang + '°  ' + b.forca, x - b.lado * 4, y + 8, '#ffffff', 9, 'center'); }
+  // frutas no ar, tucano, pedaços e poeira
+  for (i = 0; i < G.projs.length; i++) { o = G.projs[i]; desenhaFruta(c, o.tipo, Math.round(o.x) - cx, Math.round(o.y) - cy + TETO, o.t >> 2); }
+  if ((o = G.tucano)) desenhaTucano(c, o, Math.round(o.x) - cx, Math.round(o.y) - cy + TETO, t);
+  for (i = 0; i < G.parts.length; i++) { o = G.parts[i]; c.fillStyle = o.cor; if (o.w) c.fillRect(Math.round(o.x) - cx, Math.round(o.y) - cy + TETO, o.w, o.h); else c.fillRect(Math.round(o.x) - cx, Math.round(o.y) - cy + TETO, o.t > 18 ? 2 : 1, o.t > 18 ? 2 : 1); }
+  for (i = 0; i < G.flut.length; i++) { o = G.flut[i]; x = lim(Math.round(o.x) - cx, 60, W - 60); y = lim(Math.round(o.y) - cy + TETO, TETO + 12, base - 10); A.txt(o.txt, x + 1, y + 1, '#15122b', 10, 'center'); A.txt(o.txt, x, y, o.cor, 10, 'center'); }
+  if (G.lento && G.fase === 'voo') { c.fillStyle = 'rgba(7,6,26,.82)'; c.fillRect(0, TETO, W, 12); c.fillRect(0, base - 12, W, 12); }
+  // faixas de aviso
+  if (G.fase === 'entra') caixaTxt(A, [{ txt: T[5] + ' ' + G.rodada, cor: '#ffd23f' }, { txt: G.dois ? G.b[0].nome + '  ×  ' + G.b[1].nome : 'MICO  ×  ' + G.b[1].nome, cor: '#ffffff' }], TETO + 50);
+  else if ((G.fase === 'mira' || G.fase === 'pensa') && G.tf < 70 && Math.floor(G.tf / 6) % 4) { o = G.b[G.vez]; i = o.ia || G.dois ? (G.dois ? o.nome : com(T[9], o.nome)) : T[8]; A.txt(i, W / 2 + 1, TETO + 23, '#15122b', 13, 'center'); A.txt(i, W / 2, TETO + 22, G.vez ? '#ff4f9a' : '#ffd23f', 13, 'center'); }
+  else if ((G.fase === 'acerto' || G.fase === 'fim') && G.res) caixaTxt(A, G.res.linhas, TETO + 16 + G.res.linhas.length * 8);
+  b = G.b[G.vez]; if (b.ult && G.fase === 'mira') { A.txt(T[28] + ' ' + b.ult.ang + '° ' + b.ult.forca, 5, base - 6, '#15122b', 8); A.txt(T[28] + ' ' + b.ult.ang + '° ' + b.ult.forca, 4, base - 7, '#fff2a8', 8); }
+  // painel
+  b = G.b[G.fase === 'entra' ? G.vez : G.vez]; y = base;
+  c.fillStyle = '#07061a'; c.fillRect(0, y, W, PAINEL); c.fillStyle = '#3a3170'; c.fillRect(0, y, W, 1); c.fillRect(124, y + 3, 1, PAINEL - 6); c.fillRect(196, y + 3, 1, PAINEL - 6);
+  A.txt(T[2], 4, y + 8, '#8f88c2', 8); A.txt(b.ang + '°', 102, y + 8, '#ffffff', 11, 'right'); A.txt(T[3], 4, y + 19, '#8f88c2', 8); A.txt('' + b.forca, 102, y + 19, '#ffd23f', 11, 'right');
+  c.fillStyle = '#1b1838'; c.fillRect(108, y + 3, 10, 20); k = Math.round(b.forca * .18); c.fillStyle = b.forca > 85 ? '#ff4f9a' : b.forca > 55 ? '#ffd23f' : '#4be3d0'; c.fillRect(109, y + 22 - k, 8, k); c.fillStyle = '#07061a'; for (i = 1; i < 4; i++) c.fillRect(108, y + 4 + i * 4.5 | 0, 10, 1);
+  // biruta
+  var v = C.vento, av = Math.abs(v), sg = v < 0 ? -1 : 1; x = 160 - sg * 12; c.fillStyle = '#8f88c2'; c.fillRect(x, y + 3, 1, 12); c.fillRect(x - 2, y + 14, 5, 1);
+  for (i = 0; i < 5; i++) { j = av ? Math.round(i * i * (1 - av / 10) * .45) + (av > 2 && Math.sin(t * (6 + av) - i * 1.2) > .4 ? 1 : 0) : 0; c.fillStyle = i % 2 ? '#f6f3ea' : '#ff8a2a';
+    if (av) c.fillRect(sg > 0 ? x + 1 + i * 5 : x - 5 - i * 5, y + 3 + Math.min(j, 8) + (i > 3 ? 1 : 0), 5, 5 - (i > 2 ? 1 : 0) - (i > 3 ? 1 : 0)); else c.fillRect(x + 1, y + 3 + i * 2, 4, 2); }
+  A.txt((v < 0 ? '◄ ' : '') + T[4] + ' ' + av + (v > 0 ? ' ►' : ''), 160, y + 20, av > 6 ? '#ff4f9a' : '#4be3d0', 8, 'center');
+  desenhaFruta(c, G.tipo, 207, y + 8, 0); A.txt(T[18 + G.tipo], 216, y + 8, '#ffffff', 8);
+  if (G.dois) { for (k = 0; k < 2; k++) { A.txt('J' + (k + 1), 202 + k * 58, y + 19, k ? '#ff4f9a' : '#ffd23f', 8); for (i = 0; i < 3; i++) { c.fillStyle = i < G.vidas[k] ? (k ? '#ff4f9a' : '#ffd23f') : '#2a2550'; c.fillRect(216 + k * 58 + i * 8, y + 16, 6, 6); } } }
+  else A.txt(G.b[1].nv + ' · ' + G.b[1].nome, 202, y + 19, '#ff4f9a', 9);
+  if (G.fim) {
+    if (A.apertou('esq') || A.apertou('dir') || A.apertou('cima') || A.apertou('baixo')) modo2 = !modo2;
+    c.fillStyle = 'rgba(7,6,26,.78)'; c.fillRect(0, 170, W, 45);
+    if (!G.dois) A.txt(T[26] + ' ' + G.vencidos + '   ·   ' + T[5] + ' ' + G.rodada, W / 2, 180, '#ffffff', 9, 'center');
+    A.txt('◄ ' + T[modo2 ? 7 : 6] + ' ►', W / 2, 193, '#8f88c2', 9, 'center');
+    if (!G.dois && A.pontos > G.recAntes && rel % .6 < .42) A.txt(T[1], W / 2, 206, '#4be3d0', 12, 'center');
+  } else if (G.pausa) { c.fillStyle = 'rgba(7,6,26,.7)'; c.fillRect(0, TETO, W, H); A.txt(T[0], W / 2 + 2, 112, '#15122b', 24, 'center'); A.txt(T[0], W / 2, 110, '#ffd23f', 24, 'center'); if (rel % 1 < .6) A.txt('B', W / 2, 136, '#ff4f9a', 12, 'center'); }
+}
+
+function novaSemente() { return semFixa !== null ? semFixa : ((Date.now() & 0xffffff) * 251 + Math.floor(Math.random() * 1e6)) >>> 0; }
+var AR = Arcade({ id: 'arremesso', nome: 'Arremesso', cor: '#ffb648',
+  capa: function (A, t) {   // dois telhados, o mico e o sagui trocando coco; qualquer direção troca o modo
+    var c = A.c, q = (t * .55) % 2, ida = q < 1, u = ida ? q : q - 1, i;
+    if (A.apertou('esq') || A.apertou('dir') || A.apertou('cima') || A.apertou('baixo')) modo2 = !modo2;
+    c.imageSmoothingEnabled = false;
+    c.fillStyle = '#b98a3e'; c.fillRect(34, 124, 50, 16); c.fillStyle = '#e2b25a'; c.fillRect(34, 124, 46, 16); c.fillStyle = '#5c90b0'; c.fillRect(236, 118, 52, 22); c.fillStyle = '#7fb7d6'; c.fillRect(236, 118, 48, 22);
+    c.fillStyle = '#b05a6c'; c.fillRect(120, 132, 80, 8); c.fillStyle = '#a9a6ae'; c.fillRect(33, 122, 52, 2); c.fillRect(235, 116, 54, 2); c.fillRect(119, 130, 82, 2);
+    c.fillStyle = '#ffd866'; for (i = 0; i < 4; i++) { c.fillRect(40 + i * 10, 129, 5, 6); c.fillRect(242 + i * 11, 124, 5, 7); }
+    c.fillStyle = '#3f7fd0'; c.fillRect(150, 120, 11, 9); c.fillStyle = '#8fc0f2'; c.fillRect(151, 121, 2, 7); c.fillStyle = '#55525e'; c.fillRect(151, 129, 1, 2); c.fillRect(159, 129, 1, 2);
+    var m = { pal: BICHOS[0], lado: 1, pose: ida ? (u < .12 ? 'arremessa' : 'parado') : (u > .8 ? 'prepara' : 'parado'), tPose: 3, fase: 0 }, s = { pal: BICHOS[1], lado: -1, pose: ida ? (u > .8 ? 'prepara' : 'parado') : (u < .12 ? 'arremessa' : 'parado'), tPose: 3, fase: 5 };
+    desenhaBicho(c, m, 58, 122, t, ida ? -1 : 0); desenhaBicho(c, s, 262, 116, t, ida ? 0 : -1);
+    if (u > .1 && u < .82) { var k = (u - .1) / .72, x = ida ? 64 + k * 192 : 256 - k * 192, y = (ida ? 102 + k * -6 : 96 + k * 6) - Math.sin(k * PI) * 10; desenhaFruta(c, 0, Math.round(x), Math.round(y), Math.floor(t * 12)); }
+    A.txt('◄ ' + T[modo2 ? 7 : 6] + ' ►', A.W / 2, 164, '#ffffff', 10, 'center');
+    A.txt('A · ' + T[24] + '     B · ' + T[0], A.W / 2, 193, '#8f88c2', 8, 'center'); },
+  inicia: function (A) { teclaP = false; acumulado = 0; novoJogo(A, novaSemente(), { dois: modo2 }); },
+  passo: function (A, dt) {
+    var a = A.apertou('A');
+    if (A.apertou('B') || teclaP) G.pausa = !G.pausa; teclaP = false;
+    if (G.pausa || G.fim) return;
+    acumulado += dt; var k = 0;
+    while (acumulado >= PASSO && k < 4 && !G.fim) { tique(A, A.tec, a); a = false; acumulado -= PASSO; k++; }
+    if (k === 4) acumulado = 0;
+  },
+  desenha: function (A, t) { desenhaJogo(A, t); } });
+
+// Teste de fumaça: roda partidas aceleradas sem esperar o relógio. No console:
+//   Arremesso.simula(20000, 7)                          -> 20 mil quadros com entradas sorteadas contra a máquina
+//   Arremesso.simula(60000, 7, { bot: 6 })              -> a máquina (nível 6) joga no lugar do jogador
+//   Arremesso.simula(20000, 7, { dois: true })          -> modo de 2 jogadores com entradas sorteadas
+//   Arremesso.simula(9e5, 7, { bot: 5, rodadas: 3, buracos: 40 })  -> para depois de 3 rodadas; abre 40 buracos ao acaso antes de cada uma
+//   Arremesso.cena(7, 3)                                -> sorteia uma cena no nível 3 e diz se os dois lados têm tiro
+//   Arremesso.estado()                                  -> resumo da partida que está na tela
+window.Arremesso = {
+  estado: function () { if (!G) return null; return { semente: G.semente, fase: G.fase, vez: G.vez, rodada: G.rodada, nivel: G.nivel, tema: C.tema, vento: C.vento, tipo: G.tipo, vidas: G.vidas.slice(), seq: G.seq, dois: G.dois, pausa: G.pausa, fim: G.fim,
+    b: G.b.map(function (b) { return { x: b.x, y: b.y, ang: b.ang, forca: b.forca, pose: b.pose, nome: b.nome }; }), n: G.n }; },
+  jogo: function () { return G; }, cenaAtual: function () { return C; }, achaTiro: achaTiro, ensaia: ensaia,
+  cena: function (semente, nivel, dois) {
+    var F = { pontos: 0, vidas: 0, fim: function () {} }, r = [], k; novoJogo(F, semente, { nivel: nivel || 1, dois: !!dois });
+    for (k = 0; k < 4; k++) r.push(achaTiro(0, k, 50).acerta && achaTiro(1, k, 50).acerta);
+    return { tema: C.tema, vento: C.vento, larg: C.L, refeitas: G.n.refeitas, semTiro: G.n.semTiro, porFruta: r, y: [G.b[0].y, G.b[1].y] };
+  },
+  simula: function (quadros, semente, op) {
+    op = op || {}; var ri = mulberry((semente || 1) ^ 0x51ed270b), acabou = false, tec = {}, a = false, i, k, rodAnt = 0;
+    var F = { W: W, H: H, c: AR.c, tec: tec, pontos: 0, vidas: 0, t: AR.t, txt: AR.txt, apertou: function () { return false; }, fim: function () { acabou = true; } };
+    var r = { quadros: 0, partidas: 1, pontosMax: 0, nivelMax: 0, partsMax: 0, projsMax: 0, vooMax: 0, assinatura: 0 }, soma = {}, voo = 0, cfg = { dois: !!op.dois, auto0: op.bot || 0, nivel: op.nivel || 1 };
+    function junta() { for (var k in G.n) { if (typeof G.n[k] === 'number') soma[k] = k === 'turnosMax' ? Math.max(soma[k] || 0, G.n[k]) : (soma[k] || 0) + G.n[k]; else if (G.n[k].length) { soma[k] = soma[k] || [0, 0, 0, 0, 0, 0]; for (var j = 0; j < 6; j++) soma[k][j] += G.n[k][j]; } else { soma[k] = soma[k] || {}; for (var q in G.n[k]) soma[k][q] = 1; } } }
+    function fura() { var rb = mulberry(G.rodada * 7919 + (semente || 1)), j; for (j = 0; j < op.buracos; j++) cratera(Math.floor(rb() * C.L), Math.floor(ALT - 30 - rb() * 170), 6 + Math.floor(rb() * 10)); for (j = 0; j < 2; j++) cratera(G.b[j].x, G.b[j].y + 6, 11); }
+    novoJogo(F, semente || 1, cfg); if (op.buracos) fura();
+    for (i = 0; i < quadros; i++) {
+      if (i % 9 === 0) { var q = ri(); tec.esq = q < .2; tec.dir = q >= .2 && q < .4; tec.cima = q >= .4 && q < .62; tec.baixo = q >= .62 && q < .8; } a = ri() < .035;
+      rodAnt = G.rodada; tique(F, tec, a); r.quadros++;
+      if (op.buracos && G.rodada !== rodAnt && !acabou) fura();
+      for (k = 0; k < 2; k++) if (isNaN(G.b[k].x) || isNaN(G.b[k].y) || isNaN(G.b[k].ang) || isNaN(G.b[k].forca)) throw new Error('NaN no quadro ' + i);
+      if (isNaN(F.pontos) || isNaN(G.cam.x) || isNaN(G.cam.y)) throw new Error('NaN no quadro ' + i);
+      if (G.b[0].y > ALT || G.b[1].y > ALT) throw new Error('bicho saiu do mundo no quadro ' + i);
+      voo = G.fase === 'voo' ? voo + 1 : 0; r.vooMax = Math.max(r.vooMax, voo);
+      r.pontosMax = Math.max(r.pontosMax, F.pontos); r.nivelMax = Math.max(r.nivelMax, G.nivel); r.partsMax = Math.max(r.partsMax, G.parts.length + G.flut.length); r.projsMax = Math.max(r.projsMax, G.projs.length);
+      r.assinatura = (r.assinatura * 31 + F.pontos + G.b[0].ang * 3 + G.b[0].forca * 7 + G.b[0].y + G.b[1].y * 5 + G.rodada * 11 + C.vento + (G.projs.length ? Math.round(G.projs[0].x * 4 + G.projs[0].y) : 0)) % 2147483647;
+      if (op.desenha && i % op.desenha === 0) desenhaJogo(F, i / 60);
+      if (op.rodadas && (soma.rodadas || 0) + G.n.rodadas > op.rodadas) break;
+      if (acabou) { junta(); if (op.rodadas && soma.rodadas >= op.rodadas) { acabou = 2; break; } r.partidas++; acabou = false; novoJogo(F, (semente || 1) + r.partidas * 1000003, cfg); if (op.buracos) fura(); }
+    }
+    if (acabou !== 2) junta(); for (k in soma) r[k] = soma[k];
+    r.temas = Object.keys(r.temas || {}).sort().join(','); r.tipos = Object.keys(r.tipos || {}).sort().join(',');
+    return r;
+  } };
+</script>
+</html>
