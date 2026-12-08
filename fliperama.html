@@ -54,9 +54,10 @@ button { font: inherit; color: inherit; }
 .menu .rec b { display: block; letter-spacing: .1em; }
 .menu .meio { align-self: center; display: grid; justify-items: center; gap: 4cqh; min-height: 0; }
 .menu h1 { margin: 0; font: 700 min(9.5cqh, 8cqw)/1 var(--f-pixel); letter-spacing: .04em; text-align: center; color: var(--amarelo); text-shadow: .6cqh .6cqh 0 #c2410c, 1cqh 1cqh 0 #5a1d0a; text-transform: uppercase; }
-.jogos { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.2cqh; }
-.jogos button { display: flex; align-items: baseline; gap: 2.5cqh; width: 100%; background: none; border: 0; padding: .4cqh 1cqh; cursor: pointer; font: 700 min(5.6cqh, 5.4cqw)/1.1 var(--f-pixel); color: var(--laranja); text-shadow: inherit; text-transform: uppercase; text-align: left; letter-spacing: .05em; }
-.jogos button i { font-style: normal; visibility: hidden; }
+.jogos { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.2cqh; width: 84cqw; }  /* largura fixa: a lista não muda de lugar conforme o tamanho dos nomes */
+.jogos button { display: flex; align-items: baseline; justify-content: center; width: 100%; background: none; border: 0; padding: .4cqh 1cqh; cursor: pointer; font: 700 min(5.6cqh, 5.4cqw)/1.1 var(--f-pixel); color: var(--laranja); text-shadow: inherit; text-transform: uppercase; text-align: center; letter-spacing: .05em; }
+.jogos button b { position: relative; font-weight: inherit; white-space: nowrap; }
+.jogos button i { font-style: normal; visibility: hidden; position: absolute; right: 100%; margin-right: 2.5cqh; }  /* o cursor fica fora da conta: o nome é que centraliza */
 .menu .meio { gap: 1.6cqh; } .jogos li[hidden] { display: none; }
 .seta { background: none; border: 0; padding: .2cqh 6cqh; cursor: pointer; font: 700 min(5cqh, 5cqw)/1 var(--f-pixel); color: var(--amarelo); text-shadow: inherit; }
 .seta:hover, .seta:focus-visible { color: #fff; } .seta.fim { opacity: .3; }
@@ -202,8 +203,8 @@ function escolhe(i) {
 }
 JOGOS.forEach(function (j, i) {
   var li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
-  var cur = document.createElement('i'); cur.textContent = ')'; cur.setAttribute('aria-hidden', 'true'); b.appendChild(cur);
-  var nome = document.createElement('b'); nome.textContent = j.n; b.appendChild(nome);
+  var cur = document.createElement('i'); cur.textContent = ')'; cur.setAttribute('aria-hidden', 'true'); 
+  var nome = document.createElement('b'); nome.textContent = j.n; nome.insertBefore(cur, nome.firstChild); b.appendChild(nome);
   b.addEventListener('click', function () { if (sel === i) joga(i); else escolhe(i); }); b.addEventListener('dblclick', function () { joga(i); });
   b.addEventListener('focus', function () { escolhe(i); });
   li.appendChild(b); Q('#jogos').appendChild(li); itens.push(b);
