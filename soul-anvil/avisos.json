@@ -1,0 +1,37 @@
+{
+  "versao_minima": {"android": 0},
+  "avisos": [
+    {
+      "id": "novidades-0-9-1",
+      "inicio": "2026-12-08",
+      "fim": "2027-02-28",
+      "versao_de": 3,
+      "imagem": "https://acaligames.com.br/soul-anvil/avisos/novidades-0-9-1.jpg",
+      "titulo": {
+        "pt": "Novidades da versão 0.9.1",
+        "en": "What's new in 0.9.1",
+        "es": "Novedades de la versión 0.9.1",
+        "fr": "Nouveautés de la version 0.9.1",
+        "it": "Novità della versione 0.9.1",
+        "zh": "0.9.1 版本更新",
+        "ja": "バージョン0.9.1の新要素",
+        "th": "มีอะไรใหม่ในเวอร์ชัน 0.9.1"
+      },
+      "texto": {
+        "pt": "Cada cenário agora tem seu vilão, com entrada animada de chefes e minichefes. O mapa da Jornada ganhou marcos, e as conquistas valem no Google Play Games. Bom jogo!",
+        "en": "Every region now has its own villain, with animated entrances for bosses and minibosses. The Journey map has new landmarks, and achievements now count on Google Play Games. Have fun!",
+        "es": "Cada escenario tiene ahora su villano, con entrada animada de jefes y minijefes. El mapa de la Jornada ganó hitos y los logros cuentan en Google Play Juegos. ¡Buen juego!",
+        "fr": "Chaque région a maintenant son méchant, avec une entrée animée des boss et mini-boss. La carte du Voyage a de nouveaux repères et les succès comptent sur Google Play Jeux. Bon jeu !",
+        "it": "Ogni scenario ora ha il suo cattivo, con un'entrata animata di boss e miniboss. La mappa del Viaggio ha nuovi punti di riferimento e gli obiettivi valgono su Google Play Giochi. Buon gioco!",
+        "zh": "每个场景现在都有自己的反派，首领和小首领登场时会有动画。旅程地图新增了地标，成就也会计入 Google Play 游戏。祝你玩得开心！",
+        "ja": "各ステージに専用の悪役が登場し、ボスとミニボスの登場演出が加わりました。旅のマップに目印が増え、実績が Google Play ゲームに反映されます。楽しんでね！",
+        "th": "ทุกด่านมีวายร้ายของตัวเองแล้ว พร้อมฉากเปิดตัวบอสและมินิบอส แผนที่การเดินทางมีจุดสังเกตใหม่ และความสำเร็จนับใน Google Play Games แล้ว ขอให้สนุก!"
+      },
+      "botao": {
+        "pt": "Visitar o site", "en": "Visit website", "es": "Visitar el sitio", "fr": "Voir le site",
+        "it": "Visita il sito", "zh": "访问网站", "ja": "サイトを見る", "th": "ไปที่เว็บไซต์"
+      },
+      "link": "https://acaligames.com.br"
+    }
+  ]
+}
