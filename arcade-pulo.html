@@ -289,7 +289,7 @@ var PEDACOS = [
     '....................',
     '....................',
     '....................',
-    '....BBCBB..BIB......',
+    '....BBMBB..BIB......',
     '....................',
     '....................',
     '.......F.......f....',
@@ -399,6 +399,11 @@ var PEDACOS = [
     '.....f..f...f..F....',
     '####################',
     '####################'] },
+  { id: 'tunel', d: 1, m: [   // vão baixo: o pequeno passa andando, o grande só passa rolando (ou vai por cima)
+    '.....XXXXXXXX.....',
+    '......oooooo......',
+    '##################',
+    '##################'] },
   { id: 'tocos', d: 1, m: [
     '......ooo.......',
     '................',
@@ -699,7 +704,7 @@ function encontro(A, e, tec) {
   if (S.gua > 0) abate(e, 'voa', 100);
   else if (cima && !NAO_PISA[e.tp] && !e.garras) {
     G.combo++; G.n.pisoes++; abate(e, 'pisa', [100, 200, 400, 800, 1000][Math.min(4, G.combo - 1)]);
-    S.vy = tec.A ? -5 : -3.2; S.pulando = !!tec.A; S.y = e.y - S.h;
+    S.vy = tec.A ? -5 : -3.2; S.pulando = !!tec.A; if (cabe(G.L, S.x, e.y - S.h, S.w, S.h)) S.y = e.y - S.h;
     if (G.combo >= 5) { maisVida(A, cx, e.y - 20); G.combo = 0; }   // cinco pisões sem tocar o chão valem uma vida
   }
   else if (S.bola && Math.abs(S.vx) > 1.3 && !NAO_ROLA[e.tp] && !e.garras) { G.n.roladas++; abate(e, 'voa', 150); }
@@ -918,7 +923,7 @@ var AR = Arcade({ id: 'pulo', nome: 'Pula-Pula', cor: '#ffd23f',
 // Antes de agir, ensaia o futuro com uma cópia do herói (a mesma física do jogo): se andar para a frente é seguro, anda;
 // se não, procura um pulo (com várias durações de botão) que caia em chão firme; se não houver, espera (balsa) ou recua para tomar embalo.
 // No ar, confere de tempos em tempos se o plano ainda pousa; se algo o desviou (quicou num bicho), escolhe de novo.
-var B = null, H_MORTE = H + 8, T_PULO = [3, 8, 13, 19, 27, 46];
+var B = null, H_MORTE = H + 8, T_PULO = [3, 8, 13, 19, 27, 46], CORTES = [-1, 20, 12, 6];
 function copia(S) { var o = {}; for (var k in S) o[k] = S[k]; return o; }
 // d = direção segurada; segA = quadros com o A apertado; aperta = o A é apertado agora (pulo novo); corte = solta a direção depois de tantos quadros (-1 = nunca);
 // H = quadros mínimos antes de dar por pousado; freia = depois de pousar, solta tudo e tem de parar em chão firme
@@ -988,11 +993,12 @@ function piloto(tec, op) {
   }
   B.conf = 0; if (B.esp > 0 && B.esp % 3) { B.esp++; return false; }
   var melhor = null, alvoToca = false;
-  for (vez = 0; vez < 2 && !melhor; vez++) for (i = 0; i < T_PULO.length; i++) for (j = 0; j < 2; j++) {
-    r = ensaio(1, T_PULO[i], true, j ? 12 : -1, 0, vez === 0, bichos);
+  // primeiro só vale pulo que pousa onde dá para parar; pouso sem freio só depois de esperar um bom tempo sem achar outro
+  for (vez = 0; vez < (B.esp > 120 ? 2 : 1) && !melhor; vez++) for (i = 0; i < T_PULO.length; i++) for (j = 0; j < CORTES.length; j++) {
+    r = ensaio(1, T_PULO[i], true, CORTES[j], 0, vez === 0, bichos);
     if (!r.ok || r.x <= S.x + 14) continue;
     var naToca = false; if (op.tocas) { var tt = ladrilhoEm(L, r.x + 6, r.y + r.h + 2), ct = Math.floor((r.x + 6) / TS) - (tt === 11 ? 1 : 0); naToca = (tt === 10 || tt === 11) && !!L.entradas[ct] && !L.entradas[ct].usada; }
-    if (!melhor || (naToca && !alvoToca) || (naToca === alvoToca && r.x > melhor.r.x)) { melhor = { r: r, T: T_PULO[i], corte: j ? 12 : -1 }; alvoToca = naToca; }
+    if (!melhor || (naToca && !alvoToca) || (naToca === alvoToca && r.x > melhor.r.x)) { melhor = { r: r, T: T_PULO[i], corte: CORTES[j] }; alvoToca = naToca; }
   }
   if (melhor) { B.modo = 'pulo'; B.T = melhor.T; B.corte = melhor.corte; B.q = 1; B.esp = 0; tec.dir = true; tec.A = true; return true; }
   if (!S.plat && ensaio(1, 0, false, 4, 4, true, bichos).ok) { tec.dir = true; return false; }   // nada serve ainda: chega mais perto
@@ -1027,7 +1033,7 @@ function simula(quadros, semente, op) {
       if (op.bot && !op.roteiro) tec.A = tec.A || a;
       tique(F, tec, a); r.quadros++;
       var S = G.s; if (isNaN(S.x) || isNaN(S.y) || isNaN(S.vx) || isNaN(S.vy) || isNaN(F.pontos) || isNaN(G.cam)) throw new Error('NaN no quadro ' + i);
-      if (G.modo === 'jogo' && !cabe(G.L, S.x, S.y, S.w, S.h)) r.dentro++;
+      if (G.modo === 'jogo' && !cabe(G.L, S.x, S.y, S.w, S.h)) { r.dentro++; if (!r.dentroEm) r.dentroEm = 'quadro ' + i + ' fase ' + G.fase + ' x ' + S.x.toFixed(1) + ' y ' + S.y.toFixed(1) + ' h ' + S.h + ' bola ' + S.bola + ' plat ' + !!S.plat; }
       if (op.grande && G.s.pw < op.grande && G.modo === 'jogo') { G.s.pw = op.grande; tamanho(G.s, G.L); }
       if (G.fase !== faseAnt) { faseAnt = G.fase; xMax = 0; parado = 0; }
       if (G.modo === 'jogo' && !G.L.toca) { if (S.x > xMax + 1) { xMax = S.x; parado = 0; } else if (++parado > r.paradoMax) r.paradoMax = parado; } else if (G.modo === 'morre') { xMax = 0; parado = 0; }

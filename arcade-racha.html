@@ -23,7 +23,7 @@
 // Para repetir uma partida: arcade-racha.html?semente=1234
 var W = 320, H = 240, TETO = 13, VB = 212, CY = 106, PASSO = 1 / 60, PI = Math.PI;
 var SEG = 200, DRAW = 130, CD = .84, CAMH = 600, PZ = 840, ROADW = 800, ESC = PZ / CD, CURVA = .6, ZMIN = 130, FOCO = CD * 160;
-var LUGARES = [-.75, -.5, -.25, 0, .25, .5, .75, 1], VREF = 12000, GRAV = 15000, FX = [-.75, -.25, .25, .75], TERRA0 = 1.12, TERRA1 = 1.92;
+var LUGARES = [-.75, -.5, -.25, 0, .25, .5, .75, 1], VREF = 12000, GRAV = 20000, FX = [-.75, -.25, .25, .75], TERRA0 = 1.12, TERRA1 = 1.92;
 /*ATLAS*/var AT = {"M":{"eu_l0":[1,1,39,55,19,53],"eu_l1":[41,1,40,55,13,52],"eu_l2":[82,1,43,52,11,49],"eu_l3":[126,1,46,49,9,44],"eu_soco":[173,1,48,55,19,53],"eu_ergue":[222,1,42,56,19,54],"eu_chute":[265,1,48,55,19,53],"eu_empina":[314,1,31,63,15,61],"eu_voa":[346,1,32,12,16,12],"eu_bola":[379,1,18,20,9,20],"eu_deitado":[398,1,34,11,17,11],"eu_caida":[433,1,50,22,25,22],"eu_corre1":[484,1,19,35,9,35],"eu_corre2":[504,1,19,35,9,35],"eu_preso":[524,1,18,35,9,35],"faisca_l0":[1,65,39,55,19,53],"faisca_l1":[41,65,40,55,13,52],"faisca_l2":[82,65,43,52,11,49],"faisca_l3":[126,65,46,49,9,44],"faisca_soco":[173,65,48,55,19,53],"faisca_ergue":[222,65,42,56,19,54],"faisca_chute":[265,65,48,55,19,53],"faisca_empina":[314,65,31,63,15,61],"faisca_voa":[346,65,32,12,16,12],"faisca_bola":[379,65,18,20,9,20],"faisca_deitado":[398,65,34,11,17,11],"faisca_caida":[433,65,50,22,25,22],"marreta_l0":[1,129,39,55,19,53],"marreta_l1":[41,129,40,55,13,52],"marreta_l2":[82,129,43,52,11,49],"marreta_l3":[126,129,46,49,9,44],"marreta_soco":[173,129,48,55,19,53],"marreta_ergue":[222,129,42,56,19,54],"marreta_chute":[265,129,48,55,19,53],"marreta_empina":[314,129,31,63,15,61],"marreta_voa":[346,129,32,12,16,12],"marreta_bola":[379,129,18,20,9,20],"marreta_deitado":[398,129,34,11,17,11],"marreta_caida":[433,129,50,22,25,22],"tiao_l0":[1,193,39,55,19,53],"tiao_l1":[41,193,40,55,13,52],"tiao_l2":[82,193,43,52,11,49],"tiao_l3":[126,193,46,49,9,44],"tiao_soco":[173,193,48,55,19,53],"tiao_ergue":[222,193,42,56,19,54],"tiao_chute":[265,193,48,55,19,53],"tiao_empina":[314,193,31,63,15,61],"tiao_voa":[346,193,32,12,16,12],"tiao_bola":[379,193,18,20,9,20],"tiao_deitado":[398,193,34,11,17,11],"tiao_caida":[433,193,50,22,25,22],"lacraia_l0":[1,257,39,55,19,53],"lacraia_l1":[41,257,40,55,13,52],"lacraia_l2":[82,257,43,52,11,49],"lacraia_l3":[126,257,46,49,9,44],"lacraia_soco":[173,257,48,55,19,53],"lacraia_ergue":[222,257,42,56,19,54],"lacraia_chute":[265,257,48,55,19,53],"lacraia_empina":[314,257,31,63,15,61],"lacraia_voa":[346,257,32,12,16,12],"lacraia_bola":[379,257,18,20,9,20],"lacraia_deitado":[398,257,34,11,17,11],"lacraia_caida":[433,257,50,22,25,22],"biela_l0":[1,321,39,55,19,53],"biela_l1":[41,321,40,55,13,52],"biela_l2":[82,321,43,52,11,49],"biela_l3":[126,321,46,49,9,44],"biela_soco":[173,321,48,55,19,53],"biela_ergue":[222,321,42,56,19,54],"biela_chute":[265,321,48,55,19,53],"biela_empina":[314,321,31,63,15,61],"biela_voa":[346,321,32,12,16,12],"biela_bola":[379,321,18,20,9,20],"biela_deitado":[398,321,34,11,17,11],"biela_caida":[433,321,50,22,25,22],"mosquito_l0":[1,385,39,55,19,53],"mosquito_l1":[41,385,40,55,13,52],"mosquito_l2":[82,385,43,52,11,49],"mosquito_l3":[126,385,46,49,9,44],"mosquito_soco":[173,385,48,55,19,53],"mosquito_ergue":[222,385,42,56,19,54],"mosquito_chute":[265,385,48,55,19,53],"mosquito_empina":[314,385,31,63,15,61],"mosquito_voa":[346,385,32,12,16,12],"mosquito_bola":[379,385,18,20,9,20],"mosquito_deitado":[398,385,34,11,17,11],"mosquito_caida":[433,385,50,22,25,22],"vo_l0":[1,449,39,58,19,56],"vo_l1":[41,449,40,58,13,55],"vo_l2":[82,449,43,55,11,52],"vo_l3":[126,449,46,50,9,45],"vo_soco":[173,449,48,58,19,56],"vo_ergue":[222,449,42,58,19,56],"vo_chute":[265,449,48,58,19,56],"vo_empina":[314,449,31,63,15,61],"vo_voa":[346,449,32,12,16,12],"vo_bola":[379,449,18,20,9,20],"vo_deitado":[398,449,34,11,17,11],"vo_caida":[433,449,50,22,25,22],"carcara_l0":[1,513,39,55,19,53],"carcara_l1":[41,513,40,55,13,52],"carcara_l2":[82,513,43,52,11,49],"carcara_l3":[126,513,46,49,9,44],"carcara_soco":[173,513,48,55,19,53],"carcara_ergue":[222,513,42,56,19,54],"carcara_chute":[265,513,48,55,19,53],"carcara_empina":[314,513,31,63,15,61],"carcara_voa":[346,513,32,12,16,12],"carcara_bola":[379,513,18,20,9,20],"carcara_deitado":[398,513,34,11,17,11],"carcara_caida":[433,513,50,22,25,22],"sombra_l0":[1,577,39,55,19,53],"sombra_l1":[41,577,40,55,13,52],"sombra_l2":[82,577,43,52,11,49],"sombra_l3":[126,577,46,49,9,44],"sombra_soco":[173,577,48,55,19,53],"sombra_ergue":[222,577,42,56,19,54],"sombra_chute":[265,577,48,55,19,53],"sombra_empina":[314,577,31,63,15,61],"sombra_voa":[346,577,32,12,16,12],"sombra_bola":[379,577,18,20,9,20],"sombra_deitado":[398,577,34,11,17,11],"sombra_caida":[433,577,50,22,25,22],"pm_l0":[1,641,39,55,19,53],"pm_l1":[41,641,40,55,13,52],"pm_l2":[82,641,43,52,11,49],"pm_l3":[126,641,46,49,9,44],"pm_soco":[173,641,48,55,19,53],"pm_ergue":[222,641,42,56,19,54],"pm_chute":[265,641,48,55,19,53],"pm_empina":[314,641,31,63,15,61],"pm_voa":[346,641,32,12,16,12],"pm_bola":[379,641,18,20,9,20],"pm_deitado":[398,641,34,11,17,11],"pm_caida":[433,641,50,22,25,22],"pm2_l0":[1,705,39,55,19,53],"pm2_l1":[41,705,40,55,13,52],"pm2_l2":[82,705,43,52,11,49],"pm2_l3":[126,705,46,49,9,44],"pm2_soco":[173,705,48,55,19,53],"pm2_ergue":[222,705,42,56,19,54],"pm2_chute":[265,705,48,55,19,53],"pm2_empina":[314,705,31,63,15,61]},"C":{"hatch0T":[1,1,54,42,27,40,3,19,9,5],"hatch0F":[56,1,54,42,27,40,4,19,9,5],"hatch1T":[111,1,54,42,27,40,3,19,9,5],"hatch1F":[166,1,54,42,27,40,4,19,9,5],"hatch2T":[221,1,54,42,27,40,3,19,9,5],"hatch2F":[276,1,54,42,27,40,4,19,9,5],"hatch3T":[331,1,54,42,27,40,3,19,9,5],"hatch3F":[386,1,54,42,27,40,4,19,9,5],"picape0T":[441,1,58,48,29,46,2,18,5,10],"picape0F":[500,1,58,48,29,46,4,19,10,6],"picape1T":[559,1,58,48,29,46,2,18,5,10],"picape1F":[1,50,58,48,29,46,4,19,10,6],"perua0T":[60,50,54,58,27,56,4,32,7,9],"perua0F":[115,50,54,58,27,56,6,30,9,9],"perua1T":[170,50,54,58,27,56,4,32,7,9],"perua1F":[225,50,54,58,27,56,6,30,9,9],"caminhao0T":[280,50,68,86,34,84,5,62,8,5],"caminhao0F":[349,50,68,86,34,84,7,58,9,7],"caminhao1T":[418,50,68,86,34,84,5,62,8,5],"caminhao1F":[487,50,68,86,34,84,7,58,9,7],"onibus0T":[556,50,66,80,33,78,5,52,8,10],"onibus0F":[1,137,66,80,33,78,6,53,10,7],"onibus1T":[68,137,66,80,33,78,5,52,8,10],"onibus1F":[135,137,66,80,33,78,6,53,10,7],"coqueiro":[1,218,49,73,24,71],"quiosque":[51,218,78,56,39,54],"guardasol":[130,218,40,38,20,36],"jangada":[171,218,53,50,26,48],"pedra":[225,218,29,17,14,15],"tronco":[255,218,38,15,19,13],"curvaD":[294,218,30,45,15,43],"curvaE":[325,218,30,45,15,43],"atalho":[356,218,30,44,15,42],"blitz":[387,218,30,44,15,42],"km":[418,218,25,45,12,43],"cone":[444,218,14,17,7,15],"barreira":[459,218,47,25,23,23],"araucaria":[507,218,64,86,32,84],"pinheiro":[572,218,43,74,21,72],"rochedo":[1,305,63,50,31,48],"cerca":[65,305,52,21,26,19],"arame":[118,305,52,21,26,19],"chale":[171,305,75,57,37,55],"predio0":[247,305,84,140,42,138],"predio1":[332,305,72,107,36,105],"predio2":[405,305,96,83,48,81],"poste":[502,305,35,108,17,106],"orelhao":[538,305,25,43,12,41],"ponto":[564,305,62,44,31,42],"semaforo":[1,446,14,69,7,67],"mandacaru":[16,446,34,67,17,65],"seca":[51,446,55,64,27,62],"juazeiro":[107,446,66,65,33,63],"catavento":[174,446,43,93,21,91],"taipa":[218,446,75,46,37,44],"correnteH":[1,540,24,8,1,4],"correnteV":[26,540,8,23,3,22],"tacoH":[35,540,26,10,2,8],"tacoV":[62,540,9,26,3,24],"i_corrente":[72,540,13,7,6,7],"i_taco":[86,540,13,10,6,10],"i_paz":[100,540,13,10,6,10],"i_aliado":[114,540,14,10,7,10],"portico":[1,567,300,92,150,91]}};/*FIM*/
 // textos: 0 pausa, 1 novo recorde, 2 corrida #, 3 meta, 4..7 cenários, 8 chuva, 9 nocaute, 10 classificado, 11 não classificou,
 // 12 preso, 13 moto destruída, 14 prêmio, 15 moto melhorada, 16 polícia, 17 despistou, 18 # oferece trégua, 19 # é aliado,
@@ -90,7 +90,7 @@ var TEMAS = [
     reta: .45, cmax: 2.4, morro: .7, amp: .13, cost: .2, len: [50, 100], dens2: .12,
     cena: ['mandacaru', 6, 'seca', 4, 'juazeiro', 2, 'pedra', 2, 'catavento', 1, 'taipa', 1], fila: ['arame', 5, 1.5], carros: ['caminhao', 4, 'picape', 4, 'hatch', 3, 'perua', 1] } ];
 // meia largura de batida de cada coisa da beira (em meias pistas); 0 = atravessa
-var DUR = { coqueiro: .05, quiosque: .28, guardasol: .1, jangada: .2, pedra: .09, tronco: .14, curvaD: .05, curvaE: .05, atalho: .05, blitz: .05, km: .05, cone: .04, barreira: .18,
+var DUR = { coqueiro: .05, quiosque: .28, guardasol: .1, jangada: .2, pedra: .09, tronco: .12, curvaD: .05, curvaE: .05, atalho: .05, blitz: .05, km: .05, cone: .04, barreira: .18,
   araucaria: .05, pinheiro: .07, rochedo: .24, cerca: .2, arame: .2, chale: .3, predio0: .34, predio1: .3, predio2: .38, poste: .04, orelhao: .08, ponto: .25, semaforo: .04,
   mandacaru: .07, seca: .07, juazeiro: .08, catavento: .08, taipa: .3, portico: 0 };
 var CARRO = { hatch: { w: .2, len: 210, n: 4, v: 5600 }, picape: { w: .215, len: 230, n: 2, v: 5200 }, perua: { w: .2, len: 220, n: 2, v: 4600 }, caminhao: { w: .255, len: 330, n: 2, v: 4200 }, onibus: { w: .25, len: 330, n: 2, v: 4400 } };
@@ -144,10 +144,10 @@ function geraPista() {
       for (k = 0; k < zonas.length; k++) if (b0 > zonas[k] - 150 && b0 < zonas[k] + 330) livre = false;
       for (k = 0; k < G.blitz.length; k++) if (Math.abs(G.blitz[k].i - b0) < 500) livre = false;
       if (livre) G.blitz.push({ i: b0, feito: false }); } }
-  function naTerra(j) { for (var q2 = 0; q2 < zonas.length; q2++) if (j >= zonas[q2] - 4 && j < zonas[q2] + 164) return true; return false; }
+  function naTerra(j) { for (var q2 = 0; q2 < zonas.length; q2++) if (j >= zonas[q2] - 10 && j < zonas[q2] + 205) return true; return false; }
   for (k = 0; k < zonas.length; k++) { for (i = zonas[k]; i < zonas[k] + 160; i++) segs[i].terra = 1;
     poe(segs[zonas[k] - 60], 'atalho', 2.06); poe(segs[zonas[k] - 20], 'atalho', 2.06);
-    for (i = zonas[k] + 22; i < zonas[k] + 150; i += 18 + Math.floor(r() * 16)) poe(segs[i], r() < .6 ? 'pedra' : 'tronco', [1.3, 1.52, 1.74][Math.floor(r() * 3)]); }
+    for (i = zonas[k] + 26; i < zonas[k] + 150; i += 30 + Math.floor(r() * 24)) poe(segs[i], r() < .6 ? 'pedra' : 'tronco', [1.3, 1.52, 1.74][Math.floor(r() * 3)]); }
   // beira de estrada
   for (i = 20; i < total; i++) { var s = segs[i], terra = naTerra(i), q1 = r(), q2 = r(), q3 = r(), q4 = r();
     if (q1 < P.dens2) { var lado = q2 < .5 ? -1 : 1, o = lado * (1.5 + q3 * q3 * 3), tp = sorteia(P.cena, function () { return q4; }); if (DUR[tp] > .2) o = lado * Math.max(Math.abs(o), 1.9); if (!(terra && o > 0 && o < 2.5)) poe(s, tp, o); }
@@ -156,7 +156,7 @@ function geraPista() {
     if (Math.abs(s.curve) > 2 && i % 8 === 0) { var fora = s.curve > 0 ? -1.24 : 1.24; if (!(terra && fora > 0)) poe(s, s.curve > 0 ? 'curvaD' : 'curvaE', fora); }
     if (i % 400 === 200 && !terra) poe(s, 'km', 1.22); }
   for (k = 0; k < G.blitz.length; k++) { var bi = G.blitz[k].i; poe(segs[bi - 80], 'blitz', 1.2); poe(segs[bi - 40], 'blitz', -1.2); poe(segs[bi], 'barreira', 1.36); poe(segs[bi + 1], 'cone', 1.13); poe(segs[bi + 4], 'cone', 1.13); poe(segs[bi + 2], 'barreira', -1.36); }
-  poe(segs[34], 'portico', 0); poe(segs[N], 'portico', 0);
+  poe(segs[14], 'portico', 0); poe(segs[N], 'portico', 0);
   G.segs = segs;
 }
 
@@ -171,10 +171,10 @@ function novaCorrida() {
     inv: 0, emp: 0, semApanhar: 9, fora: false, lento: 0, ultLado: 1, freia: false, roda: 0, naTerra: 0, zonaOk: -1 };
   // grid: o jogador larga em último; os mais rápidos tendem a largar na frente
   var ordem = []; for (i = 0; i < 9; i++) ordem.push({ i: i, k: ELENCO[i].vel + r() * .7 }); ordem.sort(function (a, b) { return a.k - b.k; });
-  var VR = VREF * .905 * Math.pow(1.032, n - 1), cand = [], peso = 0;
+  var VR = VREF * .93 * Math.pow(1.03, n - 1), cand = [], peso = 0;
   G.riv = [];
   for (i = 0; i < 9; i++) { var c = ELENCO[ordem[i].i], br = Math.min(1, c.briga * (.55 + .09 * n));
-    G.riv.push({ c: c, k: ordem[i].i, z: z0 + 520 + i * 400, x: (i % 2 ? -.3 : .3) + (i % 4 < 2 ? .3 : -.3) * .5, faixa: [.25, .7, .45, .1, .6][Math.floor(r() * 5)], v: 0, vb: VR * (1 + (c.vel - .5) * .11 + (r() - .5) * .02), acel: 3600 + 900 * c.vel + 160 * n,
+    G.riv.push({ c: c, k: ordem[i].i, z: z0 + 500 + i * 500 + i * i * 100, x: (i % 2 ? -.3 : .3) + (i % 4 < 2 ? .3 : -.3) * .5, faixa: [.25, .7, .45, .1, .6][Math.floor(r() * 5)], v: 0, vb: VR * (1 + (c.vel - .5) * .1 + (r() - .5) * .02), acel: 3600 + 900 * c.vel + 160 * n,
       energia: 0, eMax: (68 + 10 * Math.min(n, 10)) * c.ener, briga: br, est: 'moto', tEst: 0, lean: 0, golpe: null, cool: 1 + r() * 2, coolEng: 2 + r() * 4, eng: 0, lado: 1, emp: 0, empT: 0, atord: 0, inv: 0,
       arma: c.arma || (r() < .05 * (n - 1) ? (r() < .5 ? 'corrente' : 'taco') : null), levou: 0, tregua: false, aliado: G.aliadoProx === ordem[i].i, fim: 0, tZig: 0, vis: 1500 + r() * 1100, apanhouDeMim: false });
     var R = G.riv[i]; R.energia = R.eMax; if (G.raiva[R.k] > 0) R.briga = Math.min(1, Math.max(R.briga, .5) + .25 * G.raiva[R.k]);
@@ -194,7 +194,7 @@ function faisca(x, y, q, cor) { for (var i = 0; i < q; i++) { var a = rv() * 2 *
 // o jogador vai ao chão: voa, rola, e tem que correr de volta até a moto
 function derruba(A, causa, dano) {
   var S = G.s; if (S.est !== 'moto' || imortal) return;
-  S.est = 'voa'; S.tEst = 0; S.tChao = 0; S.rz = 0; S.rvz = Math.min(4200, S.v * .32) + 500; S.rh = 0; S.golpe = null; S.tTurbo = 0; S.ar = false; S.pressa = 0; S.lento = 0;
+  S.est = 'voa'; S.tEst = 0; S.tChao = 0; S.rz = 0; S.rvz = 1400 + Math.min(1600, S.v * .12); S.v *= .4; S.rh = 0; S.golpe = null; S.tTurbo = 0; S.ar = false; S.pressa = 0; S.lento = 0;
   G.dano = Math.min(100, G.dano + dano); G.tremor = .35; G.n.quedas++; faisca(160, 190, 14);
   if (causa !== 'soco') G.n.batidas++; G.n[causa === 'soco' ? 'porSoco' : causa === 'placa' ? 'bBeira' : causa === 'contra' ? 'bContra' : 'bCarro']++;
   if (G.dano >= 100 && !G.fimT) { G.fimT = 1.8; G.causa = 'moto'; pop(T[13], '#ff4f9a'); }
@@ -229,7 +229,7 @@ function tique(A, tec, apA, apCima) {
   G.part = G.part.filter(function (q) { return q.t > 0; }); if (G.part.length > 160) G.part.splice(0, G.part.length - 160);
   for (i = 0; i < G.pop.length; i++) G.pop[i].t += dt; G.pop = G.pop.filter(function (q) { return q.t < 1.7; });
   G.tremor = Math.max(0, G.tremor - dt);
-  if (G.fimT > 0) { G.fimT -= dt; if (G.fimT <= 0) { G.fim = true; A.pontos = Math.floor(G.pts); A.fim(); return; } }
+  if (G.fimT > 0) { G.fimT -= dt; if (G.fimT <= 0) { G.fim = true; A.pontos = Math.floor(G.pts + G.ptsF); A.fim(); return; } }
 
   if (G.modo === 'cartaz') { if (G.tm > 3.2 || (apA && G.tm > .5)) { G.modo = 'largada'; G.tm = 0; } return; }
   if (G.modo === 'resultado') {
@@ -253,7 +253,7 @@ function tique(A, tec, apA, apCima) {
     var ac = moto.acel * (1 - S.v / vmax) * (S.tTurbo > 0 ? 2.2 : 1) - incl * 5200; if (S.v > vmax) ac = (vmax - S.v) * 2.2; if (S.freia) ac -= 9500; if (S.ar) ac = -400;
     S.v = Math.max(0, S.v + ac * dt); if (!corre && !chegou) S.v = 0;
     vn = S.v / VREF;
-    if (!S.ar) { var agarra = (G.chuva ? 4 : 10) * (S.tTurbo > 0 ? .5 : 1) * (terra ? .6 : 1), alvoVx = vira * 1.85 * Math.min(1, S.v / 3200) * (S.freia ? 1.15 : 1);
+    if (!S.ar) { var agarra = (G.chuva ? 4 : 10) * (S.tTurbo > 0 ? .5 : 1) * (terra ? .8 : 1), alvoVx = vira * 1.85 * Math.min(1, S.v / 3200) * (S.freia ? 1.15 : 1);
       S.vx += (alvoVx - S.vx) * Math.min(1, agarra * dt); }
     S.x += S.vx * dt - seg0.curve * .27 * vn * vn * dt * (S.ar ? .4 : 1) + S.emp * dt; S.emp *= 1 - Math.min(1, 6 * dt);
     S.x = lim(S.x, -3.3, 3.3);
@@ -292,8 +292,8 @@ function tique(A, tec, apA, apCima) {
   } else {   // no chão: a moto escorrega e para; o piloto voa, rola e corre de volta (A corre mais)
     S.v = Math.max(0, S.v - (5000 + S.v * 2.2) * dt); S.z += S.v * dt; S.ya = alturaEm(S.z); S.vy = 0; S.vx = 0; S.lean = 0; S.tEst += dt; S.tChao += dt; S.freia = false;
     if (apA) S.pressa = .32; S.pressa = Math.max(0, S.pressa - dt);
-    if (S.est === 'voa') { S.rz += (S.rvz - S.v) * dt; S.rvz = Math.max(0, S.rvz - 5200 * dt); S.rh = Math.max(0, Math.sin(Math.min(1, S.tEst / .7) * PI) * 150); if (S.tEst >= .95) { S.est = G.causa === 'moto' ? 'chao' : 'corre'; S.tEst = 0; S.rh = 0; S.rz = Math.max(S.rz, 250); } }
-    else if (S.est === 'corre') { S.rz -= (1050 * (S.pressa > 0 ? 2.4 : 1) + S.v) * dt; if (S.rz <= 60) { S.rz = 0; S.est = 'monta'; S.tEst = 0; } }
+    if (S.est === 'voa') { S.rz += S.rvz * dt; S.rvz = Math.max(0, S.rvz - 2800 * dt); S.rh = Math.max(0, Math.sin(Math.min(1, S.tEst / .7) * PI) * 150); if (S.tEst >= .95) { S.est = G.causa === 'moto' ? 'chao' : 'corre'; S.tEst = 0; S.rh = 0; S.rz = Math.max(S.rz, 250); } }
+    else if (S.est === 'corre') { S.rz -= 1050 * (S.pressa > 0 ? 2.4 : 1) * dt; if (S.rz <= 60) { S.rz = 0; S.est = 'monta'; S.tEst = 0; } }
     else if (S.est === 'monta' && S.tEst >= .22) { S.est = 'moto'; S.v = Math.max(S.v, 1800); S.inv = 1.6; S.energia = Math.max(S.energia, G.eMax * .5); S.x = lim(S.x, -.95, .95); }
   }
   // inclinação da câmera, horizonte e câmera lateral
@@ -311,7 +311,7 @@ function tique(A, tec, apA, apCima) {
   if (G.spawnZ < S.z + 40 * SEG) G.spawnZ = S.z + 40 * SEG;
   if (G.modo !== 'largada') for (i = 0; i < G.carros.length; i++) { c = G.carros[i]; c.z += c.v * dt; var dzc = c.z - S.z;
     if (S.est === 'moto' && corre) {
-      if (dzc < 110 && dzc > -c.len && Math.abs(c.x - S.x) < c.w * .86 + .04 && S.inv <= 0 && !(S.ar && S.ya - alturaEm(S.z) > 300)) { derruba(A, c.dir < 0 ? 'contra' : 'carro', c.dir < 0 ? 24 : 16); S.v *= c.dir < 0 ? .2 : .6; }
+      if (dzc < 110 && dzc > -c.len && Math.abs(c.x - S.x) < c.w * .86 + .04 && S.inv <= 0 && !(S.ar && S.ya - alturaEm(S.z) > 300)) { derruba(A, c.dir < 0 ? 'contra' : 'carro', c.dir < 0 ? 24 : 16); if (c.dir < 0) S.v *= .4; }
       else if (c.dzA > 0 && dzc <= 0 && Math.abs(c.x - S.x) < c.w + .17 && S.v > 7000) { G.n.corredor++; pontos(c.dir < 0 ? 60 : 30, T[23], '#8fd0ff'); S.turbo = Math.min(3, S.turbo + (c.dir < 0 ? .3 : .15)); } }
     c.dzA = dzc; }
   if (G.carros.length && (G.t * 60 | 0) % 12 === 0) { G.carros = G.carros.filter(function (q) { return q.z > S.z - 2200 && q.z < S.z + (DRAW + 30) * SEG; });
@@ -352,6 +352,7 @@ function andaRival(A, r, dt, corre) {
     if (r.tEst <= 0) { r.est = 'moto'; r.energia = Math.max(r.energia, r.eMax * .7); r.inv = 1.2; r.x = lim(r.x, -.85, .85); r.levou = 0; } return; }
   if (pm) {   // a patrulha persegue; com o piloto no chão (ou quase parado) ela encosta e prende
     var parado = S.est !== 'moto' || S.lento > 1.4;
+    if (G.causa === 'preso') { r.v = Math.max(0, r.v - 9000 * dt); r.z += r.v * dt; r.lean = 0; return; }
     if (parado && corre && !G.fimT) { var tz = S.z + S.rz * .5 + 260, av = lim((tz - r.z) * 4, -8000, 10000); r.v += lim(av - r.v, -17000 * dt, 9000 * dt); r.z += r.v * dt;
       r.x += lim(lim(S.x + .34, -.9, .9) - r.x, -1.2 * dt, 1.2 * dt); r.lean = 0; r.golpe = null;
       if (Math.abs(r.z - tz) < 300 && Math.abs(r.v) < 2500) { r.prende += dt; if (r.prende > .4 && (S.est === 'moto' || S.tChao > 2.05) && !imortal) { G.fimT = 2; G.causa = 'preso'; G.s.est = 'preso'; pop(T[12], '#ff4f9a'); } } else r.prende = 0;
@@ -453,7 +454,7 @@ function desenhaJogo(A, rel) {
   var c = A.c, g = CENA.g, S = G.s, P = G.P, i, n, y, s, j, M = AT.M, C = AT.C, t = G.t;
   c.imageSmoothingEnabled = false; g.imageSmoothingEnabled = false; G.A = A;
   var yr = alturaEm(S.z), hor = Math.round(CY + G.pitch * FOCO);
-  cam.z = S.z - PZ; cam.bi = Math.floor(cam.z / SEG); cam.x = G.camX * ROADW; cam.y = yr + CAMH + (S.ya - yr) * .55; cam.hor = hor;
+  cam.z = S.z - PZ; cam.bi = Math.floor(cam.z / SEG); cam.x = G.camX * ROADW; cam.y = alturaEm(cam.z + 60) + CAMH + (S.ya - yr) * .55; cam.hor = hor;   // a câmera vem 840 atrás, na altura do chão de lá: na subida a moto não afunda na tela
   var bi = cam.bi, bp = cam.z / SEG - bi;
   // céu em faixas que acompanham o horizonte, sol ou lua, estrelas
   c.fillStyle = G.ceu[0]; c.fillRect(0, TETO, W, VB - TETO);
@@ -470,7 +471,7 @@ function desenhaJogo(A, rel) {
   // projeção dos trechos
   var x = 0, dx = -(seg(bi).curve * CURVA * bp);
   for (n = 0; n <= DRAW; n++) { s = seg(bi + n); var z = (n - bp) * SEG, sc = CD / (z < ZMIN ? ZMIN : z); sO[n] = x; sS[n] = sc; sX[n] = 160 + sc * (x - cam.x) * 160; sY[n] = hor + sc * (cam.y - s.y1) * 160; x += dx; dx += s.curve * CURVA; }
-  g.fillStyle = COR.g0[NV]; g.fillRect(0, hor, W, VB - hor);
+  g.fillStyle = COR.g0[Math.round(NV * Math.min(.55, .3 + G.dens * .2))]; g.fillRect(0, hor, W, VB - hor);
   var maxy = VB;
   for (n = 0; n < DRAW; n++) { sC[n] = maxy; if ((n + 1 - bp) * SEG <= ZMIN) continue;
     var Y1 = sY[n], Y2 = sY[n + 1], yb = Math.min(maxy, Math.ceil(Y1)), yt = Math.max(TETO, Math.ceil(Y2)); if (yt >= yb) continue;
@@ -490,7 +491,7 @@ function desenhaJogo(A, rel) {
   for (n = 0; n <= DRAW; n++) baldes[n].length = 0;
   function guarda(o, z) { var k = Math.floor(z / SEG) - bi; if (k >= 0 && k < DRAW && z - cam.z >= ZMIN) baldes[k].push(o); }
   for (i = 0; i < G.carros.length; i++) guarda(G.carros[i], G.carros[i].z);
-  for (i = 0; i < G.riv.length; i++) guarda(G.riv[i], G.riv[i].z);
+  for (i = 0; i < G.riv.length; i++) if (G.riv[i].z > S.z - 300) guarda(G.riv[i], G.riv[i].z);   // quem vem colado atrás vira setinha, não um vulto gigante
   var EU = { eu: 1 }, PIL = { pil: 1 }; guarda(EU, S.z); if (S.est !== 'moto' && S.est !== 'monta') guarda(PIL, S.z + S.rz);
   luzes.length = 0; var etiquetas = [], pisca = Math.floor(rel * 7) % 2;
   for (n = DRAW - 1; n >= 0; n--) { var lv2 = nivel(n); if (lv2 >= NV) continue; var alfa = 1 - lv2 / NV * .9; s = seg(bi + n); g.globalAlpha = alfa;
@@ -541,7 +542,7 @@ function desenhaJogo(A, rel) {
   // sirene: as bordas da tela piscam
   if (G.sirene && G.modo === 'corrida') { c.fillStyle = pisca ? 'rgba(255,48,64,.55)' : 'rgba(74,160,255,.55)'; c.fillRect(0, TETO, 3, VB - TETO); c.fillStyle = pisca ? 'rgba(74,160,255,.55)' : 'rgba(255,48,64,.55)'; c.fillRect(W - 3, TETO, 3, VB - TETO); }
   // quem vem colado atrás e não cabe na tela: setinha embaixo
-  if (G.modo === 'corrida') for (i = 0; i < G.riv.length; i++) { var q = G.riv[i], dq = q.z - S.z; if (q.est === 'moto' && dq < -560 && dq > -3200) { var ax = lim(Math.round(160 + (q.x - G.camX) * 128), 8, W - 8); c.fillStyle = '#14131c'; c.fillRect(ax - 5, VB - 9, 11, 8); c.fillStyle = q.c.jeito === 'pm' ? (pisca ? '#ff3040' : '#4aa0ff') : q.aliado ? '#4be3d0' : q.c.cor; c.fillRect(ax - 4, VB - 4, 9, 2); c.fillRect(ax - 2, VB - 6, 5, 2); c.fillRect(ax - 1, VB - 8, 3, 2); } }
+  if (G.modo === 'corrida') for (i = 0; i < G.riv.length; i++) { var q = G.riv[i], dq = q.z - S.z; if (q.est === 'moto' && dq <= -300 && dq > -3200) { var ax = lim(Math.round(160 + (q.x - G.camX) * 128), 8, W - 8); c.fillStyle = '#14131c'; c.fillRect(ax - 5, VB - 9, 11, 8); c.fillStyle = q.c.jeito === 'pm' ? (pisca ? '#ff3040' : '#4aa0ff') : q.aliado ? '#4be3d0' : q.c.cor; c.fillRect(ax - 4, VB - 4, 9, 2); c.fillRect(ax - 2, VB - 6, 5, 2); c.fillRect(ax - 1, VB - 8, 3, 2); } }
   desenhaPainel(A, rel);
   // avisos empilhados no alto
   for (i = 0; i < G.pop.length; i++) { var pp = G.pop[i], py = 36 + (G.pop.length - 1 - i) * 13 - Math.min(6, pp.t * 30); if (pp.t > 1.4 && Math.floor(rel * 16) % 2) continue; A.txt(pp.s, W / 2 + 1, py + 1, '#14131c', 11, 'center'); A.txt(pp.s, W / 2, py, pp.cor, 11, 'center'); }
@@ -555,6 +556,20 @@ function desenhaJogo(A, rel) {
     A.txt(troca(T[2], G.corrida) + '   ·   ' + T[33] + ' ' + G.kos, W / 2, 193, '#ffffff', 9, 'center');
     if (A.pontos > G.recAntes && rel % .6 < .42) A.txt(T[1], W / 2, 206, '#4be3d0', 11, 'center');
   } else if (G.pausa) { c.fillStyle = 'rgba(7,6,26,.7)'; c.fillRect(0, TETO, W, H); A.txt(T[0], W / 2 + 2, 112, '#15122b', 24, 'center'); A.txt(T[0], W / 2, 110, '#ffd23f', 24, 'center'); if (rel % 1 < .6) A.txt('B', W / 2, 136, '#ff4f9a', 12, 'center'); }
+}
+// algarismos do painel, desenhados ponto a ponto (5x7) para ficarem nítidos em qualquer tamanho
+var ALG = ['01110100011001110101110011000101110', '00100011000010000100001000010001110', '01110100010000100010001000100011111', '11110000010000101110000010000111110', '00010001100101010010111110001000010',
+  '11111100001111000001000011000101110', '00110010001000011110100011000101110', '11111000010001000100010000100001000', '01110100011000101110100011000101110', '01110100011000101111000010001001100', '00001000010001000100010001000010000'];
+function num(c, s, x, y, k, cor, al) {   // s só com algarismos e /; al 'right' ou 'center' alinha por x
+  s = String(s); var larg = s.length * 6 * k - k, i, j; x = al === 'right' ? x - larg : al === 'center' ? x - (larg >> 1) : x; c.fillStyle = cor;
+  for (i = 0; i < s.length; i++) { var g = ALG[s[i] === '/' ? 10 : +s[i]]; if (!g) continue; for (j = 0; j < 35; j++) if (g[j] === '1') c.fillRect(x + i * 6 * k + (j % 5) * k, y + (j / 5 | 0) * k, k, k); }
+  return larg;
+}
+function rotulo(A, y, tam, k, cor, al, x) {   // "CORRIDA 3": o texto vem da fonte da tela e o número dos algarismos do painel
+  var c = A.c, n = String(G.corrida), s = T[2];
+  if (s.charAt(s.length - 1) !== '#') { if (al === 'center') { A.txt(troca(s, n), x + 2, y + 2, '#15122b', tam, al); } else A.txt(troca(s, n), x + 1, y + 1, '#14131c', tam, al); A.txt(troca(s, n), x, y, cor, tam, al); return; }
+  s = s.slice(0, -1); A.txt(s, -999, -99, cor, tam); var m = c.measureText(s), ls = (m && m.width) || s.length * tam * .6, ln = n.length * 6 * k - k, x0 = al === 'center' ? Math.round(x - (ls + ln) / 2) : Math.round(x - ls - ln);
+  A.txt(s, x0 + 1, y + 1, '#14131c', tam); A.txt(s, x0, y, cor, tam); num(c, n, Math.round(x0 + ls) + 1, y - Math.round(3.5 * k) + 1, k, '#14131c'); num(c, n, Math.round(x0 + ls), y - Math.round(3.5 * k), k, cor);
 }
 function disco(c, cor, cx, cy, r) { c.fillStyle = cor; for (var y = -r; y <= r; y++) { var w = Math.floor(Math.sqrt(r * r - y * y) + .5); c.fillRect(cx - w, cy + y, w * 2 + 1, 1); } }
 function desenhaEu(g, S, rel) {
@@ -574,7 +589,7 @@ function desenhaPainel(A, rel) {
   var c = A.c, S = G.s, i, y0 = VB, dentro = G.pos <= G.NQ, C = AT.C;
   c.fillStyle = '#0d0b1f'; c.fillRect(0, y0, W, H - y0); c.fillStyle = '#2a2650'; c.fillRect(0, y0, W, 1); c.fillStyle = dentro ? '#4be3d0' : '#ff4f9a'; c.fillRect(0, y0 + 1, 46, 1);
   c.fillStyle = '#1a1736'; c.fillRect(2, y0 + 4, 42, 21);
-  A.txt(String(G.modo === 'corrida' || G.modo === 'largada' ? G.pos : G.posFinal || G.pos), 20, y0 + 15, dentro ? '#4be3d0' : '#ff4f9a', 19, 'right'); A.txt('/10', 22, y0 + 18, '#8f88c2', 8);
+  num(c, G.modo === 'corrida' || G.modo === 'largada' ? G.pos : G.posFinal || G.pos, 25, y0 + 8, 2, dentro ? '#4be3d0' : '#ff4f9a', 'right'); num(c, '/10', 27, y0 + 15, 1, '#8f88c2');
   // capacete e energia
   c.fillStyle = '#f4f4f8'; c.fillRect(51, y0 + 5, 6, 6); c.fillRect(52, y0 + 4, 4, 1); c.fillStyle = '#e8452e'; c.fillRect(53, y0 + 4, 2, 7);
   var ke = S.energia / G.eMax, larg = Math.round(56 * G.eMax / 160) + 21; c.fillStyle = '#14131c'; c.fillRect(60, y0 + 4, larg + 2, 8); c.fillStyle = '#2a2650'; c.fillRect(61, y0 + 5, larg, 6);
@@ -596,13 +611,13 @@ function desenhaPainel(A, rel) {
   A.txt('▲', rx + 44, y0 + 20, S.turbo >= 1 ? '#ff9a3c' : '#4a4380', 7);
   if (S.arma && ok(IMG.C)) { var si = C['i_' + S.arma.tipo]; c.drawImage(IMG.C, si[0], si[1], si[2], si[3], rx + 56, y0 + 16, si[2], si[3]); for (i = 0; i < S.arma.usos; i++) { c.fillStyle = '#e4e6ee'; c.fillRect(rx + 72 + i * 3, y0 + 19, 2, 3); } }
   // velocidade
-  A.txt(String(Math.round(S.v * .0165)), W - 22, y0 + 11, S.tTurbo > 0 ? '#ff9a3c' : '#ffffff', 15, 'right'); A.txt('km/h', W - 3, y0 + 20, '#8f88c2', 6, 'right');
-  A.txt(troca(T[2], G.corrida), W - 4, TETO + 8, '#14131c', 8, 'right'); A.txt(troca(T[2], G.corrida), W - 5, TETO + 7, '#ffffff', 8, 'right');
+  num(c, Math.round(S.v * .0165), W - 24, y0 + 5, 2, S.tTurbo > 0 ? '#ff9a3c' : '#ffffff', 'right'); A.txt('km/h', W - 3, y0 + 14, '#8f88c2', 7, 'right');
+  rotulo(A, TETO + 8, 8, 1, '#ffffff', 'right', W - 5);
 }
 function nomeTema() { return T[4 + G.tema] + (G.P.noite ? ' · ' + T[34] : '') + (G.chuva ? ' · ' + T[8] : ''); }
 function desenhaCartaz(A, rel) {
   var c = A.c, i, M = AT.M; c.fillStyle = 'rgba(7,6,26,.84)'; c.fillRect(0, 28, W, 162); c.fillStyle = '#ffc21f'; c.fillRect(0, 28, W, 2); c.fillRect(0, 188, W, 2);
-  A.txt(troca(T[2], G.corrida), W / 2 + 2, 49, '#15122b', 22, 'center'); A.txt(troca(T[2], G.corrida), W / 2, 47, '#ffc21f', 22, 'center');
+  rotulo(A, 47, 22, 2, '#ffc21f', 'center', W / 2);
   A.txt(nomeTema(), W / 2, 67, '#8fd0ff', 10, 'center');
   A.txt(troca(T[3], G.NQ), W / 2, 82, '#ffffff', 10, 'center');
   // o grid: da esquerda (primeiro) para a direita (você, em último)
@@ -621,7 +636,7 @@ function desenhaLargada(A, rel) {
 }
 function desenhaResultado(A, rel) {
   var c = A.c, cl = G.posFinal <= G.NQ; c.fillStyle = 'rgba(7,6,26,.86)'; c.fillRect(0, 40, W, 138); c.fillStyle = cl ? '#4be3d0' : '#ff4f9a'; c.fillRect(0, 40, W, 2); c.fillRect(0, 176, W, 2);
-  A.txt(G.posFinal + ' / 10', W / 2 + 2, 66, '#15122b', 28, 'center'); A.txt(G.posFinal + ' / 10', W / 2, 64, cl ? '#4be3d0' : '#ff4f9a', 28, 'center');
+  num(c, G.posFinal + '/10', W / 2 + 2, 52, 3, '#15122b', 'center'); num(c, G.posFinal + '/10', W / 2, 50, 3, cl ? '#4be3d0' : '#ff4f9a', 'center');
   A.txt(cl ? T[10] : T[11], W / 2, 90, '#ffffff', 12, 'center');
   if (cl) { A.txt(T[14] + '  +' + G.premio, W / 2, 110, '#ffd23f', 11, 'center'); A.txt(T[33] + '  ' + G.kosCorrida, W / 2, 126, '#ff7ab8', 10, 'center');
     A.txt(T[15] + '  +' + (G.up * 100).toFixed(1) + '%', W / 2, 142, '#ff9a3c', 10, 'center');
@@ -661,6 +676,12 @@ function piloto(tec, i, lerdo) {
   tec.esq = tec.dir = tec.cima = tec.baixo = false;
   if (G.modo !== 'corrida') { ap.a = i % 20 === 0; return ap; }
   if (S.est !== 'moto') { ap.a = !lerdo && i % 6 === 0; return ap; }
+  // atalho de terra: entra, e lá dentro escolhe o trilho sem pedra nem tronco à frente
+  var si = Math.floor(S.z / SEG), naZona = seg(si + 3).terra && seg(si + 14).terra;
+  if (naZona) { var tr = [1.3, 1.52, 1.74], pior = [0, 0, 0], q, e;
+    for (k = 0; k < 34; k++) { var sg = seg(si + k); if (sg.sp) for (q = 0; q < sg.sp.length; q++) for (e = 0; e < 3; e++) if (Math.abs(sg.sp[q].o - tr[e]) < sg.sp[q].d + .1) pior[e] += 34 - k; }
+    e = pior[1] <= pior[0] && pior[1] <= pior[2] ? 1 : pior[0] <= pior[2] ? 0 : 2; if (pior[S.x < 1.41 ? 0 : S.x < 1.63 ? 1 : 2] === 0 && S.x > 1.25) e = S.x < 1.41 ? 0 : S.x < 1.63 ? 1 : 2;
+    if (S.x < tr[e] - .03) tec.dir = true; else if (S.x > tr[e] + .03) tec.esq = true; return ap; }
   // escolhe o caminho mais livre: as quatro faixas e os corredores entre elas (prefere a mão certa),
   // pelo tempo até o primeiro carro em cada lugar, sem atravessar um lugar que tem carro em cima agora
   var LUG = [-.75, -.5, -.25, 0, .25, .5, .75], gosto = [.5, .45, .3, .15, 0, .1, .05], livre = [9, 9, 9, 9, 9, 9, 9], aqui = 0, mf, f, lento = false;
@@ -680,6 +701,7 @@ function piloto(tec, i, lerdo) {
 window.Racha = {
   estado: function () { if (!G) return null; var S = G.s; return { semente: G.semente, corrida: G.corrida, tema: G.tema, chuva: G.chuva, modo: G.modo, pos: G.pos, posFinal: G.posFinal, z: Math.round(S.z), fim: G.zFim, x: +S.x.toFixed(2), v: Math.round(S.v), est: S.est, energia: Math.round(S.energia), dano: Math.round(G.dano), turbo: +S.turbo.toFixed(2), arma: S.arma, pts: Math.floor(G.pts + G.ptsF), kos: G.kos, vmax: Math.round(G.moto.vmax), pausa: G.pausa, fimDeJogo: G.fim, causa: G.causa, sirene: G.sirene, n: G.n }; },
   jogo: function () { return G; },
+  quadro: function (rel) { desenhaJogo(AR, rel || 0); },   // pinta o estado atual na tela (para fotografar depois de um simula)
   simula: function (quadros, semente, op) {
     op = op || {}; var ri = mulberry((semente || 1) ^ 0x51ed270b), acabou = false, tec = {}, i, k;
     var F = { W: W, H: H, c: AR.c, tec: tec, pontos: 0, vidas: 0, t: AR.t, txt: AR.txt, apertou: function () { return false; }, fim: function () { acabou = true; } };
@@ -698,6 +720,7 @@ window.Racha = {
         R.corridaMax = Math.max(R.corridaMax, G.corrida); R.pontosMax = Math.max(R.pontosMax, F.pontos); R.carrosMax = Math.max(R.carrosMax, G.carros.length); R.rivMax = Math.max(R.rivMax, G.riv.length); R.partMax = Math.max(R.partMax, G.part.length + G.pop.length); R.segsMax = Math.max(R.segsMax, G.segs.length); R.vmaxMax = Math.max(R.vmaxMax, Math.round(G.moto.vmax)); R.temas[G.tema] = 1;
         R.assinatura = (R.assinatura * 31 + F.pontos + Math.round(S.x * 64) + Math.round(S.z) % 9973 + G.carros.length * 3 + Math.round(G.riv[0].z) % 997 + G.pos) % 2147483647;
         if (op.desenha && i % op.desenha === 0) desenhaJogo(F, i / 60);
+        if (op.ate && op.ate(G)) break;
         if (acabou) { if (G.causa === 'preso') R.presos++; else if (G.causa === 'moto') R.semMoto++; else R.desclass++; junta(); R.partidas++; acabou = false; ultCorrida = 0; novoJogo(F, (semente || 1) + R.partidas); }
       }
       junta(); for (var q2 in soma) R[q2] = soma[q2];

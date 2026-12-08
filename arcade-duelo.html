@@ -153,7 +153,7 @@ function novoLutador(p, lado, x, ia) {
 }
 function novaIA(nivel) {
   var k = Math.min(1, nivel / 12);
-  return { nivel: nivel, k: k, reacao: Math.round(24 - 15 * k), def: .22 + .56 * k, agr: .35 + .4 * k, pune: .2 + .7 * k, combo: .15 + .75 * k, aa: .1 + .6 * k, erro: .5 - .42 * k, esp: .3 + .45 * k,
+  return { nivel: nivel, k: k, reacao: Math.round(24 - 15 * k), def: .22 + .56 * k, agr: .2 + .55 * k, pune: .2 + .7 * k, combo: .15 + .75 * k, aa: .1 + .6 * k, erro: .5 - .42 * k, esp: .3 + .45 * k,
     h: [], plano: null, serieVista: -1, puneVisto: -1, aaVisto: -1, projVisto: -1, comboFeito: -1, decide: 0, arAtaca: false, viuDef: 0, caido: -1 };
 }
 function novoJogo(A, semente) {
@@ -286,7 +286,7 @@ function pensa(f, o) {
   }
   if (f.est !== 'livre' || P) return;
   if (tk < M.decide) return;
-  M.decide = tk + 5 + Math.floor(R() * (20 - 12 * M.k));
+  M.decide = tk + 5 + Math.floor(R() * (34 - 26 * M.k));
   var r = R();
   // caído: chega perto e espera
   if (v.est === 'chao' || v.est === 'levanta' || v.est === 'voa') { if (d > 48) planeja(M, F, 8); else if (r < .5) planeja(M, Tr, 8); return; }
@@ -645,11 +645,10 @@ function tique(A, tec, novas) {
   var ap = function (k) { return novas.indexOf(k) >= 0; };
   switch (G.fase) {
     case 'escolha':
-      if (ap('esq')) G.cursor = (G.cursor + 5) % 6; if (ap('dir')) G.cursor = (G.cursor + 1) % 6;
-      if (ap('cima') || ap('baixo')) G.cursor = (G.cursor + 3) % 6;
+      for (var i = 0; i < novas.length; i++) { var k = novas[i]; G.cursor = (G.cursor + (k === 'esq' ? 5 : k === 'dir' ? 1 : (k === 'cima' || k === 'baixo') ? 3 : 0)) % 6; }
       if (ap('A') && G.t > 12) escolhe(A, G.cursor);
       break;
-    case 'vs': if (G.t >= 110 || (G.t > 25 && (ap('A') || ap('B')))) { G.bonusCpu = 1 + Math.min(.6, Math.max(0, G.luta - 12) * .04); comecaAssalto(A, G.jog, adversario(), null, iaDaVez()); } break;
+    case 'vs': if (G.t >= 110 || (G.t > 25 && (ap('A') || ap('B')))) { G.bonusCpu = G.luta < 5 ? .7 + .06 * G.luta : 1 + Math.min(.6, Math.max(0, G.luta - 12) * .04); comecaAssalto(A, G.jog, adversario(), null, iaDaVez()); } break;
     case 'luta': tiqueLuta(A, tec, novas); break;
     case 'placar': if (G.t >= 200 || (G.t > 40 && (ap('A') || ap('B')))) comecaLuta(A); break;
     case 'continua':
@@ -695,7 +694,7 @@ function desenhaLutador(c, f, cam) {
     var mo = MAO[f.p] && MAO[f.p][q] || [10, 40], mx = x + f.lado * mo[0], my = yb - mo[1];
     if (f.gt < m.laco.de) { var gi = G.tk * .7; anel(c, mx, my - 9, 9, 3, '#e3c88a'); c.fillStyle = '#fff6d8'; c.fillRect(Math.round(mx + Math.cos(gi) * 9), Math.round(my - 9 + Math.sin(gi) * 3), 2, 2); linha(c, mx, my, mx, my - 8, '#e3c88a'); }
     else if (f.lacoAlc > 20) { var px = x + f.lado * f.lacoAlc, py = yb - 36, n = 10;
-      for (var i = 0; i < n; i++) linha(c, mx + (px - mx) * i / n, my + (py - my) * i / n + Math.sin(i / n * Math.PI) * 5, mx + (px - mx) * (i + 1) / n, my + (py - my) * (i + 1) / n + Math.sin((i + 1) / n * Math.PI) * 5, '#e3c88a');
+      for (var i = 0; i < n; i++) linha(c, mx + (px - mx) * i / n, my + (py - my) * i / n + Math.sin(i / n * Math.PI) * 5, mx + (px - mx) * (i + 1) / n, my + (py - my) * (i + 1) / n + Math.sin((i + 1) / n * Math.PI) * 5, i % 2 ? '#f6e6b0' : '#c9a55e', 2);
       anel(c, px + f.lado * 5, py, 6, 8, '#e3c88a'); anel(c, px + f.lado * 5, py, 5, 7, '#b8975a'); }
   }
   if (f.est === 'preso') { if (f.presoTp === 'rede') rede(c, x, yb - 28, 13, 26, 0); else { anel(c, x, yb - 34, 10, 4, '#e3c88a'); anel(c, x, yb - 33, 10, 4, '#b8975a'); } }
@@ -722,21 +721,21 @@ function listaGolpes(A, p, x, y, cor) {   // os golpes de um lutador, com as set
     A.txt(e.nome + (i === 2 ? '  (' + T[15] + ')' : ''), x + 40, yy, i === 2 ? L.cor : '#ffffff', 9); }
   A.txt('A+B', x + 12, y + 36, '#ffd23f', 9, 'center'); A.txt(T[18], x + 40, y + 36, '#ffffff', 9);
   seta(c, x, y + 45, 't', '#8fd0ff'); seta(c, x + 10, y + 45, 'b', '#8fd0ff'); A.txt(T[21], x + 40, y + 48, '#8fd0ff', 9);
-  A.txt(T[19], x, y + 61, cor || '#8f88c2', 8); A.txt(T[20], x, y + 71, cor || '#8f88c2', 8);
+  A.txt(T[19], x, y + 60, cor || '#8f88c2', 8); A.txt(T[20], x, y + 69, cor || '#8f88c2', 8);
 }
 function desenhaEscolha(A) {
   var c = A.c, i, p = G.cursor, L = LUT[p];
   ret(c, 0, 0, W, H, '#151030'); for (i = 0; i < 12; i++) ret(c, 0, TETO + i * 19, W, 9, i % 2 ? '#1a1438' : '#181235');
-  sombraTxt(A, T[2], W / 2, 24, '#ffd23f', 12, 'center');
+  sombraTxt(A, T[2], W / 2, 22, '#ffd23f', 12, 'center');
   for (i = 0; i < 6; i++) { var x = 10 + i * 51, s = i === p;
-    ret(c, x - 1, 33, 50, 60, s ? LUT[i].cor : '#3a2f5a'); ret(c, x + 1, 35, 46, 56, s ? '#2c2456' : '#1d1740');
-    c.save(); c.beginPath(); c.rect(x + 1, 35, 46, 56); c.clip(); sprite(c, i, s ? Q.par1 + (Math.floor(G.tk / 16) % 2) : Q.par1, x + 22, 89, 1); c.restore(); }
-  ret(c, 6, 98, 96, 136, '#1d1740'); ret(c, 6, 98, 96, 2, L.cor);
+    ret(c, x - 1, 30, 50, 68, s ? LUT[i].cor : '#3a2f5a'); ret(c, x + 1, 32, 46, 64, s ? '#2c2456' : '#1d1740');
+    c.save(); c.beginPath(); c.rect(x + 1, 32, 46, 64); c.clip(); sprite(c, i, s ? Q.par1 + (Math.floor(G.tk / 16) % 2) : Q.par1, x + 22, 94, 1); c.restore(); }
+  ret(c, 6, 102, 96, 134, '#1d1740'); ret(c, 6, 102, 96, 2, L.cor);
   var ciclo = Math.floor(G.tk / 50) % 6, qq = [Q.par1 + (Math.floor(G.tk / 16) % 2), Q.sf_b, Q.cp_b, Q.e1b, Q.e2b, Q.fb][ciclo];
-  c.save(); c.beginPath(); c.rect(6, 100, 96, 134); c.clip(); sprite(c, p, qq, 46, 226, 1, 2); c.restore();
-  sombraTxt(A, L.n.toUpperCase(), 110, 106, L.cor, 13); A.txt(EST[p] + ' · ' + CEN[p], 110, 120, '#c9c4ee', 8);
+  c.save(); c.beginPath(); c.rect(6, 104, 96, 132); c.clip(); sprite(c, p, qq, 46, 230, 1, 2); c.restore();
+  sombraTxt(A, L.n.toUpperCase(), 110, 109, L.cor, 13); A.txt(EST[p] + ' · ' + CEN[p], 110, 122, '#c9c4ee', 8);
   var st = [[T[12], (L.vida - 85) / 35], [T[31], ((L.soco + L.chute) / 2 - .85) / .3], [T[32], (L.vel - 1.1) / .8]];
-  for (i = 0; i < 3; i++) { A.txt(st[i][0], 110 + i * 70, 132, '#8f88c2', 7); barra(c, 110 + i * 70, 137, 58, 3, .15 + .85 * st[i][1], L.cor); }
+  for (i = 0; i < 3; i++) { A.txt(st[i][0], 110 + i * 70, 133, '#8f88c2', 7); barra(c, 110 + i * 70, 138, 58, 3, .15 + .85 * st[i][1], L.cor); }
   A.txt(T[17], 110, 152, '#ffd23f', 9); listaGolpes(A, p, 112, 165);
 }
 function desenhaVs(A) {
@@ -781,7 +780,7 @@ function desenhaLuta(A) {
   if (b.combo >= 2) sombraTxt(A, b.combo + ' ' + T[27], 8, 44, '#ffd23f', 10); if (a.combo >= 2) sombraTxt(A, a.combo + ' ' + T[27], W - 8, 44, '#ffd23f', 10, 'right');
   // avisos grandes
   if (G.abre > 0) { if (G.abre > 26) sombraTxt(A, T[3] + ' ' + G.assalto, W / 2, 96, '#ffffff', 20, 'center'); else sombraTxt(A, T[4], W / 2, 96, '#ffd23f', 26, 'center'); }
-  if (G.ko) { var K = G.ko;
+  if (G.ko && G.fase === 'luta') { var K = G.ko;
     if (K.t < 90) sombraTxt(A, K.tipo === 'tempo' ? T[6] : K.venc < 0 ? T[8] : T[5], W / 2, 92, '#ff4f6a', 24, 'center');
     else { sombraTxt(A, K.venc < 0 ? T[8] : G.sim ? G.f[K.venc].L.n.toUpperCase() : K.venc === 0 ? T[9] : T[10], W / 2, 80, K.venc === 0 ? '#4be3d0' : '#ff4f6a', 20, 'center');
       if (K.bonus) { if (K.bonus.perf) sombraTxt(A, T[7] + ' +' + K.bonus.perf, W / 2, 100, '#ffd23f', 12, 'center'); sombraTxt(A, T[12] + ' +' + K.bonus.vida + '   ' + T[13] + ' +' + K.bonus.tempo, W / 2, 116, '#ffffff', 10, 'center'); } }
