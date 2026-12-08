@@ -1171,7 +1171,7 @@ function custoPos(p) {   // quanto falta até a porta do chefe, pelo mapa de cam
   var m = f.nx[n]; if (m < 0) return d;
   var nxm = (m % f.W) * 16 + 8, nym = (Math.floor(m / f.W) + 1) * 16, cxn = (n % f.W) * 16 + 8, cyn = (Math.floor(n / f.W) + 1) * 16;
   var tot = Math.abs(nxm - cxn) + Math.abs(nym - cyn) * .5, falta = Math.abs(nxm - p.x) + Math.abs(nym - p.y) * .5, dm = f.D[m];
-  return dm + (d - dm) * lim(falta / (tot || 1), 0, 1.4);
+  return dm + (d - dm) * lim(falta / (tot || 1), 0, 1);
 }
 function alvoLuta() {
   var p = G.p, i, e;
@@ -1208,7 +1208,7 @@ function pilotoFase() {   // devolve a entrada deste quadro
   if (PB.k % 4 === 0) {
     var c0 = a ? 0 : custoPos(p), pd = 45;
     if (!a) { if (c0 < PB.melhor - .2) { PB.melhor = c0; PB.parado = 0; } else PB.parado += 4; if (PB.parado > 900) pd = 4; else if (PB.parado > 420) pd = 18; } else { PB.parado = 0; PB.melhor = 1e9; }
-    var solta = G.ea && p.chao ? 1 : 0, base = G, hz = a ? 46 : 38;
+    var solta = G.ea && p.chao && p.buf <= 0 ? 1 : 0, base = G, hz = a ? 46 : 38;
     for (i = 0; i < CAND.length; i++) {
       s = ensaia(base, CAND[i], hz, a ? a.uid : 0, a ? a.hp : 0, pd, solta) - i * .001;
       if (CAND[i] === PB.plano) s += .4;   // na dúvida, continua o que estava fazendo
