@@ -6,6 +6,7 @@
       "inicio": "2026-12-08",
       "fim": "2027-02-28",
       "versao_de": 3,
+      "sempre": true,
       "imagem": "https://acaligames.com.br/soul-anvil/avisos/novidades-0-9-1.jpg",
       "titulo": {
         "pt": "Novidades da versão 0.9.1",
