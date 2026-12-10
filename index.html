@@ -100,6 +100,7 @@ nav a.ir-flip:hover i { animation: flip-mexe .5s steps(2) infinite; }
 #lang svg, #langlist svg { width: 33px; height: 22px; display: block; border: 1px solid rgba(0,0,0,.5); border-radius: 3px; flex: none; }
 #langlist { position: absolute; top: calc(100% + 10px); left: 0; background: var(--casco); border: 2px solid var(--linha); border-radius: 10px; padding: 6px; display: flex; flex-direction: column; gap: 2px; z-index: 6; box-shadow: 0 12px 30px rgba(0,0,0,.45); min-width: 220px; }
 #langlist[hidden] { display: none; }
+.so-pt[hidden] { display: none !important; }
 #langlist button { display: flex; align-items: center; gap: 12px; background: none; border: 0; color: var(--texto); font: inherit; font-size: 1rem; padding: 6px 12px 6px 8px; border-radius: 6px; text-align: left; white-space: nowrap; cursor: pointer; }
 #langlist button:hover, #langlist button.on { background: var(--casco-2); }
 #langlist button.on { box-shadow: inset 3px 0 0 var(--turquesa); }
@@ -375,6 +376,25 @@ h1 em { font-style: normal; color: var(--rosa); }
 #cortina.on { display: block; pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) { .mecs li, .chapeu .ficha > * { opacity: 1 !important; translate: none !important; filter: none !important; } .mundo .arte { clip-path: none !important; } .cinzario .arte img { -webkit-mask-image: none; mask-image: none; } .nanquim .arte img { filter: none !important; } .nanquim .ficha { opacity: 1 !important; translate: none !important; } }
 
+nav a.ir-beta { color: var(--rosa); font-weight: 600; }
+nav a.ir-beta:hover, nav a.ir-beta:focus-visible { color: #ff86b0; }
+.beta { padding-block: 72px; background: radial-gradient(60% 80% at 85% 50%, rgba(63,224,208,.10), transparent 70%); border-top: 1px solid var(--linha); }
+.beta .miolo { display: grid; grid-template-columns: 1.2fr .8fr; gap: 48px; align-items: center; }
+.beta h2 { font-family: var(--f-pixel); font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1; margin: 10px 0 14px; }
+.beta p { color: var(--texto-2); max-width: 54ch; margin: 0 0 24px; font-size: 1.05rem; }
+.beta-cta { display: inline-block; font: 700 1.2rem/1 var(--f-pixel); color: var(--ceu); background: var(--turquesa); padding: 16px 22px; border-radius: 12px; text-decoration: none; box-shadow: 0 5px 0 #1f8f86; transition: translate .08s, box-shadow .08s; }
+.beta-cta:hover { translate: 0 -2px; box-shadow: 0 7px 0 #1f8f86; }
+.beta-cta:active { translate: 0 4px; box-shadow: 0 1px 0 #1f8f86; }
+.beta-cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.beta-cracha { position: relative; display: grid; justify-items: center; gap: 8px; padding: 34px 22px 26px; border-radius: 18px; background: linear-gradient(160deg, #1b2160, #121637); border: 2px solid var(--linha); box-shadow: 0 24px 60px rgba(0,0,0,.5); transform: rotate(2deg); text-decoration: none; color: var(--texto); max-width: 340px; justify-self: center; transition: transform .2s; }
+.beta-cracha:hover { transform: rotate(0deg) translateY(-4px); }
+.beta-cracha::before { content: ""; position: absolute; top: 12px; left: 50%; width: 54px; height: 9px; margin-left: -27px; border-radius: 6px; background: var(--ceu); }
+.bc-selo { position: absolute; top: 26px; right: 18px; font: 700 .8rem/1 var(--f-pixel); letter-spacing: .08em; color: var(--ceu); background: var(--rosa); padding: 5px 8px; border-radius: 6px; }
+.bc-icones { display: flex; gap: 8px; margin-top: 18px; }
+.bc-icones img { width: 64px; height: 64px; border-radius: 14px; }
+.bc-nome { font: 700 1.5rem/1.1 var(--f-pixel); color: #59609a; margin-top: 10px; }
+.bc-cargo { font: 500 .8rem/1.4 var(--f-dado); color: var(--texto-2); }
+@media (max-width: 760px) { .beta .miolo { grid-template-columns: 1fr; gap: 28px; } .beta-cracha { transform: none; } }
 .sobre .miolo { display: grid; grid-template-columns: .8fr 1.2fr; gap: 48px; }
 .sobre p { color: var(--texto-2); margin: 0 0 14px; max-width: 38em; }
 .sobre p:first-child { color: var(--texto); font-size: 1.125rem; }
@@ -508,6 +528,7 @@ footer a { color: var(--texto-2); }
     <nav aria-label="AcaliGames">
       <a class="ir-loja" href="jogos.html"><i aria-hidden="true"></i><span data-t="nav_games">Jogos</span></a>
       <a class="ir-flip" href="fliperama.html"><i aria-hidden="true"></i><span data-t="nav_arc">Fliperama</span></a>
+      <a class="ir-beta so-pt" href="beta.html" data-t="nav_beta">Beta tester</a>
       <a href="#sobre" data-t="nav_about">Sobre</a>
       <a href="#contato" data-t="nav_contact">Contato</a>
     </nav>
@@ -673,6 +694,22 @@ footer a { color: var(--texto-2); }
     </article>
   </div>
 
+  <section id="beta" class="beta faixa so-pt">
+    <div class="miolo">
+      <div class="beta-txt">
+        <span class="rotulo" data-t="beta_tag">Teste fechado na Google Play</span>
+        <h2 data-t="beta_h">Jogue antes de todo mundo.</h2>
+        <p data-t="beta_p">Soul Anvil, Cinzário e Cidade de Nanquim estão em teste no Android. Inscreva-se como beta tester, receba o acesso antecipado e ajude a decidir o que muda antes do lançamento.</p>
+        <a class="beta-cta" href="beta.html" data-t="beta_cta">Quero ser beta tester</a>
+      </div>
+      <a class="beta-cracha" href="beta.html" tabindex="-1" aria-hidden="true">
+        <span class="bc-selo">BETA</span>
+        <span class="bc-icones"><img src="img/teste-sa.jpg" alt="" width="64" height="64"><img src="img/teste-cz.jpg" alt="" width="64" height="64"><img src="img/teste-nq.jpg" alt="" width="64" height="64"></span>
+        <span class="bc-nome">Seu nome aqui</span>
+        <span class="bc-cargo">Beta tester · Google Play</span>
+      </a>
+    </div>
+  </section>
   <section id="sobre" class="sobre faixa">
     <div class="miolo">
       <div>
@@ -984,6 +1021,7 @@ footer a { color: var(--texto-2); }
 var IDIOMAS = {
   pt: { nome: 'Português (Brasil)', html: 'pt-BR',
     nav_arc: 'Fliperama', nav_games: 'Jogos', nav_about: 'Sobre', nav_contact: 'Contato', lang: 'Idioma',
+    nav_beta: 'Beta tester', beta_tag: 'Teste fechado na Google Play', beta_h: 'Jogue antes de todo mundo.', beta_p: 'Soul Anvil, Cinzário e Cidade de Nanquim estão em teste no Android. Inscreva-se como beta tester, receba o acesso antecipado e ajude a decidir o que muda antes do lançamento.', beta_cta: 'Quero ser beta tester',
     tag: 'Estúdio independente · Brasil',
     h1: 'Mundos estranhos, <em>criaturas</em> e decisões que importam.',
     intro: 'A AcaliGames é um estúdio brasileiro de jogos independentes. Cada jogo tem o seu próprio mundo e o seu próprio traço, e todos saem em vários idiomas.',
@@ -1256,6 +1294,7 @@ function setLang(k, escolhido) {
   b.innerHTML = bandeira(k) + '<span aria-hidden="true">▾</span>';
   b.setAttribute('aria-label', TR('lang') + ': ' + IDIOMAS[k].nome); b.title = TR('lang');
   document.querySelectorAll('#langlist button').forEach(function (x) { x.classList.toggle('on', x.dataset.k === k); });
+  document.querySelectorAll('.so-pt').forEach(function (el) { el.hidden = k !== 'pt'; });
   document.dispatchEvent(new Event('acali:idioma'));
 }
 
