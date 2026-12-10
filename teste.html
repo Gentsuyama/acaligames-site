@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teste dos jogos · AcaliGames</title>
+<meta name="description" content="Links para entrar no teste fechado dos jogos da AcaliGames na Google Play.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/favicon-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Lilita+One&family=IM+Fell+English+SC&family=Anton&display=swap">
+<style>
+:root{
+  --fundo:#141113; --papel:#1d191b; --linha:#3a3236; --texto:#ece4dc; --suave:#b3a79e;
+  --sa:#ff9a3c; --sa2:#8f5bff; --cz:#e0662c; --nq:#f2efe6;
+  --f-texto:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.55 var(--f-texto);
+  padding:max(28px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+main{max-width:760px;margin:0 auto}
+header{margin:8px 0 28px}
+.marca{display:inline-flex;align-items:center;gap:10px;color:var(--suave);text-decoration:none;font-weight:500}
+.marca img{width:28px;height:28px;border-radius:7px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.1;margin:18px 0 12px;font-weight:600;text-wrap:balance}
+.intro{color:var(--suave);max-width:60ch;margin:0}
+.passos{margin:26px 0 34px;padding:18px 20px;border:1px solid var(--linha);border-radius:14px;background:var(--papel)}
+.passos h2{font-size:17px;margin:0 0 10px;font-weight:600}
+.passos ol{margin:0;padding-left:22px}
+.passos li{margin:6px 0}
+.passos li::marker{color:var(--sa);font-weight:600}
+.lista{display:grid;gap:18px}
+.jogo{display:grid;grid-template-columns:96px 1fr;gap:18px;padding:20px;border-radius:16px;background:var(--papel);border:1px solid var(--linha);position:relative;overflow:hidden}
+.jogo::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--cor)}
+.jogo img{width:96px;height:96px;border-radius:20px;display:block}
+.jogo > div{min-width:0}
+.jogo h3{margin:0 0 4px;font-weight:400;line-height:1.1;color:var(--cor)}
+.sa{--cor:var(--sa)} .sa h3{font-family:"Lilita One",system-ui,sans-serif;font-size:30px}
+.cz{--cor:var(--cz)} .cz h3{font-family:"IM Fell English SC",Georgia,serif;font-size:32px}
+.nq{--cor:var(--nq)} .nq h3{font-family:"Anton",Impact,sans-serif;font-size:30px;letter-spacing:.02em;text-transform:uppercase}
+.jogo p{margin:0 0 14px;color:var(--suave)}
+.botoes{display:flex;flex-wrap:wrap;gap:10px}
+.botoes a,.botoes button{font:600 15px/1 var(--f-texto);padding:12px 16px;border-radius:10px;text-decoration:none;cursor:pointer;border:1px solid var(--cor);transition:background .15s,color .15s}
+.entrar{background:var(--cor);color:#151012}
+.baixar{background:transparent;color:var(--cor)}
+.copiar{background:transparent;color:var(--suave);border-color:var(--linha)!important}
+.botoes a:hover,.botoes button:hover{filter:brightness(1.12)}
+.botoes a:focus-visible,.botoes button:focus-visible{outline:3px solid var(--texto);outline-offset:2px}
+.link{display:block;margin-top:10px;font-size:13px;color:var(--suave);word-break:break-all;user-select:all}
+.lista-aviso{margin:34px 0 0;padding:18px 20px;border-radius:14px;border:1px dashed var(--linha);color:var(--suave)}
+.lista-aviso strong{color:var(--texto)}
+.email{color:var(--texto);font-weight:600;user-select:all}
+footer{margin-top:34px;color:var(--suave);font-size:14px}
+footer a{color:var(--texto)}
+@media (max-width:520px){
+  .jogo{grid-template-columns:64px 1fr;gap:14px;padding:16px}
+  .jogo img{width:64px;height:64px;border-radius:14px}
+  .botoes a,.botoes button{flex:1 1 auto;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="marca" href="https://acaligames.com.br"><img src="img/icone-180.png" alt="">AcaliGames</a>
+    <h1>Teste fechado na Google Play</h1>
+    <p class="intro">Os jogos abaixo estão em teste no Android. Quem está na lista de testadores joga antes de todo mundo e recebe as atualizações pela própria Play Store.</p>
+  </header>
+
+  <section class="passos" aria-labelledby="como">
+    <h2 id="como">Como entrar</h2>
+    <ol>
+      <li>No celular, abra <strong>Entrar no teste</strong> do jogo, usando a mesma conta Google que você mandou para a lista.</li>
+      <li>Toque em <strong>Tornar-se testador</strong>.</li>
+      <li>Depois toque em <strong>Baixar na Play Store</strong> e instale.</li>
+    </ol>
+  </section>
+
+  <div class="lista">
+    <article class="jogo sa">
+      <img src="img/teste-sa.jpg" alt="Ícone do Soul Anvil">
+      <div>
+        <h3>Soul Anvil</h3>
+        <p>Junte peças na esteira, escolha a alma de um monstro e forje soldados para defender a sua base.</p>
+        <div class="botoes">
+          <a class="entrar" href="https://play.google.com/apps/testing/com.soulanvil.jogo" target="_blank" rel="noopener">Entrar no teste</a>
+          <a class="baixar" href="https://play.google.com/store/apps/details?id=com.soulanvil.jogo" target="_blank" rel="noopener">Baixar na Play Store</a>
+          <button class="copiar" type="button" data-link="https://play.google.com/apps/testing/com.soulanvil.jogo">Copiar link</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="jogo cz">
+      <img src="img/teste-cz.jpg" alt="Ícone do Cinzário">
+      <div>
+        <h3>Cinzário</h3>
+        <p>Roguelike tático por turnos. Cinzária queimou numa só noite, e o fogo veio do poço. Alguém precisa descer.</p>
+        <div class="botoes">
+          <a class="entrar" href="https://play.google.com/apps/testing/com.acaligames.cinzario.gratis" target="_blank" rel="noopener">Entrar no teste</a>
+          <a class="baixar" href="https://play.google.com/store/apps/details?id=com.acaligames.cinzario.gratis" target="_blank" rel="noopener">Baixar na Play Store</a>
+          <button class="copiar" type="button" data-link="https://play.google.com/apps/testing/com.acaligames.cinzario.gratis">Copiar link</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="jogo nq">
+      <img src="img/teste-nq.jpg" alt="Ícone de Cidade de Nanquim">
+      <div>
+        <h3>Cidade de Nanquim</h3>
+        <p>RPG de cartas noir dentro de um gibi: as suas cartas são balões de fala.</p>
+        <div class="botoes">
+          <a class="entrar" href="https://play.google.com/apps/testing/com.acaligames.cidadedenanquim" target="_blank" rel="noopener">Entrar no teste</a>
+          <a class="baixar" href="https://play.google.com/store/apps/details?id=com.acaligames.cidadedenanquim" target="_blank" rel="noopener">Baixar na Play Store</a>
+          <button class="copiar" type="button" data-link="https://play.google.com/apps/testing/com.acaligames.cidadedenanquim">Copiar link</button>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <p class="lista-aviso"><strong>Ainda não está na lista?</strong> O link só abre para quem foi adicionado. Mande o e-mail da sua conta Google para <span class="email">comercial@acaligames.com.br</span> ou na DM do Instagram <span class="email">@acaligames</span>. Depois de entrar, fique com o jogo instalado e abra de vez em quando: isso ajuda o jogo a chegar a todo mundo.</p>
+
+  <footer><a href="https://acaligames.com.br">acaligames.com.br</a></footer>
+</main>
+<script>
+document.querySelectorAll('.copiar').forEach(function(b){
+  b.addEventListener('click',function(){
+    var t=b.dataset.link, o=b.textContent;
+    function ok(){b.textContent='Link copiado';setTimeout(function(){b.textContent=o},1800)}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){prompt('Copie o link:',t)})}
+    else{prompt('Copie o link:',t)}
+  });
+});
+</script>
+</body>
+</html>
