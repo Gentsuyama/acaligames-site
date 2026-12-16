@@ -1,0 +1,133 @@
+# AcaliGames
+
+> A AcaliGames é um estúdio independente brasileiro de jogos. Faz jogos para PC, celular e escolas, em vários idiomas desde o primeiro dia, com a comunidade participando por playtests e demos. Usa IA como ferramenta de produção (arte, código, áudio e tradução), sempre com direção e curadoria humanas, e declara esse uso nas páginas das lojas.
+
+AcaliGames is an independent game studio from Brazil making games for PC, mobile and schools, localized in several languages from day one. AI is used as a production tool with human direction, and disclosed on every store page.
+
+## Specimens
+
+Você acorda sozinho num planeta estranho, com o módulo avariado e o rádio mudo, enquanto mundos inteiros somem no céu. Os alienígenas chegam em ondas cada vez maiores; o DNA de cada linhagem abatida vira poder (munição, golpes especiais, drones), e cada morte deixa você voltar um pouco mais forte.
+
+- Gênero: Roguelike de ação e sobrevivência contra hordas, ficção científica
+- Situação: Em desenvolvimento, a caminho da Steam; o jogo está indo para o 3D.
+- Onde jogar: PC (Steam)
+- Idiomas: 8 idiomas, incluindo português e inglês
+- Página: https://acaligames.com.br/#mundo-specimens
+- Estúdio: AcaliGames (Brasil)
+
+In English: Sci-fi horde-survival roguelike for PC (Steam), now moving to 3D. In development.
+
+## Cinzário
+
+Uma cidade que queimou numa noite só e um poço que precisa ser descido. Suas ações saem de três roletas de faces que você mesmo monta (passos, ataques, guarda e magias); o dado da dor cobra em sangue cada caveira. Magias de fogo, gelo, raio e sombra crescem num Livro de Magias a cada descida.
+
+- Gênero: Roguelike tático por turnos, fantasia sombria
+- Situação: Disponível no itch.io; versão Android em teste fechado na Google Play.
+- Onde jogar: Windows, Mac e Android
+- Idiomas: 8 idiomas: português, inglês, espanhol, francês, italiano, chinês simplificado, japonês e tailandês
+- Preço: US$ 3 no itch.io
+- Página: https://acaligames.itch.io/cinzario
+- Estúdio: AcaliGames (Brasil)
+
+In English: Turn-based tactical roguelike in a dark-fantasy world. Build three dice-like reels, survive the dice of pain. Out now on itch.io (US$3); Android in closed beta.
+
+## Cidade de Nanquim
+
+Na Cidade de Nanquim chove tinta, e quem some da revista some do mundo. Sete, um figurante sem falas, pega um balão vazio para investigar quem arrancou a página 12. As cartas são balões de fala: você vence estourando os balões dos outros e virando as palavras deles contra eles, em brigas, interrogatórios e debates. Cada caso vira uma revista desenhada com as suas jogadas.
+
+- Gênero: RPG roguelike de cartas, noir, dentro de uma história em quadrinhos
+- Situação: Disponível grátis no itch.io; versão Android em teste fechado na Google Play.
+- Onde jogar: Windows, Mac e Android
+- Idiomas: 8 idiomas, incluindo português e inglês
+- Preço: Grátis no itch.io
+- Página: https://acaligames.itch.io/cidade-de-nanquim
+- Estúdio: AcaliGames (Brasil)
+
+In English: Noir card roguelike RPG set inside a comic book: speech balloons are your cards. Free on itch.io; Android in closed beta.
+
+## Soul Anvil
+
+Uma máquina manda peças de equipamento por uma esteira sem parar. Combinações de peças viram soldados, e só uma alma os faz andar; cada inimigo derrotado deixa uma alma. Partidas curtas de defender a base, pensadas para o celular.
+
+- Gênero: Autobattler de defender a base, para celular
+- Situação: Versão beta: em teste fechado na Google Play.
+- Onde jogar: Celular (Android)
+- Página: https://acaligames.com.br/#mundo-soulanvil
+- Estúdio: AcaliGames (Brasil)
+
+In English: Mobile base-defense autobattler: forge soldiers from gear on a conveyor belt and souls from fallen enemies. Android closed beta.
+
+## Chapeuzinho
+
+O conto clássico em traço preto e branco: a vovó está doente e a única estrada atravessa a floresta. Cada vez que você olha para os lados, o lobo dá um passo na sua direção. Curto, para jogar de uma vez, com fones. Contém sangue e imagens perturbadoras.
+
+- Gênero: Terror curto, em nanquim preto e branco
+- Situação: Jogável no fliperama da locadora do site da AcaliGames.
+- Onde jogar: Navegador (no fliperama do site)
+- Idiomas: 8 idiomas
+- Preço: Grátis
+- Página: https://acaligames.com.br/#mundo-chapeuzinho
+- Estúdio: AcaliGames (Brasil)
+
+In English: Short black-and-white ink horror take on Little Red Riding Hood. Free, in the arcade of the AcaliGames website.
+
+## Ricordi
+
+Ninguém na vila lembra de você. Nem você. Regar, colher, conversar e brigar: tudo sai da sua mão de cartas, e as habilidades são memórias guardadas em álbuns de fotos. Cada morador conversa de um jeito, e você tem uma casa e um terreno para limpar, plantar e construir.
+
+- Gênero: RPG de vila com cartas, aconchegante
+- Situação: Em desenvolvimento.
+- Onde jogar: PC (Windows)
+- Página: https://acaligames.com.br/#mundo-ricordi
+- Estúdio: AcaliGames (Brasil)
+
+In English: Cozy village RPG where every action is a card and skills are memories. In development for PC.
+
+## Tenebrina
+
+A batalha final aconteceu sem ela: ela estava no banheiro. Tenebrina, a menor dos generais do Rei Demônio, sai do próprio corpo e vira sombra na parede. No escuro fica mais forte; onde a luz é demais, não há sombra para onde fugir. Cada cenário é um teatrinho de papel recortado à luz de vela.
+
+- Gênero: Ação e exploração 2D com elementos de roguelike
+- Situação: Em desenvolvimento.
+- Onde jogar: PC (Windows)
+- Página: https://acaligames.com.br/#mundo-tenebrina
+- Estúdio: AcaliGames (Brasil)
+
+In English: 2D action-exploration with roguelike elements: play as a tiny shadow general in a papercraft world. In development.
+
+## EmojiMix
+
+Mini pessoas em pixel moram na tela do computador, brincam em cima das janelas e na barra de tarefas e ensinam a criança a usar mouse, teclado e digitação como quem brinca: 69 aulas em 8 trilhas, contas de aluno com senha de figurinhas para os pequenos e painel do professor. Tudo fica no computador da escola, sem anúncios e sem conta online.
+
+- Gênero: Jogo educativo de informática para crianças (etiqueta "Aprender brincando")
+- Situação: Instalador pronto para Windows; versão para escolas com contas de aluno e painel do professor.
+- Onde jogar: PC (Windows), funciona sem internet
+- Preço: Licença anual por escola; fale com a gente
+- Página: https://acaligames.com.br/#mundo-emojimix
+- Estúdio: AcaliGames (Brasil)
+
+In English: Educational desktop game for kids: pixel characters living on the screen teach mouse, keyboard and typing. 69 lessons in 8 tracks, teacher panel, works offline. Licensed to schools.
+
+## Fliperama AcaliGames
+
+Uma locadora de jogos em 3D no site da AcaliGames, com uma máquina de fliperama cheia de minijogos inspirados em clássicos antigos (corrida, pinball, cobrinha, blocos, pescaria, ritmo e outros), feitos para tornar o site uma experiência nova para os jogadores.
+
+- Gênero: Coleção de minijogos de navegador inspirados em clássicos antigos
+- Situação: No ar, grátis, dentro da locadora 3D do site.
+- Onde jogar: Navegador (PC e celular)
+- Idiomas: Vários idiomas
+- Preço: Grátis
+- Página: https://acaligames.com.br/jogos.html
+- Estúdio: AcaliGames (Brasil)
+
+In English: A 3D video-rental store on our website with an arcade cabinet full of free mini-games inspired by old classics.
+
+## Contato
+
+- Site: https://acaligames.com.br
+- E-mail comercial, imprensa e escolas: comercial@acaligames.com.br
+- itch.io: https://acaligames.itch.io
+- TikTok: https://www.tiktok.com/@acaligames
+- Beta tester (Google Play): https://acaligames.com.br/beta.html
+
+Atualizado em 2026-12-16

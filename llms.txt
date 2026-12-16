@@ -1,0 +1,50 @@
+# AcaliGames
+
+> A AcaliGames é um estúdio independente brasileiro de jogos. Faz jogos para PC, celular e escolas, em vários idiomas desde o primeiro dia, com a comunidade participando por playtests e demos. Usa IA como ferramenta de produção (arte, código, áudio e tradução), sempre com direção e curadoria humanas, e declara esse uso nas páginas das lojas.
+
+AcaliGames is an independent game studio from Brazil making games for PC, mobile and schools, localized in several languages from day one. AI is used as a production tool with human direction, and disclosed on every store page.
+
+## Jogos
+
+- [Specimens](https://acaligames.com.br/guia/jogos/specimens.md): Roguelike de ação e sobrevivência contra hordas, ficção científica. Em desenvolvimento, a caminho da Steam; o jogo está indo para o 3D.
+- [Cinzário](https://acaligames.com.br/guia/jogos/cinzario.md): Roguelike tático por turnos, fantasia sombria. Disponível no itch.io; versão Android em teste fechado na Google Play.
+- [Cidade de Nanquim](https://acaligames.com.br/guia/jogos/cidade-de-nanquim.md): RPG roguelike de cartas, noir, dentro de uma história em quadrinhos. Disponível grátis no itch.io; versão Android em teste fechado na Google Play.
+- [Soul Anvil](https://acaligames.com.br/guia/jogos/soul-anvil.md): Autobattler de defender a base, para celular. Versão beta: em teste fechado na Google Play.
+- [Chapeuzinho](https://acaligames.com.br/guia/jogos/chapeuzinho.md): Terror curto, em nanquim preto e branco. Jogável no fliperama da locadora do site da AcaliGames.
+- [Ricordi](https://acaligames.com.br/guia/jogos/ricordi.md): RPG de vila com cartas, aconchegante. Em desenvolvimento.
+- [Tenebrina](https://acaligames.com.br/guia/jogos/tenebrina.md): Ação e exploração 2D com elementos de roguelike. Em desenvolvimento.
+- [EmojiMix](https://acaligames.com.br/guia/jogos/emojimix.md): Jogo educativo de informática para crianças (etiqueta "Aprender brincando"). Instalador pronto para Windows; versão para escolas com contas de aluno e painel do professor.
+- [Fliperama AcaliGames](https://acaligames.com.br/guia/jogos/fliperama.md): Coleção de minijogos de navegador inspirados em clássicos antigos. No ar, grátis, dentro da locadora 3D do site.
+
+## Estilos
+
+- [Roguelikes](https://acaligames.com.br/guia/estilos/roguelike.md): Jogos em que cada partida é diferente e morrer faz parte do caminho.
+- [Ação](https://acaligames.com.br/guia/estilos/acao.md): Jogos de reflexo e movimento.
+- [Fantasia sombria](https://acaligames.com.br/guia/estilos/fantasia-sombria.md): Mundos escuros, monstros e magia.
+- [Estratégia e tática](https://acaligames.com.br/guia/estilos/estrategia.md): Jogos de pensar a jogada: turnos, combinações e defesa de base.
+- [Jogos de cartas](https://acaligames.com.br/guia/estilos/cartas.md): Jogos em que as ações saem de uma mão de cartas.
+- [Quadrinhos e noir](https://acaligames.com.br/guia/estilos/quadrinhos.md): Jogos com linguagem de história em quadrinhos.
+- [Terror](https://acaligames.com.br/guia/estilos/terror.md): Jogos curtos de medo, para jogar com fones e a luz apagada.
+- [Aconchegantes (cozy)](https://acaligames.com.br/guia/estilos/aconchegante.md): Jogos calmos de vila, plantação e convivência.
+- [Para celular](https://acaligames.com.br/guia/estilos/celular.md): Jogos pensados para jogar no celular.
+- [Aprender brincando](https://acaligames.com.br/guia/estilos/educativo.md): Jogos feitos para aprender, na escola ou em casa: a lição vira brincadeira.
+- [Fliperama no navegador](https://acaligames.com.br/guia/estilos/fliperama.md): Minijogos grátis inspirados em clássicos antigos, direto no site.
+
+## Para jogadores, escolas e imprensa
+
+- [Seja beta tester](https://acaligames.com.br/beta.html): teste fechado na Google Play de Soul Anvil, Cinzário e Cidade de Nanquim.
+- [Locadora e fliperama](https://acaligames.com.br/jogos.html): todos os jogos numa locadora em 3D, com minijogos grátis.
+- Escolas: o EmojiMix é licenciado por escola. Imprensa e creators: chaves de teste e kit de imprensa sob pedido.
+
+## Contato
+
+- Site: https://acaligames.com.br
+- E-mail comercial, imprensa e escolas: comercial@acaligames.com.br
+- itch.io: https://acaligames.itch.io
+- TikTok: https://www.tiktok.com/@acaligames
+- Beta tester (Google Play): https://acaligames.com.br/beta.html
+
+## Optional
+
+- [Tudo num arquivo só](https://acaligames.com.br/llms-full.txt)
+- Atualizado em 2026-12-16
