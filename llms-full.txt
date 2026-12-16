@@ -1,133 +1,373 @@
 # AcaliGames
 
-> A AcaliGames é um estúdio independente brasileiro de jogos. Faz jogos para PC, celular e escolas, em vários idiomas desde o primeiro dia, com a comunidade participando por playtests e demos. Usa IA como ferramenta de produção (arte, código, áudio e tradução), sempre com direção e curadoria humanas, e declara esse uso nas páginas das lojas.
+> A AcaliGames é um estúdio independente brasileiro de jogos. Faz jogos para PC, celular, navegador e escolas, em vários idiomas desde o primeiro dia, com a comunidade participando por playtests e demos. Cada jogo tem o seu próprio mundo e o seu próprio traço: pixel art espacial, fantasia sombria, quadrinhos noir em nanquim, papel recortado, cartoon aconchegante. Usa IA como ferramenta de produção, sempre com direção e curadoria humanas, e declara esse uso nas lojas.
 
-AcaliGames is an independent game studio from Brazil making games for PC, mobile and schools, localized in several languages from day one. AI is used as a production tool with human direction, and disclosed on every store page.
+AcaliGames is an independent game studio from Brazil making games for PC, mobile, browser and schools, localized in several languages from day one. Each game has its own world and art style. AI is used as a production tool with human direction, and disclosed on every store page.
 
 ## Specimens
 
-Você acorda sozinho num planeta estranho, com o módulo avariado e o rádio mudo, enquanto mundos inteiros somem no céu. Os alienígenas chegam em ondas cada vez maiores; o DNA de cada linhagem abatida vira poder (munição, golpes especiais, drones), e cada morte deixa você voltar um pouco mais forte.
+Você acorda sozinho num planeta estranho, com o módulo avariado e o rádio mudo, enquanto mundos inteiros somem no céu. Os alienígenas chegam em ondas cada vez maiores.
 
+### Como se joga
+Fique em movimento, mire e não deixe o módulo cair. O DNA de cada linhagem de alien abatida enche uma cápsula; entre as ondas você escolhe como ela evolui (munição, golpes especiais ou drones). Quando você cai, volta levando parte do que conquistou e salta de planeta em planeta.
+
+### Arte
+Pixel art espacial em 2D, com biomas como geleira, cânion, pradaria, luas e estações espaciais. O jogo está migrando para 3D.
+
+### Para quem é
+Quem gosta de roguelikes de ação com ondas de inimigos, builds e partidas de "só mais uma".
+
+### Ficha
 - Gênero: Roguelike de ação e sobrevivência contra hordas, ficção científica
 - Situação: Em desenvolvimento, a caminho da Steam; o jogo está indo para o 3D.
 - Onde jogar: PC (Steam)
 - Idiomas: 8 idiomas, incluindo português e inglês
 - Página: https://acaligames.com.br/#mundo-specimens
-- Estúdio: AcaliGames (Brasil)
+- Estúdio: AcaliGames, estúdio independente do Brasil
+- Gêneros: [Roguelikes e roguelites](https://acaligames.com.br/guia/generos/roguelike.md), [Ação](https://acaligames.com.br/guia/generos/acao.md)
+- Temas: [Ficção científica e espaço](https://acaligames.com.br/guia/temas/ficcao-cientifica.md)
+- Estilo de arte: [Pixel art](https://acaligames.com.br/guia/arte/pixel-art.md), [3D](https://acaligames.com.br/guia/arte/3d.md), [Arte feita com IA e direção humana](https://acaligames.com.br/guia/arte/arte-com-ia.md)
+- Mecânicas: [Sobrevivência contra hordas](https://acaligames.com.br/guia/mecanicas/hordas.md), [Morrer e voltar mais forte](https://acaligames.com.br/guia/mecanicas/progressao-roguelite.md)
+- Plataformas: [PC (Windows)](https://acaligames.com.br/guia/plataformas/pc-windows.md), [Steam](https://acaligames.com.br/guia/plataformas/steam.md)
 
-In English: Sci-fi horde-survival roguelike for PC (Steam), now moving to 3D. In development.
+### Buscas relacionadas
+roguelike de hordas brasileiro; jogo de sobrevivência contra alienígenas; survivor-like indie brasileiro; jogo indie brasileiro para a Steam; pixel art espacial.
+
+### In English
+Sci-fi horde-survival roguelike for PC (Steam), now moving to 3D. In development.
 
 ## Cinzário
 
-Uma cidade que queimou numa noite só e um poço que precisa ser descido. Suas ações saem de três roletas de faces que você mesmo monta (passos, ataques, guarda e magias); o dado da dor cobra em sangue cada caveira. Magias de fogo, gelo, raio e sombra crescem num Livro de Magias a cada descida.
+Uma cidade que queimou numa noite só, e um poço que alguém precisa descer.
 
+### Como se joga
+Suas ações saem de três roletas que você mesmo monta, face por face: passos, ataques, guarda e magias. O dado da dor cobra em sangue cada caveira que sai; morrer te traz de volta, mas o dado fica mais faminto. Magias de fogo, gelo, raio e sombra crescem num Livro de Magias a cada descida, por andares cada vez mais fundos, com monstros de manias próprias e chefes.
+
+### Arte
+Fantasia sombria ilustrada: ruínas em cinzas, brasas, pedra e uma escadaria descendo para a masmorra.
+
+### Para quem é
+Quem gosta de roguelikes táticos, dados, montar builds e masmorras sombrias.
+
+### Ficha
 - Gênero: Roguelike tático por turnos, fantasia sombria
 - Situação: Disponível no itch.io; versão Android em teste fechado na Google Play.
 - Onde jogar: Windows, Mac e Android
 - Idiomas: 8 idiomas: português, inglês, espanhol, francês, italiano, chinês simplificado, japonês e tailandês
 - Preço: US$ 3 no itch.io
 - Página: https://acaligames.itch.io/cinzario
-- Estúdio: AcaliGames (Brasil)
+- Estúdio: AcaliGames, estúdio independente do Brasil
+- Gêneros: [Roguelikes e roguelites](https://acaligames.com.br/guia/generos/roguelike.md), [Estratégia e tática](https://acaligames.com.br/guia/generos/estrategia.md), [RPG](https://acaligames.com.br/guia/generos/rpg.md)
+- Temas: [Fantasia sombria](https://acaligames.com.br/guia/temas/fantasia-sombria.md)
+- Estilo de arte: [Fantasia sombria ilustrada](https://acaligames.com.br/guia/arte/fantasia-sombria-ilustrada.md), [Arte feita com IA e direção humana](https://acaligames.com.br/guia/arte/arte-com-ia.md)
+- Mecânicas: [Combate por turnos](https://acaligames.com.br/guia/mecanicas/turnos.md), [Dados e roletas](https://acaligames.com.br/guia/mecanicas/dados-e-roletas.md), [Morrer e voltar mais forte](https://acaligames.com.br/guia/mecanicas/progressao-roguelite.md)
+- Plataformas: [PC (Windows)](https://acaligames.com.br/guia/plataformas/pc-windows.md), [Mac](https://acaligames.com.br/guia/plataformas/mac.md), [Android](https://acaligames.com.br/guia/plataformas/android.md), [itch.io](https://acaligames.com.br/guia/plataformas/itch-io.md)
 
-In English: Turn-based tactical roguelike in a dark-fantasy world. Build three dice-like reels, survive the dice of pain. Out now on itch.io (US$3); Android in closed beta.
+### Buscas relacionadas
+roguelike tático por turnos; roguelike de dados; dungeon crawler brasileiro; jogo de fantasia sombria indie; jogo indie brasileiro no itch.io.
+
+### In English
+Turn-based tactical roguelike in a dark-fantasy world: build three dice-like reels and survive the dice of pain. Out now on itch.io (US$3); Android in closed beta.
 
 ## Cidade de Nanquim
 
-Na Cidade de Nanquim chove tinta, e quem some da revista some do mundo. Sete, um figurante sem falas, pega um balão vazio para investigar quem arrancou a página 12. As cartas são balões de fala: você vence estourando os balões dos outros e virando as palavras deles contra eles, em brigas, interrogatórios e debates. Cada caso vira uma revista desenhada com as suas jogadas.
+Na Cidade de Nanquim chove tinta, e quem some da revista some do mundo. Sete, um figurante sem falas, pega um balão vazio para investigar quem arrancou a página 12. Os moradores sabem que vivem num gibi.
 
+### Como se joga
+As cartas são balões de fala (fala, grito, sussurro, pensamento, onomatopeia), e o formato do balão é o poder dele. Você vence estourando os balões dos outros ou puxando o rabicho para mudar quem está falando, em brigas desenhadas quadro a quadro, interrogatórios em que é preciso acertar o tom e debates em que a citação certa desmente a mentira. Cada carta é um adesivo que você monta, e cada caso vira uma revista desenhada com as suas jogadas.
+
+### Arte
+Quadrinhos noir em nanquim: páginas em preto e branco com retícula, balões e onomatopeias, sobre a mesa do letrista com tinteiro e lápis.
+
+### Para quem é
+Quem gosta de jogos de cartas, histórias de detetive, quadrinhos e humor seco.
+
+### Ficha
 - Gênero: RPG roguelike de cartas, noir, dentro de uma história em quadrinhos
 - Situação: Disponível grátis no itch.io; versão Android em teste fechado na Google Play.
 - Onde jogar: Windows, Mac e Android
 - Idiomas: 8 idiomas, incluindo português e inglês
 - Preço: Grátis no itch.io
 - Página: https://acaligames.itch.io/cidade-de-nanquim
-- Estúdio: AcaliGames (Brasil)
+- Estúdio: AcaliGames, estúdio independente do Brasil
+- Gêneros: [Jogos de cartas e deckbuilders](https://acaligames.com.br/guia/generos/cartas.md), [Roguelikes e roguelites](https://acaligames.com.br/guia/generos/roguelike.md), [RPG](https://acaligames.com.br/guia/generos/rpg.md)
+- Temas: [Noir e investigação](https://acaligames.com.br/guia/temas/noir-e-detetive.md), [Metalinguagem e quadrinhos](https://acaligames.com.br/guia/temas/metalinguagem.md), [Humor](https://acaligames.com.br/guia/temas/humor.md)
+- Estilo de arte: [Estilo história em quadrinhos](https://acaligames.com.br/guia/arte/quadrinhos.md), [Nanquim e preto e branco](https://acaligames.com.br/guia/arte/nanquim-preto-e-branco.md), [Arte feita com IA e direção humana](https://acaligames.com.br/guia/arte/arte-com-ia.md)
+- Mecânicas: [Cartas e deckbuilding](https://acaligames.com.br/guia/mecanicas/cartas.md), [Morrer e voltar mais forte](https://acaligames.com.br/guia/mecanicas/progressao-roguelite.md)
+- Plataformas: [PC (Windows)](https://acaligames.com.br/guia/plataformas/pc-windows.md), [Mac](https://acaligames.com.br/guia/plataformas/mac.md), [Android](https://acaligames.com.br/guia/plataformas/android.md), [itch.io](https://acaligames.com.br/guia/plataformas/itch-io.md)
 
-In English: Noir card roguelike RPG set inside a comic book: speech balloons are your cards. Free on itch.io; Android in closed beta.
+### Buscas relacionadas
+jogo de detetive em quadrinhos; deckbuilder brasileiro; jogo de cartas noir; jogo com balões de fala; jogo grátis no itch.io; jogo de investigação indie.
+
+### In English
+Noir card roguelike RPG set inside a comic book: speech balloons are your cards. Free on itch.io; Android in closed beta.
 
 ## Soul Anvil
 
-Uma máquina manda peças de equipamento por uma esteira sem parar. Combinações de peças viram soldados, e só uma alma os faz andar; cada inimigo derrotado deixa uma alma. Partidas curtas de defender a base, pensadas para o celular.
+A máquina não para. As almas também não.
 
+### Como se joga
+Uma máquina manda peças de equipamento por uma esteira sem parar. Combinações de peças viram soldados, e só uma alma os faz andar; cada inimigo derrotado deixa uma alma, e a cor dela diz com quais peças combina. Partidas curtas de defender a base, pensadas para o celular.
+
+### Arte
+Fantasia sombria ilustrada para celular: equipamentos vivos de rosto escuro e olhos acesos, tons de brasa e ouro.
+
+### Para quem é
+Quem gosta de estratégia rápida no celular, combinar peças e defender a base.
+
+### Ficha
 - Gênero: Autobattler de defender a base, para celular
 - Situação: Versão beta: em teste fechado na Google Play.
 - Onde jogar: Celular (Android)
 - Página: https://acaligames.com.br/#mundo-soulanvil
-- Estúdio: AcaliGames (Brasil)
+- Estúdio: AcaliGames, estúdio independente do Brasil
+- Gêneros: [Estratégia e tática](https://acaligames.com.br/guia/generos/estrategia.md), [Jogos para celular](https://acaligames.com.br/guia/generos/celular.md)
+- Temas: [Fantasia sombria](https://acaligames.com.br/guia/temas/fantasia-sombria.md)
+- Estilo de arte: [Fantasia sombria ilustrada](https://acaligames.com.br/guia/arte/fantasia-sombria-ilustrada.md), [Arte feita com IA e direção humana](https://acaligames.com.br/guia/arte/arte-com-ia.md)
+- Mecânicas: [Autobattler](https://acaligames.com.br/guia/mecanicas/autobattler.md), [Defesa de base](https://acaligames.com.br/guia/mecanicas/defesa-de-base.md), [Combinar peças](https://acaligames.com.br/guia/mecanicas/combinar-pecas.md)
+- Plataformas: [Android](https://acaligames.com.br/guia/plataformas/android.md)
 
-In English: Mobile base-defense autobattler: forge soldiers from gear on a conveyor belt and souls from fallen enemies. Android closed beta.
+### Buscas relacionadas
+autobattler para celular; jogo de defender a base no Android; jogo de combinar peças; jogo de estratégia brasileiro para celular.
+
+### In English
+Mobile base-defense autobattler: forge soldiers from gear on a conveyor belt and souls from fallen enemies. Android closed beta.
 
 ## Chapeuzinho
 
-O conto clássico em traço preto e branco: a vovó está doente e a única estrada atravessa a floresta. Cada vez que você olha para os lados, o lobo dá um passo na sua direção. Curto, para jogar de uma vez, com fones. Contém sangue e imagens perturbadoras.
+O conto clássico, contado como terror: a vovó está doente e a única estrada até a casa dela atravessa a floresta. Dizem que alguma coisa anda entre as árvores, sempre um pouco mais perto de quem tem medo.
 
+### Como se joga
+A trilha é uma só: chegue à casa da vovó antes que a floresta termine de escurecer. Cada vez que você olha para os lados, o lobo dá um passo na sua direção, e ele nunca recua. Curto, para jogar de uma vez, com fones. Contém sangue e imagens perturbadoras.
+
+### Arte
+Traço preto de nanquim sobre papel, chuva de tinta, e o vermelho da capa como a cor que se destaca.
+
+### Para quem é
+Quem gosta de terror curto, contos de fadas sombrios e arte em preto e branco.
+
+### Ficha
 - Gênero: Terror curto, em nanquim preto e branco
 - Situação: Jogável no fliperama da locadora do site da AcaliGames.
 - Onde jogar: Navegador (no fliperama do site)
 - Idiomas: 8 idiomas
 - Preço: Grátis
 - Página: https://acaligames.com.br/#mundo-chapeuzinho
-- Estúdio: AcaliGames (Brasil)
+- Estúdio: AcaliGames, estúdio independente do Brasil
+- Gêneros: [Terror](https://acaligames.com.br/guia/generos/terror.md)
+- Temas: [Contos de fadas recontados](https://acaligames.com.br/guia/temas/contos-de-fadas.md)
+- Estilo de arte: [Nanquim e preto e branco](https://acaligames.com.br/guia/arte/nanquim-preto-e-branco.md)
+- Mecânicas: [Tensão: olhar tem preço](https://acaligames.com.br/guia/mecanicas/tensao-e-olhar.md)
+- Plataformas: [Navegador](https://acaligames.com.br/guia/plataformas/navegador.md)
 
-In English: Short black-and-white ink horror take on Little Red Riding Hood. Free, in the arcade of the AcaliGames website.
+### Buscas relacionadas
+jogo de terror curto grátis; Chapeuzinho Vermelho jogo de terror; jogo de terror em preto e branco; jogo de terror no navegador.
+
+### In English
+Short black-and-white ink horror take on Little Red Riding Hood. Free, in the arcade of the AcaliGames website.
 
 ## Ricordi
 
-Ninguém na vila lembra de você. Nem você. Regar, colher, conversar e brigar: tudo sai da sua mão de cartas, e as habilidades são memórias guardadas em álbuns de fotos. Cada morador conversa de um jeito, e você tem uma casa e um terreno para limpar, plantar e construir.
+Ninguém na vila lembra de você. Nem você. Os moradores contam histórias sobre alguém que viveu ali.
 
+### Como se joga
+Regar, colher, conversar e brigar: tudo sai da sua mão de cartas, e experimentar o que está à sua frente pode virar uma carta nova. As habilidades são memórias guardadas em álbuns de fotos. Cada morador conversa de um jeito, e você tem uma casa e um terreno para limpar, plantar e construir.
+
+### Arte
+Cartoon colorido e aconchegante: a vila vista de cima, contorno escuro, tons de creme, grama e areia.
+
+### Para quem é
+Quem gosta de jogos cozy de fazenda e vila, com um mistério pessoal e cartas.
+
+### Ficha
 - Gênero: RPG de vila com cartas, aconchegante
 - Situação: Em desenvolvimento.
 - Onde jogar: PC (Windows)
 - Página: https://acaligames.com.br/#mundo-ricordi
-- Estúdio: AcaliGames (Brasil)
+- Estúdio: AcaliGames, estúdio independente do Brasil
+- Gêneros: [Jogos aconchegantes (cozy)](https://acaligames.com.br/guia/generos/aconchegante.md), [Jogos de cartas e deckbuilders](https://acaligames.com.br/guia/generos/cartas.md), [RPG](https://acaligames.com.br/guia/generos/rpg.md)
+- Temas: [Vida na vila e fazenda](https://acaligames.com.br/guia/temas/vila-e-fazenda.md), [Memória e identidade](https://acaligames.com.br/guia/temas/memoria.md)
+- Estilo de arte: [Cartoon aconchegante](https://acaligames.com.br/guia/arte/cartoon-aconchegante.md), [Arte feita com IA e direção humana](https://acaligames.com.br/guia/arte/arte-com-ia.md)
+- Mecânicas: [Cartas e deckbuilding](https://acaligames.com.br/guia/mecanicas/cartas.md), [Simulação de vida](https://acaligames.com.br/guia/mecanicas/simulacao-de-vida.md)
+- Plataformas: [PC (Windows)](https://acaligames.com.br/guia/plataformas/pc-windows.md)
 
-In English: Cozy village RPG where every action is a card and skills are memories. In development for PC.
+### Buscas relacionadas
+jogo cozy de fazenda com cartas; RPG de vila brasileiro; farming sim com cartas; jogo aconchegante indie.
+
+### In English
+Cozy village RPG where every action is a card and skills are memories. In development for PC.
 
 ## Tenebrina
 
-A batalha final aconteceu sem ela: ela estava no banheiro. Tenebrina, a menor dos generais do Rei Demônio, sai do próprio corpo e vira sombra na parede. No escuro fica mais forte; onde a luz é demais, não há sombra para onde fugir. Cada cenário é um teatrinho de papel recortado à luz de vela.
+A batalha final aconteceu sem ela: ela estava no banheiro. Tenebrina é a menor dos generais do Rei Demônio.
 
+### Como se joga
+Tenebrina sai do próprio corpo, vira sombra na parede e volta quando quer; o que acontece com a sombra acontece com o dono. No escuro ela fica mais forte; onde a luz é demais, não há sombra para onde fugir.
+
+### Arte
+Teatrinho de papel recortado à luz de vela: silhuetas, sombras projetadas e cenários de papel.
+
+### Para quem é
+Quem gosta de ação 2D, jogar como vilã e mundos de luz e sombra com humor.
+
+### Ficha
 - Gênero: Ação e exploração 2D com elementos de roguelike
 - Situação: Em desenvolvimento.
 - Onde jogar: PC (Windows)
 - Página: https://acaligames.com.br/#mundo-tenebrina
-- Estúdio: AcaliGames (Brasil)
+- Estúdio: AcaliGames, estúdio independente do Brasil
+- Gêneros: [Ação](https://acaligames.com.br/guia/generos/acao.md), [Roguelikes e roguelites](https://acaligames.com.br/guia/generos/roguelike.md)
+- Temas: [Luz e sombra](https://acaligames.com.br/guia/temas/luz-e-sombra.md), [Vilões e monstros como protagonistas](https://acaligames.com.br/guia/temas/viloes-e-monstros.md), [Humor](https://acaligames.com.br/guia/temas/humor.md), [Fantasia sombria](https://acaligames.com.br/guia/temas/fantasia-sombria.md)
+- Estilo de arte: [Papel recortado (papercraft)](https://acaligames.com.br/guia/arte/papel-recortado.md), [Arte feita com IA e direção humana](https://acaligames.com.br/guia/arte/arte-com-ia.md)
+- Mecânicas: [Luz e sombra como mecânica](https://acaligames.com.br/guia/mecanicas/luz-e-sombra.md)
+- Plataformas: [PC (Windows)](https://acaligames.com.br/guia/plataformas/pc-windows.md)
 
-In English: 2D action-exploration with roguelike elements: play as a tiny shadow general in a papercraft world. In development.
+### Buscas relacionadas
+jogo de sombra e luz; jogo de papel recortado; jogar como vilã; jogo indie de ação 2D brasileiro.
+
+### In English
+2D action-exploration with roguelike elements: play as a tiny shadow general in a papercraft world. In development.
 
 ## EmojiMix
 
-Mini pessoas em pixel moram na tela do computador, brincam em cima das janelas e na barra de tarefas e ensinam a criança a usar mouse, teclado e digitação como quem brinca: 69 aulas em 8 trilhas, contas de aluno com senha de figurinhas para os pequenos e painel do professor. Tudo fica no computador da escola, sem anúncios e sem conta online.
+Inspirado nos bichinhos de área de trabalho dos primeiros computadores: mini pessoas em pixel moram na tela, brincam em cima das janelas e na barra de tarefas, jogam bola e conversam com balões de emoji.
 
+### Como se joga
+Ensina a criança a usar um computador de verdade (mouse, teclado e digitação) como quem brinca: 69 aulas em 8 trilhas, contas de aluno com senha de figurinhas para os pequenos e painel do professor com o progresso de cada um. Tudo fica no computador da escola, sem anúncios e sem conta online.
+
+### Arte
+Pixel art colorida de personagens pequenos (princesas, príncipes, magos, bichinhos e móveis) andando sobre as janelas e a barra de tarefas.
+
+### Para quem é
+Escolas, laboratórios de informática e famílias com crianças da educação infantil ao fundamental.
+
+### Ficha
 - Gênero: Jogo educativo de informática para crianças (etiqueta "Aprender brincando")
 - Situação: Instalador pronto para Windows; versão para escolas com contas de aluno e painel do professor.
 - Onde jogar: PC (Windows), funciona sem internet
 - Preço: Licença anual por escola; fale com a gente
 - Página: https://acaligames.com.br/#mundo-emojimix
-- Estúdio: AcaliGames (Brasil)
+- Estúdio: AcaliGames, estúdio independente do Brasil
+- Gêneros: [Aprender brincando (jogos educativos)](https://acaligames.com.br/guia/generos/educativo.md)
+- Temas: [Escola e informática](https://acaligames.com.br/guia/temas/escola-e-informatica.md), [Retrô e nostalgia](https://acaligames.com.br/guia/temas/retro.md)
+- Estilo de arte: [Pixel art](https://acaligames.com.br/guia/arte/pixel-art.md), [Arte feita com IA e direção humana](https://acaligames.com.br/guia/arte/arte-com-ia.md)
+- Mecânicas: [Aulas de mouse, teclado e digitação](https://acaligames.com.br/guia/mecanicas/aulas-e-digitacao.md)
+- Plataformas: [PC (Windows)](https://acaligames.com.br/guia/plataformas/pc-windows.md)
 
-In English: Educational desktop game for kids: pixel characters living on the screen teach mouse, keyboard and typing. 69 lessons in 8 tracks, teacher panel, works offline. Licensed to schools.
+### Buscas relacionadas
+jogo para ensinar digitação para crianças; jogo educativo de informática para escola; aprender a usar mouse e teclado brincando; bichinho de área de trabalho educativo; software educativo offline para escolas.
+
+### In English
+Educational desktop game for kids: pixel characters living on the screen teach mouse, keyboard and typing. 69 lessons in 8 tracks, teacher panel, works offline. Licensed to schools.
 
 ## Fliperama AcaliGames
 
-Uma locadora de jogos em 3D no site da AcaliGames, com uma máquina de fliperama cheia de minijogos inspirados em clássicos antigos (corrida, pinball, cobrinha, blocos, pescaria, ritmo e outros), feitos para tornar o site uma experiência nova para os jogadores.
+Uma locadora de jogos em 3D no site da AcaliGames, com uma máquina de fliperama cheia de minijogos inspirados em clássicos antigos, feitos para tornar o site uma experiência nova para os jogadores.
 
+### Como se joga
+Corrida, pinball, cobrinha, blocos, pescaria, ritmo, nave, travessia e outros: partidas rápidas para bater o próprio recorde, direto no navegador.
+
+### Arte
+Pixel art retrô de fliperama, numa locadora em 3D desenhada no navegador.
+
+### Para quem é
+Quem quer jogar algo rápido e grátis no navegador, com nostalgia de fliperama.
+
+### Ficha
 - Gênero: Coleção de minijogos de navegador inspirados em clássicos antigos
 - Situação: No ar, grátis, dentro da locadora 3D do site.
 - Onde jogar: Navegador (PC e celular)
-- Idiomas: Vários idiomas
 - Preço: Grátis
 - Página: https://acaligames.com.br/jogos.html
-- Estúdio: AcaliGames (Brasil)
+- Estúdio: AcaliGames, estúdio independente do Brasil
+- Gêneros: [Fliperama e arcade](https://acaligames.com.br/guia/generos/arcade.md)
+- Temas: [Retrô e nostalgia](https://acaligames.com.br/guia/temas/retro.md)
+- Estilo de arte: [Pixel art](https://acaligames.com.br/guia/arte/pixel-art.md)
+- Mecânicas: [Minijogos de pontuação](https://acaligames.com.br/guia/mecanicas/minijogos.md)
+- Plataformas: [Navegador](https://acaligames.com.br/guia/plataformas/navegador.md)
 
-In English: A 3D video-rental store on our website with an arcade cabinet full of free mini-games inspired by old classics.
+### Buscas relacionadas
+minijogos grátis no navegador; jogos de fliperama online; jogos inspirados em clássicos do fliperama.
+
+### In English
+A 3D video-rental store on our website with an arcade cabinet full of free mini-games inspired by old classics.
+
+## Como a AcaliGames faz jogos
+
+> Design humano, produção acelerada por IA e jogadores reais testando antes do lançamento.
+
+1. **Design no papel.** Todo jogo começa em regras, equilíbrio e sensação de jogo, com a disciplina dos jogos de tabuleiro.
+2. **Produção acelerada por IA.** A IA ajuda com arte, código, áudio e tradução. Pessoas dirigem e escolhem cada peça: a arte nasce de fichas de personagem e é corrigida até ficar fiel ao estilo de cada jogo.
+3. **Jogadores reais.** Testes fechados na Google Play e no itch.io antes do lançamento; o retorno dos jogadores guia cada atualização.
+4. **Tudo às claras.** O uso de IA é declarado nas páginas das lojas.
+5. **Vários idiomas desde o primeiro dia**, para jogar no mundo todo.
+
+Todo jogo que amamos foi feito por profissionais que abriram o caminho. A IA não apaga esse trabalho: ela nasce dele e leva essa inspiração adiante. A barreira técnica está caindo, e queremos ajudar novos criadores a mostrar do que são capazes.
+
+Estilos de arte que usamos: Pixel art, 3D, Nanquim e preto e branco, Estilo história em quadrinhos, Fantasia sombria ilustrada, Cartoon aconchegante, Papel recortado (papercraft), Arte feita com IA e direção humana.
 
 ## Contato
 
 - Site: https://acaligames.com.br
-- E-mail comercial, imprensa e escolas: comercial@acaligames.com.br
+- E-mail comercial, imprensa, creators e escolas: comercial@acaligames.com.br
 - itch.io: https://acaligames.itch.io
 - TikTok: https://www.tiktok.com/@acaligames
+- LinkedIn: https://www.linkedin.com/company/acaligames
+- Beta tester (Google Play): https://acaligames.com.br/beta.html
+
+## Perguntas frequentes sobre a AcaliGames
+
+### O que é a AcaliGames?
+
+A AcaliGames é um estúdio independente brasileiro de jogos. Faz jogos para PC, celular, navegador e escolas, em vários idiomas desde o primeiro dia, com a comunidade participando por playtests e demos. Cada jogo tem o seu próprio mundo e o seu próprio traço: pixel art espacial, fantasia sombria, quadrinhos noir em nanquim, papel recortado, cartoon aconchegante. Usa IA como ferramenta de produção, sempre com direção e curadoria humanas, e declara esse uso nas lojas.
+
+### Quais são os jogos da AcaliGames?
+
+Specimens (roguelike de ação e sobrevivência contra hordas, ficção científica); Cinzário (roguelike tático por turnos, fantasia sombria); Cidade de Nanquim (rpg roguelike de cartas, noir, dentro de uma história em quadrinhos); Soul Anvil (autobattler de defender a base, para celular); Chapeuzinho (terror curto, em nanquim preto e branco); Ricordi (rpg de vila com cartas, aconchegante); Tenebrina (ação e exploração 2d com elementos de roguelike); EmojiMix (jogo educativo de informática para crianças (etiqueta "aprender brincando")); Fliperama AcaliGames (coleção de minijogos de navegador inspirados em clássicos antigos).
+
+### A AcaliGames tem roguelikes?
+
+Sim: Specimens, Cinzário, Cidade de Nanquim, Tenebrina. Veja https://acaligames.com.br/guia/generos/roguelike.md
+
+### Tem jogo grátis?
+
+Sim: Cidade de Nanquim, Chapeuzinho, Fliperama AcaliGames. A Cidade de Nanquim é grátis no itch.io; o Chapeuzinho e os minijogos do Fliperama rodam no navegador, dentro da locadora do site (https://acaligames.com.br/jogos.html).
+
+### Quais jogos estão na Google Play?
+
+Cinzário, Cidade de Nanquim, Soul Anvil estão em teste fechado no Android. Inscrição de beta tester: https://acaligames.com.br/beta.html
+
+### Tem jogo educativo para escola?
+
+Sim, o EmojiMix: ensina mouse, teclado e digitação para crianças, com 69 aulas em 8 trilhas, contas de aluno e painel do professor, sem internet. Licença anual por escola. Veja https://acaligames.com.br/guia/jogos/emojimix.md
+
+### Que estilos de arte a AcaliGames usa?
+
+Cada jogo tem o seu: Specimens: Pixel art espacial em 2D, com biomas como geleira, cânion, pradaria, luas e estações espaciais. O jogo está migrando para 3D.; Cinzário: Fantasia sombria ilustrada: ruínas em cinzas, brasas, pedra e uma escadaria descendo para a masmorra.; Cidade de Nanquim: Quadrinhos noir em nanquim: páginas em preto e branco com retícula, balões e onomatopeias, sobre a mesa do letrista com tinteiro e lápis.; Soul Anvil: Fantasia sombria ilustrada para celular: equipamentos vivos de rosto escuro e olhos acesos, tons de brasa e ouro.; Chapeuzinho: Traço preto de nanquim sobre papel, chuva de tinta, e o vermelho da capa como a cor que se destaca.; Ricordi: Cartoon colorido e aconchegante: a vila vista de cima, contorno escuro, tons de creme, grama e areia.; Tenebrina: Teatrinho de papel recortado à luz de vela: silhuetas, sombras projetadas e cenários de papel.; EmojiMix: Pixel art colorida de personagens pequenos (princesas, príncipes, magos, bichinhos e móveis) andando sobre as janelas e a barra de tarefas.
+
+### Os jogos são feitos com IA?
+
+A IA é ferramenta de produção (arte, código, áudio e tradução), com direção e curadoria humanas em cada peça, e o uso é declarado nas lojas. Veja https://acaligames.com.br/guia/como-fazemos.md
+
+### Em quais idiomas?
+
+Os jogos saem em vários idiomas desde o primeiro dia; Cinzário e Cidade de Nanquim, por exemplo, em 8 idiomas, incluindo português e inglês. O site está em 10 idiomas.
+
+### Quando sai o Specimens?
+
+O Specimens está em desenvolvimento, a caminho da Steam, e indo para o 3D. Novidades no TikTok @acaligames.
+
+### Como falar com o estúdio, pedir chave de teste ou kit de imprensa?
+
+Pelo e-mail comercial@acaligames.com.br.
+
+### Contato
+
+- Site: https://acaligames.com.br
+- E-mail comercial, imprensa, creators e escolas: comercial@acaligames.com.br
+- itch.io: https://acaligames.itch.io
+- TikTok: https://www.tiktok.com/@acaligames
+- LinkedIn: https://www.linkedin.com/company/acaligames
 - Beta tester (Google Play): https://acaligames.com.br/beta.html
 
 Atualizado em 2026-12-16

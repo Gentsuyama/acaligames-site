@@ -5,6 +5,8 @@
   <url><loc>https://acaligames.com.br/beta.html</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://acaligames.com.br/llms.txt</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://acaligames.com.br/llms-full.txt</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/perguntas-frequentes.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/como-fazemos.md</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://acaligames.com.br/guia/jogos/specimens.md</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://acaligames.com.br/guia/jogos/cinzario.md</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://acaligames.com.br/guia/jogos/cidade-de-nanquim.md</loc><lastmod>2026-12-16</lastmod></url>
@@ -14,15 +16,53 @@
   <url><loc>https://acaligames.com.br/guia/jogos/tenebrina.md</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://acaligames.com.br/guia/jogos/emojimix.md</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://acaligames.com.br/guia/jogos/fliperama.md</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://acaligames.com.br/guia/estilos/roguelike.md</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://acaligames.com.br/guia/estilos/acao.md</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://acaligames.com.br/guia/estilos/fantasia-sombria.md</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://acaligames.com.br/guia/estilos/estrategia.md</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://acaligames.com.br/guia/estilos/cartas.md</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://acaligames.com.br/guia/estilos/quadrinhos.md</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://acaligames.com.br/guia/estilos/terror.md</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://acaligames.com.br/guia/estilos/aconchegante.md</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://acaligames.com.br/guia/estilos/celular.md</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://acaligames.com.br/guia/estilos/educativo.md</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://acaligames.com.br/guia/estilos/fliperama.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/generos/roguelike.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/generos/acao.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/generos/estrategia.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/generos/cartas.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/generos/rpg.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/generos/terror.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/generos/aconchegante.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/generos/educativo.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/generos/arcade.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/generos/celular.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/temas/ficcao-cientifica.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/temas/fantasia-sombria.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/temas/contos-de-fadas.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/temas/noir-e-detetive.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/temas/metalinguagem.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/temas/vila-e-fazenda.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/temas/memoria.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/temas/luz-e-sombra.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/temas/viloes-e-monstros.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/temas/escola-e-informatica.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/temas/humor.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/temas/retro.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/arte/pixel-art.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/arte/3d.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/arte/nanquim-preto-e-branco.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/arte/quadrinhos.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/arte/fantasia-sombria-ilustrada.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/arte/cartoon-aconchegante.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/arte/papel-recortado.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/arte/arte-com-ia.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/mecanicas/hordas.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/mecanicas/turnos.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/mecanicas/dados-e-roletas.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/mecanicas/cartas.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/mecanicas/progressao-roguelite.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/mecanicas/autobattler.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/mecanicas/defesa-de-base.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/mecanicas/combinar-pecas.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/mecanicas/simulacao-de-vida.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/mecanicas/luz-e-sombra.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/mecanicas/tensao-e-olhar.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/mecanicas/aulas-e-digitacao.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/mecanicas/minijogos.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/plataformas/pc-windows.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/plataformas/mac.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/plataformas/android.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/plataformas/navegador.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/plataformas/steam.md</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://acaligames.com.br/guia/plataformas/itch-io.md</loc><lastmod>2026-12-16</lastmod></url>
 </urlset>

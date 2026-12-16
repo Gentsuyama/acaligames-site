@@ -1,8 +1,8 @@
 # AcaliGames
 
-> A AcaliGames é um estúdio independente brasileiro de jogos. Faz jogos para PC, celular e escolas, em vários idiomas desde o primeiro dia, com a comunidade participando por playtests e demos. Usa IA como ferramenta de produção (arte, código, áudio e tradução), sempre com direção e curadoria humanas, e declara esse uso nas páginas das lojas.
+> A AcaliGames é um estúdio independente brasileiro de jogos. Faz jogos para PC, celular, navegador e escolas, em vários idiomas desde o primeiro dia, com a comunidade participando por playtests e demos. Cada jogo tem o seu próprio mundo e o seu próprio traço: pixel art espacial, fantasia sombria, quadrinhos noir em nanquim, papel recortado, cartoon aconchegante. Usa IA como ferramenta de produção, sempre com direção e curadoria humanas, e declara esse uso nas lojas.
 
-AcaliGames is an independent game studio from Brazil making games for PC, mobile and schools, localized in several languages from day one. AI is used as a production tool with human direction, and disclosed on every store page.
+AcaliGames is an independent game studio from Brazil making games for PC, mobile, browser and schools, localized in several languages from day one. Each game has its own world and art style. AI is used as a production tool with human direction, and disclosed on every store page.
 
 ## Jogos
 
@@ -16,32 +16,84 @@ AcaliGames is an independent game studio from Brazil making games for PC, mobile
 - [EmojiMix](https://acaligames.com.br/guia/jogos/emojimix.md): Jogo educativo de informática para crianças (etiqueta "Aprender brincando"). Instalador pronto para Windows; versão para escolas com contas de aluno e painel do professor.
 - [Fliperama AcaliGames](https://acaligames.com.br/guia/jogos/fliperama.md): Coleção de minijogos de navegador inspirados em clássicos antigos. No ar, grátis, dentro da locadora 3D do site.
 
-## Estilos
+## Gêneros
 
-- [Roguelikes](https://acaligames.com.br/guia/estilos/roguelike.md): Jogos em que cada partida é diferente e morrer faz parte do caminho.
-- [Ação](https://acaligames.com.br/guia/estilos/acao.md): Jogos de reflexo e movimento.
-- [Fantasia sombria](https://acaligames.com.br/guia/estilos/fantasia-sombria.md): Mundos escuros, monstros e magia.
-- [Estratégia e tática](https://acaligames.com.br/guia/estilos/estrategia.md): Jogos de pensar a jogada: turnos, combinações e defesa de base.
-- [Jogos de cartas](https://acaligames.com.br/guia/estilos/cartas.md): Jogos em que as ações saem de uma mão de cartas.
-- [Quadrinhos e noir](https://acaligames.com.br/guia/estilos/quadrinhos.md): Jogos com linguagem de história em quadrinhos.
-- [Terror](https://acaligames.com.br/guia/estilos/terror.md): Jogos curtos de medo, para jogar com fones e a luz apagada.
-- [Aconchegantes (cozy)](https://acaligames.com.br/guia/estilos/aconchegante.md): Jogos calmos de vila, plantação e convivência.
-- [Para celular](https://acaligames.com.br/guia/estilos/celular.md): Jogos pensados para jogar no celular.
-- [Aprender brincando](https://acaligames.com.br/guia/estilos/educativo.md): Jogos feitos para aprender, na escola ou em casa: a lição vira brincadeira.
-- [Fliperama no navegador](https://acaligames.com.br/guia/estilos/fliperama.md): Minijogos grátis inspirados em clássicos antigos, direto no site.
+- [Roguelikes e roguelites](https://acaligames.com.br/guia/generos/roguelike.md): Jogos em que cada partida é diferente e morrer faz parte do caminho: você volta, aprende e vai mais fundo.
+- [Ação](https://acaligames.com.br/guia/generos/acao.md): Jogos de reflexo, movimento e mira.
+- [Estratégia e tática](https://acaligames.com.br/guia/generos/estrategia.md): Jogos de pensar a jogada: turnos, combinações e defesa de base.
+- [Jogos de cartas e deckbuilders](https://acaligames.com.br/guia/generos/cartas.md): Jogos em que as ações saem de uma mão de cartas que você monta.
+- [RPG](https://acaligames.com.br/guia/generos/rpg.md): Jogos de personagem, progresso e história.
+- [Terror](https://acaligames.com.br/guia/generos/terror.md): Jogos curtos de medo e tensão, para jogar com fones e a luz apagada.
+- [Jogos aconchegantes (cozy)](https://acaligames.com.br/guia/generos/aconchegante.md): Jogos calmos de vila, plantação, convivência e casa para cuidar.
+- [Aprender brincando (jogos educativos)](https://acaligames.com.br/guia/generos/educativo.md): Jogos feitos para aprender, na escola ou em casa: a lição vira brincadeira.
+- [Fliperama e arcade](https://acaligames.com.br/guia/generos/arcade.md): Minijogos rápidos de pontuação, inspirados em clássicos antigos.
+- [Jogos para celular](https://acaligames.com.br/guia/generos/celular.md): Jogos pensados para partidas no celular.
 
-## Para jogadores, escolas e imprensa
+## Temas
 
+- [Ficção científica e espaço](https://acaligames.com.br/guia/temas/ficcao-cientifica.md): Planetas estranhos, alienígenas, naves e estações espaciais.
+- [Fantasia sombria](https://acaligames.com.br/guia/temas/fantasia-sombria.md): Mundos escuros de cinzas, masmorras, monstros, almas e magia.
+- [Contos de fadas recontados](https://acaligames.com.br/guia/temas/contos-de-fadas.md): Histórias clássicas contadas de outro jeito.
+- [Noir e investigação](https://acaligames.com.br/guia/temas/noir-e-detetive.md): Mistério, chuva, interrogatórios e casos para resolver.
+- [Metalinguagem e quadrinhos](https://acaligames.com.br/guia/temas/metalinguagem.md): Personagens que sabem que vivem dentro de um gibi.
+- [Vida na vila e fazenda](https://acaligames.com.br/guia/temas/vila-e-fazenda.md): Plantar, colher, construir e conhecer os vizinhos.
+- [Memória e identidade](https://acaligames.com.br/guia/temas/memoria.md): Esquecer, lembrar e descobrir quem você é.
+- [Luz e sombra](https://acaligames.com.br/guia/temas/luz-e-sombra.md): Mundos em que a luz e a escuridão mudam o que dá para fazer.
+- [Vilões e monstros como protagonistas](https://acaligames.com.br/guia/temas/viloes-e-monstros.md): Jogar do lado de quem normalmente é o inimigo.
+- [Escola e informática](https://acaligames.com.br/guia/temas/escola-e-informatica.md): Aprender a usar o computador: mouse, teclado e digitação.
+- [Humor](https://acaligames.com.br/guia/temas/humor.md): Jogos com piada, ironia e situações absurdas.
+- [Retrô e nostalgia](https://acaligames.com.br/guia/temas/retro.md): Inspiração nos jogos de fliperama e nos computadores antigos.
+
+## Estilos de arte
+
+- [Pixel art](https://acaligames.com.br/guia/arte/pixel-art.md): Arte em pixels, do retrô ao detalhado.
+- [3D](https://acaligames.com.br/guia/arte/3d.md): Jogos em três dimensões.
+- [Nanquim e preto e branco](https://acaligames.com.br/guia/arte/nanquim-preto-e-branco.md): Traço de pena e tinta preta sobre papel, com pouca ou nenhuma cor.
+- [Estilo história em quadrinhos](https://acaligames.com.br/guia/arte/quadrinhos.md): Quadros, balões de fala, retícula e onomatopeias.
+- [Fantasia sombria ilustrada](https://acaligames.com.br/guia/arte/fantasia-sombria-ilustrada.md): Ilustração escura de brasas, pedra, ouro e névoa.
+- [Cartoon aconchegante](https://acaligames.com.br/guia/arte/cartoon-aconchegante.md): Cores quentes, contorno escuro e formas arredondadas.
+- [Papel recortado (papercraft)](https://acaligames.com.br/guia/arte/papel-recortado.md): Cenários de papel recortado iluminados como um teatrinho de sombras.
+- [Arte feita com IA e direção humana](https://acaligames.com.br/guia/arte/arte-com-ia.md): Arte gerada com ajuda de IA a partir de fichas de personagem, escolhida e corrigida por pessoas, peça por peça.
+
+## Mecânicas
+
+- [Sobrevivência contra hordas](https://acaligames.com.br/guia/mecanicas/hordas.md): Ondas cada vez maiores de inimigos; fique em movimento e evolua.
+- [Combate por turnos](https://acaligames.com.br/guia/mecanicas/turnos.md): Cada ação é pensada; o inimigo responde na vez dele.
+- [Dados e roletas](https://acaligames.com.br/guia/mecanicas/dados-e-roletas.md): Ações que saem de dados ou roletas que você monta face por face.
+- [Cartas e deckbuilding](https://acaligames.com.br/guia/mecanicas/cartas.md): Montar e melhorar o próprio baralho entre as lutas.
+- [Morrer e voltar mais forte](https://acaligames.com.br/guia/mecanicas/progressao-roguelite.md): Parte do que você conquista fica para a próxima tentativa.
+- [Autobattler](https://acaligames.com.br/guia/mecanicas/autobattler.md): Você monta o exército; a batalha acontece sozinha.
+- [Defesa de base](https://acaligames.com.br/guia/mecanicas/defesa-de-base.md): Segurar ondas de inimigos antes que cheguem até você.
+- [Combinar peças](https://acaligames.com.br/guia/mecanicas/combinar-pecas.md): Juntar peças diferentes para criar unidades novas.
+- [Simulação de vida](https://acaligames.com.br/guia/mecanicas/simulacao-de-vida.md): Plantar, colher, construir e conviver.
+- [Luz e sombra como mecânica](https://acaligames.com.br/guia/mecanicas/luz-e-sombra.md): Esconder-se, atravessar e atacar usando as sombras.
+- [Tensão: olhar tem preço](https://acaligames.com.br/guia/mecanicas/tensao-e-olhar.md): Cada olhada para os lados deixa o perigo mais perto.
+- [Aulas de mouse, teclado e digitação](https://acaligames.com.br/guia/mecanicas/aulas-e-digitacao.md): Lições em trilhas, do primeiro clique à digitação sem olhar.
+- [Minijogos de pontuação](https://acaligames.com.br/guia/mecanicas/minijogos.md): Partidas rápidas para bater o próprio recorde.
+
+## Plataformas
+
+- [PC (Windows)](https://acaligames.com.br/guia/plataformas/pc-windows.md): Jogos para computador com Windows.
+- [Mac](https://acaligames.com.br/guia/plataformas/mac.md): Jogos para computadores Apple.
+- [Android](https://acaligames.com.br/guia/plataformas/android.md): Jogos para celular Android (Google Play).
+- [Navegador](https://acaligames.com.br/guia/plataformas/navegador.md): Jogos que rodam direto no navegador, sem instalar.
+- [Steam](https://acaligames.com.br/guia/plataformas/steam.md): Jogos a caminho da Steam.
+- [itch.io](https://acaligames.com.br/guia/plataformas/itch-io.md): Jogos disponíveis em https://acaligames.itch.io
+
+## Sobre o estúdio
+
+- [Perguntas frequentes](https://acaligames.com.br/guia/perguntas-frequentes.md): jogos grátis, roguelikes, Google Play, escolas, arte, IA, idiomas.
+- [Como fazemos jogos](https://acaligames.com.br/guia/como-fazemos.md): design no papel, produção acelerada por IA com direção humana, playtests.
 - [Seja beta tester](https://acaligames.com.br/beta.html): teste fechado na Google Play de Soul Anvil, Cinzário e Cidade de Nanquim.
 - [Locadora e fliperama](https://acaligames.com.br/jogos.html): todos os jogos numa locadora em 3D, com minijogos grátis.
-- Escolas: o EmojiMix é licenciado por escola. Imprensa e creators: chaves de teste e kit de imprensa sob pedido.
 
 ## Contato
 
 - Site: https://acaligames.com.br
-- E-mail comercial, imprensa e escolas: comercial@acaligames.com.br
+- E-mail comercial, imprensa, creators e escolas: comercial@acaligames.com.br
 - itch.io: https://acaligames.itch.io
 - TikTok: https://www.tiktok.com/@acaligames
+- LinkedIn: https://www.linkedin.com/company/acaligames
 - Beta tester (Google Play): https://acaligames.com.br/beta.html
 
 ## Optional
