@@ -314,5 +314,13 @@ footer a{color:var(--texto)}
   });
 })();
 </script>
+<script>
+/* vindo do botão de um jogo (index.html#mundo-...): já marca esse jogo na lista */
+(function () {
+  var j = /[?&]jogo=(sa|cz|nq)\b/.exec(location.search); if (!j) return;
+  var i = document.querySelector('.j-' + j[1] + ' input'); if (!i || i.checked) return;
+  i.checked = true; i.dispatchEvent(new Event('change', { bubbles: true }));
+})();
+</script>
 </body>
 </html>

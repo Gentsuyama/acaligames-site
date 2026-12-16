@@ -515,6 +515,41 @@ footer a { color: var(--texto-2); }
 .emojimix .mecs li { background: #fff; border: 3px solid var(--em-tinta); border-radius: 14px; box-shadow: 0 6px 0 var(--em-tinta); }
 .emojimix .mecs strong { font-family: var(--f-pixel); font-weight: 700; color: var(--em-roxo); }
 
+/* ===== botão "seja beta tester" de cada jogo em teste na Google Play (só em português, como a página de inscrição) ===== */
+.teste-beta { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; padding: 10px 20px 10px 12px; line-height: 1.1; text-align: left; transition: translate .15s, box-shadow .2s, filter .2s; }
+.teste-beta i { flex: none; width: 34px; height: 34px; display: block; }
+.teste-beta svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.teste-beta b { display: block; font-weight: 400; font-size: 1.12rem; }
+.teste-beta small { display: block; font-size: .76rem; margin-top: 4px; opacity: .88; }
+.teste-beta:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+/* Cinzário: brasa num bloco de pedra */
+.tb-cz { color: var(--cz-osso); font-family: "IM Fell English SC", Georgia, serif, var(--cjk); border: 1px solid #8a5a2e; border-radius: 3px; outline: 1px solid rgba(242,133,51,.35); outline-offset: 3px;
+  background: radial-gradient(120% 150% at 50% 135%, rgba(242,133,51,.55), transparent 62%), linear-gradient(#2d221b, #14100d); box-shadow: 0 0 22px rgba(242,133,51,.22), inset 0 0 14px rgba(0,0,0,.65); }
+.tb-cz b { font-size: 1.22rem; letter-spacing: .02em; text-shadow: 0 0 14px rgba(242,133,51,.6); }
+.tb-cz small { font-family: var(--f-texto); color: #d9b98c; }
+.tb-cz:hover { box-shadow: 0 0 36px rgba(242,133,51,.5), inset 0 0 14px rgba(0,0,0,.5); translate: 0 -2px; }
+/* Cidade de Nanquim: quadro de gibi com retícula */
+.tb-nq { color: var(--nq-tinta); font-family: var(--f-gibi); border: 3px solid var(--nq-tinta); border-radius: 0; rotate: -1.5deg; box-shadow: 5px 5px 0 var(--nq-tinta);
+  background: radial-gradient(circle, rgba(15,13,13,.13) 1.2px, transparent 1.6px) 0 0 / 7px 7px, var(--nq-caixa); }
+.tb-nq b { text-transform: uppercase; letter-spacing: .03em; font-size: 1.2rem; }
+.tb-nq small { font-family: var(--f-detetive); font-weight: 700; font-size: .78rem; }
+.tb-nq:hover { translate: -2px -2px; box-shadow: 7px 7px 0 var(--nq-selo); }
+.tb-nq:active { translate: 2px 2px; box-shadow: 2px 2px 0 var(--nq-tinta); }
+/* Soul Anvil: placa de ouro da forja */
+.tb-sa { color: #f2c14e; font-family: "Lilita One", "Fredoka", system-ui, sans-serif, var(--cjk); border: 3px solid #f2c14e; border-radius: 12px; background: linear-gradient(#33284a, #1b1528); box-shadow: 0 5px 0 #0b0812, 0 0 24px rgba(255,138,60,.28); }
+.tb-sa b { font-size: 1.2rem; letter-spacing: .02em; text-shadow: 0 3px 0 #0b0812; }
+.tb-sa small { font-family: var(--f-texto); color: #f3ead6; }
+.tb-sa:hover { translate: 0 -2px; box-shadow: 0 7px 0 #0b0812, 0 0 34px rgba(255,138,60,.5); }
+.tb-sa:active { translate: 0 3px; box-shadow: 0 2px 0 #0b0812; }
+@media (prefers-reduced-motion: no-preference) {
+  .tb-cz:hover .chama { animation: chama .5s steps(3) infinite; transform-origin: 50% 90%; }
+  .tb-sa:hover .faisca { animation: faisca .45s steps(2) infinite; }
+  .tb-nq:hover i { animation: lupa .6s ease-in-out infinite alternate; }
+}
+@keyframes chama { 33% { scale: 1.08 .94; } 66% { scale: .94 1.08; } }
+@keyframes faisca { 50% { opacity: .2; } }
+@keyframes lupa { to { translate: 3px -2px; rotate: 8deg; } }
+
 /* ===== carimbo de tipo: etiqueta de locadora colada na capa ===== */
 .carimbo { position: absolute; top: 10px; right: 10px; z-index: 3; pointer-events: none; width: clamp(150px, 36%, 215px); aspect-ratio: 391 / 160; container-type: inline-size; rotate: 4deg; background: center / 100% 100% no-repeat; }
 .carimbo span, .carimbo b { position: absolute; inset: 14% 8% 14% 39%; display: grid; place-items: center; text-align: center; font: 700 9.4cqw/1.02 var(--f-pixel); font-style: normal; letter-spacing: .03em; text-transform: uppercase; color: var(--ct); text-wrap: balance; }
@@ -614,6 +649,7 @@ footer a { color: var(--texto-2); }
           <div class="acoes">
             <a class="botao principal" href="https://acaligames.itch.io/cinzario" target="_blank" rel="noopener" data-t="cz_buy">Comprar no itch.io · US$ 3</a>
             <a class="botao entrar" href="#mundo-cinzario" data-t="enter">Explorar o mundo</a>
+            <a class="teste-beta tb-cz so-pt" href="beta.html?jogo=cz"><i><svg viewBox="0 0 24 24" aria-hidden="true"><g class="chama"><path d="M12 1.5c1.2 4.2 5.5 6.4 5.5 11.6a5.5 5.5 0 0 1-11 0c0-3.2 2.1-4.4 2.2-7.6 2 1.1 3.2 3.2 3.2 5.4 1.1-2.2 1.2-5.4.1-9.4z" fill="#f28533"/><path d="M12 11.5c1.2 2.1 2.8 3.2 2.8 5.4a2.8 2.8 0 0 1-5.6 0c0-1.6 1-2.3 1.6-3.3.5.7 1.1 1.4 1.1 2.2.6-1.1.6-2.6.1-4.3z" fill="#ffd36a"/></g></svg></i><span><b>Desça antes de todo mundo</b><small>Seja beta tester do Cinzário no Android</small></span></a>
           </div>
         </div>
       </div>
@@ -634,6 +670,7 @@ footer a { color: var(--texto-2); }
           <div class="acoes">
             <a class="botao principal" href="https://acaligames.itch.io/cidade-de-nanquim" target="_blank" rel="noopener" data-t="nq_itch">Baixar grátis no itch.io</a>
             <a class="botao entrar" href="#mundo-nanquim" data-t="enter">Explorar o mundo</a>
+            <a class="teste-beta tb-nq so-pt" href="beta.html?jogo=nq"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.2" fill="#fff" stroke="#0f0d0d" stroke-width="2.8"/><path d="M7.4 8.2a3.2 3.2 0 0 1 2.4-1.6" stroke="#0f0d0d" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M14.6 14.6 21 21" stroke="#0f0d0d" stroke-width="3.6" stroke-linecap="round"/></svg></i><span><b>Pegue o caso primeiro!</b><small>Seja beta tester da Cidade de Nanquim</small></span></a>
           </div>
         </div>
       </div>
@@ -688,6 +725,7 @@ footer a { color: var(--texto-2); }
           </dl>
           <div class="acoes">
             <a class="botao entrar" href="#mundo-soulanvil" data-t="enter">Explorar o mundo</a>
+            <a class="teste-beta tb-sa so-pt" href="beta.html?jogo=sa"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 8.5h13.5c0 2.2 2.2 3.1 5.5 3.1-1.1 2.2-4.2 3.2-7.4 3.2l1 2.7h2.2v3.3H6.7v-3.3h2.2l1-2.7C5.5 14.8 2.5 12.6 2.5 8.5z" fill="#f2c14e" stroke="#0b0812" stroke-width="1.3" stroke-linejoin="round"/><g class="faisca" stroke="#ff8a3c" stroke-width="1.7" stroke-linecap="round"><path d="M17.5 2.5l.9 2.4"/><path d="M21.5 4.6l-2.3 1.2"/><path d="M14 3.2l1.2 2.1"/></g></svg></i><span><b>Forje antes de todo mundo</b><small>Seja beta tester do Soul Anvil no Android</small></span></a>
           </div>
         </div>
       </div>
@@ -880,7 +918,9 @@ footer a { color: var(--texto-2); }
        <div class="ficha">
          <h2 class="area-titulo">Cinzário</h2>
          <p class="pitch" data-h="cz_pitch"></p>
-         <div class="acoes"><a class="botao principal" href="https://acaligames.itch.io/cinzario" target="_blank" rel="noopener" data-t="cz_buy">Comprar no itch.io · US$ 3</a></div>
+         <div class="acoes"><a class="botao principal" href="https://acaligames.itch.io/cinzario" target="_blank" rel="noopener" data-t="cz_buy">Comprar no itch.io · US$ 3</a>
+         <a class="teste-beta tb-cz so-pt" href="beta.html?jogo=cz"><i><svg viewBox="0 0 24 24" aria-hidden="true"><g class="chama"><path d="M12 1.5c1.2 4.2 5.5 6.4 5.5 11.6a5.5 5.5 0 0 1-11 0c0-3.2 2.1-4.4 2.2-7.6 2 1.1 3.2 3.2 3.2 5.4 1.1-2.2 1.2-5.4.1-9.4z" fill="#f28533"/><path d="M12 11.5c1.2 2.1 2.8 3.2 2.8 5.4a2.8 2.8 0 0 1-5.6 0c0-1.6 1-2.3 1.6-3.3.5.7 1.1 1.4 1.1 2.2.6-1.1.6-2.6.1-4.3z" fill="#ffd36a"/></g></svg></i><span><b>Desça antes de todo mundo</b><small>Seja beta tester do Cinzário no Android</small></span></a>
+         </div>
        </div>
      </div>
      <figure class="cz-trailer"><iframe id="cz-video" title="Cinzário" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></figure>
@@ -916,7 +956,9 @@ footer a { color: var(--texto-2); }
          <h2 class="area-titulo">Cidade de Nanquim</h2>
          <p class="nq-caixa" data-h="nq_pitch"></p>
          <p class="pitch nq-oque" data-t="nq_what"></p>
-         <div class="acoes"><a class="botao principal" href="https://acaligames.itch.io/cidade-de-nanquim" target="_blank" rel="noopener" data-t="nq_itch">Baixar grátis no itch.io</a></div>
+         <div class="acoes"><a class="botao principal" href="https://acaligames.itch.io/cidade-de-nanquim" target="_blank" rel="noopener" data-t="nq_itch">Baixar grátis no itch.io</a>
+         <a class="teste-beta tb-nq so-pt" href="beta.html?jogo=nq"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.2" fill="#fff" stroke="#0f0d0d" stroke-width="2.8"/><path d="M7.4 8.2a3.2 3.2 0 0 1 2.4-1.6" stroke="#0f0d0d" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M14.6 14.6 21 21" stroke="#0f0d0d" stroke-width="3.6" stroke-linecap="round"/></svg></i><span><b>Pegue o caso primeiro!</b><small>Seja beta tester da Cidade de Nanquim</small></span></a>
+         </div>
        </div>
      </div>
      <h3 class="area-sub" data-t="a_nq_h">Como se resolve um caso</h3>
@@ -1024,6 +1066,9 @@ footer a { color: var(--texto-2); }
          <h2 class="area-titulo">Soul Anvil</h2>
          <p class="pitch" data-h="sa_pitch"></p>
          <p class="aviso" data-t="sa_note">Ainda não há nada para baixar.</p>
+         <div class="acoes">
+           <a class="teste-beta tb-sa so-pt" href="beta.html?jogo=sa"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 8.5h13.5c0 2.2 2.2 3.1 5.5 3.1-1.1 2.2-4.2 3.2-7.4 3.2l1 2.7h2.2v3.3H6.7v-3.3h2.2l1-2.7C5.5 14.8 2.5 12.6 2.5 8.5z" fill="#f2c14e" stroke="#0b0812" stroke-width="1.3" stroke-linejoin="round"/><g class="faisca" stroke="#ff8a3c" stroke-width="1.7" stroke-linecap="round"><path d="M17.5 2.5l.9 2.4"/><path d="M21.5 4.6l-2.3 1.2"/><path d="M14 3.2l1.2 2.1"/></g></svg></i><span><b>Forje antes de todo mundo</b><small>Seja beta tester do Soul Anvil no Android</small></span></a>
+         </div>
        </div>
      </div>
      <h3 class="area-sub" data-t="a_sa_h"></h3>
