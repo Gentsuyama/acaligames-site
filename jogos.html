@@ -98,6 +98,7 @@ body.plano .lista { position: static; width: auto; height: auto; overflow: visib
 .frente i { flex: none; height: 1.55em; display: grid; place-items: center; background: var(--fg); color: var(--bg); font: 700 .82em/1 var(--f-pixel); letter-spacing: .22em; font-style: normal; }
 .frente img { flex: none; width: 100%; height: 11.4em; object-fit: cover; object-position: var(--pos, 50% 50%); display: block; }
 .frente img.cabe { object-fit: contain; background: var(--bg); }
+.frente b img.logo { width: 92%; height: auto; display: block; }
 .frente b { flex: 1; display: grid; place-items: center; padding: .2em .5em; font-family: var(--ff); font-weight: var(--fw, 400); font-size: var(--ts, 1.9em); line-height: 1; text-wrap: balance; }
 
 /* ----- pegar e abrir o case ----- */
@@ -168,7 +169,7 @@ document.title = t.title;
 
 var JOGOS = [
  { k: 'ch', tp: 'mini', h: 'chapeuzinho', n: t.ch, img: 'chapeuzinho-capa.jpg', pos: '15% 50%', bg: '#f3efe6', fg: '#1a1a1a', ff: '"Special Elite", "Courier New", monospace', ts: lg === 'pt' ? '1.7em' : '1.25em', g: 'te', s: 'now' },
- { k: 'sp', tp: 'premium', h: 'specimens', n: 'SPECIMENS', img: 'specimens-capa.jpg', cabe: 1, bg: '#07061a', fg: '#ff9a3c', ff: '"Pixelify Sans", monospace', fw: 700, ts: '1.9em', g: 'ar', s: 'steam' },
+ { k: 'sp', tp: 'premium', h: 'specimens', n: 'SPECIMENS', img: 'specimens-arte.jpg', logo: 'specimens-logo.png', cabe: 1, bg: '#07061a', fg: '#ff9a3c', ff: '"Pixelify Sans", monospace', fw: 700, ts: '1.9em', g: 'ar', s: 'steam' },
  { k: 'cz', tp: 'premium', h: 'cinzario', n: 'Cinzário', img: 'cinzario-capa.jpg', cabe: 1, bg: '#14110f', fg: '#e8dcc0', ff: '"IM Fell English SC", Georgia, serif', ts: '2.2em', g: 'ar', s: 'now' },
  { k: 'tb', tp: 'premium', h: 'tenebrina', n: 'Tenebrina', img: 'tb-capa.jpg', pos: '72% 50%', bg: '#231925', fg: '#d4a264', ff: '"Pirata One", Georgia, serif', ts: '2.5em', g: 'ar', s: 'dev' },
  { k: 'nq', tp: 'conceito', h: 'nanquim', n: 'Cidade de Nanquim', img: 'nq-capa.jpg', pos: '50% 22%', bg: '#ffe9a3', fg: '#141110', ff: 'Anton, Impact, sans-serif', ts: '1.7em', g: 'cr', s: 'now' },
@@ -182,7 +183,7 @@ var Q = function (s, r) { return (r || document).querySelector(s); };
 var tela = Q('#tela'), ctx = tela.getContext('2d'), calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, toque = matchMedia('(pointer: coarse)').matches;
 function cria(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-function capa(j) { return '<span class="frente"><i>ACALIGAMES</i><img' + (j.cabe ? ' class="cabe"' : '') + ' src="img/' + j.img + '" alt="" draggable="false"><em class="carimbo c-' + j.tp + '"><span>' + esc(t['tp_' + j.tp]) + '</span></em><b>' + esc(j.n) + '</b></span>'; }
+function capa(j) { return '<span class="frente"><i>ACALIGAMES</i><img' + (j.cabe ? ' class="cabe"' : '') + ' src="img/' + j.img + '" alt="" draggable="false"><em class="carimbo c-' + j.tp + '"><span>' + esc(t['tp_' + j.tp]) + '</span></em><b>' + (j.logo ? '<img class="logo" src="img/' + j.logo + '" alt="' + esc(j.n) + '" draggable="false">' : esc(j.n)) + '</b></span>'; }
 function estilo(el, j) { el.style.setProperty('--bg', j.bg); el.style.setProperty('--fg', j.fg); el.style.setProperty('--ff', j.ff); el.style.setProperty('--ts', j.ts); if (j.fw) el.style.setProperty('--fw', j.fw); if (j.pos) el.style.setProperty('--pos', j.pos); }
 function lim(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function rotulo(j) { return j.n + ' · ' + t['tp_' + j.tp] + ' · ' + t['s_' + j.s]; }
@@ -242,13 +243,14 @@ function pintaTexturas(comImagens) {
     if (!(comImagens && desenhaImg(c, IMG[j.img], 0, 16, 140, 114, j.cabe, pos[0], pos[1]))) { c.globalAlpha = .25; c.fillStyle = j.fg; c.fillRect(0, 16, 140, 114); c.globalAlpha = 1; }
     c.fillStyle = j.fg; c.fillRect(0, 0, 140, 16);
     c.fillStyle = j.bg; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = ff(10, PIX, 700); c.fillText('A C A L I G A M E S', 70, 9);
+    if (comImagens && j.logo && IMG[j.logo]) { var L = IMG[j.logo], lw = 128, lh = lw * L.height / L.width; c.drawImage(L, 6, 166 - lh / 2, lw, lh); } else {
     var pal = j.n.split(' '), linhas = [pal[0]], px = Math.round(parseFloat(j.ts) * 11), k;
     c.font = ff(px, j.ff, j.fw);
     for (k = 1; k < pal.length; k++) { var tenta = linhas[linhas.length - 1] + ' ' + pal[k]; if (c.measureText(tenta).width <= 128) linhas[linhas.length - 1] = tenta; else linhas.push(pal[k]); }
     var maior = linhas.reduce(function (a, b) { return a.length > b.length ? a : b; });
     px = cabe(c, maior, j.ff, j.fw, px, 128); if (linhas.length * px > 62) px = Math.floor(62 / linhas.length);
     c.font = ff(px, j.ff, j.fw); c.fillStyle = j.fg;
-    linhas.forEach(function (l, i) { c.fillText(l, 70, 166 + (i - (linhas.length - 1) / 2) * px * 1.02); });
+    linhas.forEach(function (l, i) { c.fillText(l, 70, 166 + (i - (linhas.length - 1) / 2) * px * 1.02); }); }
     var cr = { mini: ['#f6efdc', '#b3242b'], casual: ['#f6efdc', '#0f6f84'], premium: ['#17141c', '#f2c14e'], conceito: ['#2f6fc0', '#ffffff'] }[j.tp], et = comImagens && IMG['tipo-' + j.tp + '.png'];
     var rt = t['tp_' + j.tp].toUpperCase(), ls = rt.split(/[ ]|(?<=-)/), fp = 9.5, larg = function () { return Math.max.apply(null, ls.map(function (l) { return c.measureText(l).width; })); };
     if (ls.length > 2) ls = [rt];
@@ -624,7 +626,7 @@ addEventListener('resize', function () { if (jogando) mede(); });
 
 // ----- começa: desenha já com o que tem e repinta quando as fontes e as capas chegam -----
 pintaTexturas(false); modo(!calmo); requestAnimationFrame(laco);
-var nomes = JOGOS.map(function (j) { return j.img; }).concat(['acaligames.png', 'tipo-mini.png', 'tipo-casual.png', 'tipo-premium.png', 'tipo-conceito.png']);
+var nomes = JOGOS.map(function (j) { return j.img; }).concat(JOGOS.filter(function (j) { return j.logo; }).map(function (j) { return j.logo; })).concat(['acaligames.png', 'tipo-mini.png', 'tipo-casual.png', 'tipo-premium.png', 'tipo-conceito.png']);
 var esperaImg = Promise.all(nomes.map(function (n) { return new Promise(function (ok) { var im = new Image(); im.onload = function () { IMG[n] = im; ok(); }; im.onerror = ok; im.src = (window.CAPAS && CAPAS[n]) || 'img/' + n; }); }));
 var fontes = ['700 12px "Pixelify Sans"', '400 12px Anton'].concat(JOGOS.map(function (j) { return (j.fw || 400) + ' 12px ' + j.ff.split(',')[0]; }));
 var esperaFonte = document.fonts && document.fonts.load ? Promise.race([Promise.all(fontes.map(function (f) { return document.fonts.load(f, 'Aç' + t.shop).catch(function () {}); })), espera(3000)]) : Promise.resolve();
