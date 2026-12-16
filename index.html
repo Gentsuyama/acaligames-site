@@ -224,6 +224,8 @@ h1 em { font-style: normal; color: var(--rosa); }
 .specimens .selo { background: color-mix(in srgb, var(--sp-lilas) 20%, transparent); color: var(--sp-lilas); }
 .specimens h3 { font-family: var(--f-pixel); font-weight: 700; font-size: clamp(2.4rem, 4.8vw, 3.6rem); letter-spacing: .03em; color: #f3eee4; }
 .specimens h3 span { color: var(--sp-laranja); }
+.specimens .sp-logo { display: block; width: min(100%, 360px); height: auto; filter: drop-shadow(0 6px 14px rgba(0,0,0,.55)); }
+.specimens .area-titulo .sp-logo { width: min(100%, 520px); }
 .specimens .pitch strong { color: var(--sp-laranja); font-weight: 600; }
 .specimens .dados { border-color: #2f2752; }
 .specimens .dados dt { color: #a79fc4; }
@@ -608,7 +610,7 @@ footer a { color: var(--texto-2); }
       </div>
       <div class="portais">
         <a class="portal p-ch" href="#mundo-chapeuzinho"><img src="img/chapeuzinho-capa.jpg" alt="" width="630" height="500"><span>Chapeuzinho</span></a>
-        <a class="portal p-sp" href="#mundo-specimens"><img src="img/specimens-capsule.png" alt="" width="1232" height="706"><span>SPECIMENS</span></a>
+        <a class="portal p-sp" href="#mundo-specimens"><img src="img/specimens-arte.jpg" alt="" width="1376" height="768"><span>SPECIMENS</span></a>
         <a class="portal p-cz" href="#mundo-cinzario"><img src="img/cinzario-capa.jpg" alt="" width="1280" height="720"><span>Cinzário</span></a>
         <a class="portal p-nq" href="#mundo-nanquim"><img src="img/nq-capa.jpg" alt="" width="900" height="1200"><span>Cidade de Nanquim</span></a>
         <a class="portal p-rc" href="#mundo-ricordi"><img src="img/rc-capa.jpg" alt="" width="1280" height="720"><span>Ricordi</span></a>
@@ -622,10 +624,10 @@ footer a { color: var(--texto-2); }
   <div id="jogos">
     <article class="mundo specimens" id="specimens" data-mundo="sp">
       <div class="miolo faixa palco">
-        <figure class="arte"><img src="img/specimens-capsule.png" data-a="sp_alt" data-lupa="sp" alt="Arte de capa de Specimens" width="1232" height="706"></figure>
+        <figure class="arte"><img src="img/specimens-arte.jpg" data-a="sp_alt" data-lupa="sp" alt="Arte de capa de Specimens" width="1376" height="768"></figure>
         <div class="ficha">
           <span class="selo" data-t="sp_badge">Em breve na Steam</span>
-          <h3>SPECI<span>MENS</span></h3>
+          <h3><img class="sp-logo" src="img/specimens-logo.png" alt="Specimens" width="720" height="223"></h3>
           <p class="pitch" data-h="sp_pitch">Você acorda sozinho.</p>
           <dl class="dados">
             <dt data-t="l_genre">Gênero</dt><dd data-t="sp_genre">Roguelike de sobrevivência contra hordas</dd>
@@ -876,9 +878,9 @@ footer a { color: var(--texto-2); }
    <div class="miolo faixa">
      <a class="voltar" href="#specimens" data-t="back">Voltar ao estúdio</a>
      <div class="area-topo">
-       <figure class="arte"><img src="img/specimens-capsule.png" data-lupa="sp" data-a="sp_alt" alt="" width="1232" height="706"></figure>
+       <figure class="arte"><img src="img/specimens-arte.jpg" data-lupa="sp" data-a="sp_alt" alt="" width="1376" height="768"></figure>
        <div class="ficha">
-         <h2 class="area-titulo">SPECI<span>MENS</span></h2>
+         <h2 class="area-titulo"><img class="sp-logo" src="img/specimens-logo.png" alt="Specimens" width="720" height="223"></h2>
          <p class="pitch" data-h="sp_pitch"></p>
          <div class="acoes">
            <a class="botao principal" aria-disabled="true" href="#mundo-specimens" data-t="sp_wish">Wishlist na Steam · em breve</a>
