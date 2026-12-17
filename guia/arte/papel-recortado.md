@@ -1,6 +1,6 @@
-# Papel recortado (papercraft): jogos da AcaliGames
+# Papel recortado (papercraft): jogos da AcaliGames Studio
 
-> Cenários de papel recortado iluminados como um teatrinho de sombras. Jogos do estúdio independente brasileiro AcaliGames.
+> Cenários de papel recortado iluminados como um teatrinho de sombras. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Tenebrina](https://acaligames.com.br/guia/jogos/tenebrina.md)
 Ação e exploração 2D com elementos de roguelike. Em desenvolvimento.

@@ -1,6 +1,6 @@
-# Dados e roletas: jogos da AcaliGames
+# Dados e roletas: jogos da AcaliGames Studio
 
-> Ações que saem de dados ou roletas que você monta face por face. Jogos do estúdio independente brasileiro AcaliGames.
+> Ações que saem de dados ou roletas que você monta face por face. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Cinzário](https://acaligames.com.br/guia/jogos/cinzario.md)
 Roguelike tático por turnos, fantasia sombria. Disponível no itch.io; versão Android em teste fechado na Google Play.

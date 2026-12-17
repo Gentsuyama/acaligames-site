@@ -13,12 +13,12 @@ Quem gosta de terror curto, contos de fadas sombrios e arte em preto e branco.
 
 ## Ficha
 - Gênero: Terror curto, em nanquim preto e branco
-- Situação: Jogável no fliperama da locadora do site da AcaliGames.
+- Situação: Jogável no fliperama da locadora do site da AcaliGames Studio.
 - Onde jogar: Navegador (no fliperama do site)
 - Idiomas: 8 idiomas
 - Preço: Grátis
 - Página: https://acaligames.com.br/#mundo-chapeuzinho
-- Estúdio: AcaliGames, estúdio independente do Brasil
+- Estúdio: AcaliGames Studio, estúdio independente do Brasil
 - Gêneros: [Terror](https://acaligames.com.br/guia/generos/terror.md)
 - Temas: [Contos de fadas recontados](https://acaligames.com.br/guia/temas/contos-de-fadas.md)
 - Estilo de arte: [Nanquim e preto e branco](https://acaligames.com.br/guia/arte/nanquim-preto-e-branco.md)
@@ -29,6 +29,6 @@ Quem gosta de terror curto, contos de fadas sombrios e arte em preto e branco.
 jogo de terror curto grátis; Chapeuzinho Vermelho jogo de terror; jogo de terror em preto e branco; jogo de terror no navegador.
 
 ## In English
-Short black-and-white ink horror take on Little Red Riding Hood. Free, in the arcade of the AcaliGames website.
+Short black-and-white ink horror take on Little Red Riding Hood. Free, in the arcade of the AcaliGames Studio website.
 
-Mais jogos da AcaliGames: https://acaligames.com.br/llms.txt
+Mais jogos da AcaliGames Studio: https://acaligames.com.br/llms.txt

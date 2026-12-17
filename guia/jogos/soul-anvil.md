@@ -16,7 +16,7 @@ Quem gosta de estratégia rápida no celular, combinar peças e defender a base.
 - Situação: Versão beta: em teste fechado na Google Play.
 - Onde jogar: Celular (Android)
 - Página: https://acaligames.com.br/#mundo-soulanvil
-- Estúdio: AcaliGames, estúdio independente do Brasil
+- Estúdio: AcaliGames Studio, estúdio independente do Brasil
 - Gêneros: [Estratégia e tática](https://acaligames.com.br/guia/generos/estrategia.md), [Jogos para celular](https://acaligames.com.br/guia/generos/celular.md)
 - Temas: [Fantasia sombria](https://acaligames.com.br/guia/temas/fantasia-sombria.md)
 - Estilo de arte: [Fantasia sombria ilustrada](https://acaligames.com.br/guia/arte/fantasia-sombria-ilustrada.md), [Arte feita com IA e direção humana](https://acaligames.com.br/guia/arte/arte-com-ia.md)
@@ -29,4 +29,4 @@ autobattler para celular; jogo de defender a base no Android; jogo de combinar p
 ## In English
 Mobile base-defense autobattler: forge soldiers from gear on a conveyor belt and souls from fallen enemies. Android closed beta.
 
-Mais jogos da AcaliGames: https://acaligames.com.br/llms.txt
+Mais jogos da AcaliGames Studio: https://acaligames.com.br/llms.txt

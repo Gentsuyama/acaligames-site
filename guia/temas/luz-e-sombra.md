@@ -1,6 +1,6 @@
-# Luz e sombra: jogos da AcaliGames
+# Luz e sombra: jogos da AcaliGames Studio
 
-> Mundos em que a luz e a escuridão mudam o que dá para fazer. Jogos do estúdio independente brasileiro AcaliGames.
+> Mundos em que a luz e a escuridão mudam o que dá para fazer. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Tenebrina](https://acaligames.com.br/guia/jogos/tenebrina.md)
 Ação e exploração 2D com elementos de roguelike. Em desenvolvimento.

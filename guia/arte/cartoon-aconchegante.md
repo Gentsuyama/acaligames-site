@@ -1,6 +1,6 @@
-# Cartoon aconchegante: jogos da AcaliGames
+# Cartoon aconchegante: jogos da AcaliGames Studio
 
-> Cores quentes, contorno escuro e formas arredondadas. Jogos do estúdio independente brasileiro AcaliGames.
+> Cores quentes, contorno escuro e formas arredondadas. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Ricordi](https://acaligames.com.br/guia/jogos/ricordi.md)
 RPG de vila com cartas, aconchegante. Em desenvolvimento.

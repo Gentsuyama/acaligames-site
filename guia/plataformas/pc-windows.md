@@ -1,6 +1,6 @@
-# PC (Windows): jogos da AcaliGames
+# PC (Windows): jogos da AcaliGames Studio
 
-> Jogos para computador com Windows. Jogos do estúdio independente brasileiro AcaliGames.
+> Jogos para computador com Windows. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Specimens](https://acaligames.com.br/guia/jogos/specimens.md)
 Roguelike de ação e sobrevivência contra hordas, ficção científica. Em desenvolvimento, a caminho da Steam; o jogo está indo para o 3D.

@@ -1,6 +1,6 @@
-# Combate por turnos: jogos da AcaliGames
+# Combate por turnos: jogos da AcaliGames Studio
 
-> Cada ação é pensada; o inimigo responde na vez dele. Jogos do estúdio independente brasileiro AcaliGames.
+> Cada ação é pensada; o inimigo responde na vez dele. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Cinzário](https://acaligames.com.br/guia/jogos/cinzario.md)
 Roguelike tático por turnos, fantasia sombria. Disponível no itch.io; versão Android em teste fechado na Google Play.

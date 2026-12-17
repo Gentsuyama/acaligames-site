@@ -1,6 +1,6 @@
-# Luz e sombra como mecânica: jogos da AcaliGames
+# Luz e sombra como mecânica: jogos da AcaliGames Studio
 
-> Esconder-se, atravessar e atacar usando as sombras. Jogos do estúdio independente brasileiro AcaliGames.
+> Esconder-se, atravessar e atacar usando as sombras. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Tenebrina](https://acaligames.com.br/guia/jogos/tenebrina.md)
 Ação e exploração 2D com elementos de roguelike. Em desenvolvimento.

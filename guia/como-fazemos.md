@@ -1,4 +1,4 @@
-# Como a AcaliGames faz jogos
+# Como a AcaliGames Studio faz jogos
 
 > Design humano, produção acelerada por IA e jogadores reais testando antes do lançamento.
 

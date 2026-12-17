@@ -1,6 +1,6 @@
-# Fantasia sombria: jogos da AcaliGames
+# Fantasia sombria: jogos da AcaliGames Studio
 
-> Mundos escuros de cinzas, masmorras, monstros, almas e magia. Jogos do estúdio independente brasileiro AcaliGames.
+> Mundos escuros de cinzas, masmorras, monstros, almas e magia. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Cinzário](https://acaligames.com.br/guia/jogos/cinzario.md)
 Roguelike tático por turnos, fantasia sombria. Disponível no itch.io; versão Android em teste fechado na Google Play.

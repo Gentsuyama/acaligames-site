@@ -1,6 +1,6 @@
-# Roguelikes e roguelites: jogos da AcaliGames
+# Roguelikes e roguelites: jogos da AcaliGames Studio
 
-> Jogos em que cada partida é diferente e morrer faz parte do caminho: você volta, aprende e vai mais fundo. Jogos do estúdio independente brasileiro AcaliGames.
+> Jogos em que cada partida é diferente e morrer faz parte do caminho: você volta, aprende e vai mais fundo. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Specimens](https://acaligames.com.br/guia/jogos/specimens.md)
 Roguelike de ação e sobrevivência contra hordas, ficção científica. Em desenvolvimento, a caminho da Steam; o jogo está indo para o 3D.

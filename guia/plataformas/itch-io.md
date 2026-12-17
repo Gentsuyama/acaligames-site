@@ -1,6 +1,6 @@
-# itch.io: jogos da AcaliGames
+# itch.io: jogos da AcaliGames Studio
 
-> Jogos disponíveis em https://acaligames.itch.io Jogos do estúdio independente brasileiro AcaliGames.
+> Jogos disponíveis em https://acaligames.itch.io Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Cinzário](https://acaligames.com.br/guia/jogos/cinzario.md)
 Roguelike tático por turnos, fantasia sombria. Disponível no itch.io; versão Android em teste fechado na Google Play.

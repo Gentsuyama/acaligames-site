@@ -1,6 +1,6 @@
-# Ação: jogos da AcaliGames
+# Ação: jogos da AcaliGames Studio
 
-> Jogos de reflexo, movimento e mira. Jogos do estúdio independente brasileiro AcaliGames.
+> Jogos de reflexo, movimento e mira. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Specimens](https://acaligames.com.br/guia/jogos/specimens.md)
 Roguelike de ação e sobrevivência contra hordas, ficção científica. Em desenvolvimento, a caminho da Steam; o jogo está indo para o 3D.

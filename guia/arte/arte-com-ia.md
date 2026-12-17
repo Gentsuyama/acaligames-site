@@ -1,6 +1,6 @@
-# Arte feita com IA e direção humana: jogos da AcaliGames
+# Arte feita com IA e direção humana: jogos da AcaliGames Studio
 
-> Arte gerada com ajuda de IA a partir de fichas de personagem, escolhida e corrigida por pessoas, peça por peça. Jogos do estúdio independente brasileiro AcaliGames.
+> Arte gerada com ajuda de IA a partir de fichas de personagem, escolhida e corrigida por pessoas, peça por peça. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Specimens](https://acaligames.com.br/guia/jogos/specimens.md)
 Roguelike de ação e sobrevivência contra hordas, ficção científica. Em desenvolvimento, a caminho da Steam; o jogo está indo para o 3D.

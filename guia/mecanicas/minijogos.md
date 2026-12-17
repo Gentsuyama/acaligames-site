@@ -1,8 +1,8 @@
-# Minijogos de pontuação: jogos da AcaliGames
+# Minijogos de pontuação: jogos da AcaliGames Studio
 
-> Partidas rápidas para bater o próprio recorde. Jogos do estúdio independente brasileiro AcaliGames.
+> Partidas rápidas para bater o próprio recorde. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
-### [Fliperama AcaliGames](https://acaligames.com.br/guia/jogos/fliperama.md)
+### [Fliperama AcaliGames Studio](https://acaligames.com.br/guia/jogos/fliperama.md)
 Coleção de minijogos de navegador inspirados em clássicos antigos. No ar, grátis, dentro da locadora 3D do site.
 
 Corrida, pinball, cobrinha, blocos, pescaria, ritmo, nave, travessia e outros: partidas rápidas para bater o próprio recorde, direto no navegador.

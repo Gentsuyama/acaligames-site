@@ -1,6 +1,6 @@
-# Aulas de mouse, teclado e digitação: jogos da AcaliGames
+# Aulas de mouse, teclado e digitação: jogos da AcaliGames Studio
 
-> Lições em trilhas, do primeiro clique à digitação sem olhar. Jogos do estúdio independente brasileiro AcaliGames.
+> Lições em trilhas, do primeiro clique à digitação sem olhar. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [EmojiMix](https://acaligames.com.br/guia/jogos/emojimix.md)
 Jogo educativo de informática para crianças (etiqueta "Aprender brincando"). Instalador pronto para Windows; versão para escolas com contas de aluno e painel do professor.

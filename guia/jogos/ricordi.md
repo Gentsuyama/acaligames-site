@@ -16,7 +16,7 @@ Quem gosta de jogos cozy de fazenda e vila, com um mistério pessoal e cartas.
 - Situação: Em desenvolvimento.
 - Onde jogar: PC (Windows)
 - Página: https://acaligames.com.br/#mundo-ricordi
-- Estúdio: AcaliGames, estúdio independente do Brasil
+- Estúdio: AcaliGames Studio, estúdio independente do Brasil
 - Gêneros: [Jogos aconchegantes (cozy)](https://acaligames.com.br/guia/generos/aconchegante.md), [Jogos de cartas e deckbuilders](https://acaligames.com.br/guia/generos/cartas.md), [RPG](https://acaligames.com.br/guia/generos/rpg.md)
 - Temas: [Vida na vila e fazenda](https://acaligames.com.br/guia/temas/vila-e-fazenda.md), [Memória e identidade](https://acaligames.com.br/guia/temas/memoria.md)
 - Estilo de arte: [Cartoon aconchegante](https://acaligames.com.br/guia/arte/cartoon-aconchegante.md), [Arte feita com IA e direção humana](https://acaligames.com.br/guia/arte/arte-com-ia.md)
@@ -29,4 +29,4 @@ jogo cozy de fazenda com cartas; RPG de vila brasileiro; farming sim com cartas;
 ## In English
 Cozy village RPG where every action is a card and skills are memories. In development for PC.
 
-Mais jogos da AcaliGames: https://acaligames.com.br/llms.txt
+Mais jogos da AcaliGames Studio: https://acaligames.com.br/llms.txt

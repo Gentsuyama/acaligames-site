@@ -1,6 +1,6 @@
-# Ficção científica e espaço: jogos da AcaliGames
+# Ficção científica e espaço: jogos da AcaliGames Studio
 
-> Planetas estranhos, alienígenas, naves e estações espaciais. Jogos do estúdio independente brasileiro AcaliGames.
+> Planetas estranhos, alienígenas, naves e estações espaciais. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Specimens](https://acaligames.com.br/guia/jogos/specimens.md)
 Roguelike de ação e sobrevivência contra hordas, ficção científica. Em desenvolvimento, a caminho da Steam; o jogo está indo para o 3D.

@@ -1,6 +1,6 @@
-# Jogos aconchegantes (cozy): jogos da AcaliGames
+# Jogos aconchegantes (cozy): jogos da AcaliGames Studio
 
-> Jogos calmos de vila, plantação, convivência e casa para cuidar. Jogos do estúdio independente brasileiro AcaliGames.
+> Jogos calmos de vila, plantação, convivência e casa para cuidar. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Ricordi](https://acaligames.com.br/guia/jogos/ricordi.md)
 RPG de vila com cartas, aconchegante. Em desenvolvimento.

@@ -17,7 +17,7 @@ Escolas, laboratórios de informática e famílias com crianças da educação i
 - Onde jogar: PC (Windows), funciona sem internet
 - Preço: Licença anual por escola; fale com a gente
 - Página: https://acaligames.com.br/#mundo-emojimix
-- Estúdio: AcaliGames, estúdio independente do Brasil
+- Estúdio: AcaliGames Studio, estúdio independente do Brasil
 - Gêneros: [Aprender brincando (jogos educativos)](https://acaligames.com.br/guia/generos/educativo.md)
 - Temas: [Escola e informática](https://acaligames.com.br/guia/temas/escola-e-informatica.md), [Retrô e nostalgia](https://acaligames.com.br/guia/temas/retro.md)
 - Estilo de arte: [Pixel art](https://acaligames.com.br/guia/arte/pixel-art.md), [Arte feita com IA e direção humana](https://acaligames.com.br/guia/arte/arte-com-ia.md)
@@ -30,4 +30,4 @@ jogo para ensinar digitação para crianças; jogo educativo de informática par
 ## In English
 Educational desktop game for kids: pixel characters living on the screen teach mouse, keyboard and typing. 69 lessons in 8 tracks, teacher panel, works offline. Licensed to schools.
 
-Mais jogos da AcaliGames: https://acaligames.com.br/llms.txt
+Mais jogos da AcaliGames Studio: https://acaligames.com.br/llms.txt

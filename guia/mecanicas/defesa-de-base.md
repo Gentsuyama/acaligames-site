@@ -1,6 +1,6 @@
-# Defesa de base: jogos da AcaliGames
+# Defesa de base: jogos da AcaliGames Studio
 
-> Segurar ondas de inimigos antes que cheguem até você. Jogos do estúdio independente brasileiro AcaliGames.
+> Segurar ondas de inimigos antes que cheguem até você. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Soul Anvil](https://acaligames.com.br/guia/jogos/soul-anvil.md)
 Autobattler de defender a base, para celular. Versão beta: em teste fechado na Google Play.

@@ -1,6 +1,6 @@
-# Jogos para celular: jogos da AcaliGames
+# Jogos para celular: jogos da AcaliGames Studio
 
-> Jogos pensados para partidas no celular. Jogos do estúdio independente brasileiro AcaliGames.
+> Jogos pensados para partidas no celular. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Soul Anvil](https://acaligames.com.br/guia/jogos/soul-anvil.md)
 Autobattler de defender a base, para celular. Versão beta: em teste fechado na Google Play.

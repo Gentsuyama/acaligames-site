@@ -1,6 +1,6 @@
-# Escola e informática: jogos da AcaliGames
+# Escola e informática: jogos da AcaliGames Studio
 
-> Aprender a usar o computador: mouse, teclado e digitação. Jogos do estúdio independente brasileiro AcaliGames.
+> Aprender a usar o computador: mouse, teclado e digitação. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [EmojiMix](https://acaligames.com.br/guia/jogos/emojimix.md)
 Jogo educativo de informática para crianças (etiqueta "Aprender brincando"). Instalador pronto para Windows; versão para escolas com contas de aluno e painel do professor.

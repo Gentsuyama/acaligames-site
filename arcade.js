@@ -1,4 +1,4 @@
-// Base dos minijogos do fliperama da AcaliGames: tela, laço, entrada (teclado, toque e painel da máquina),
+// Base dos minijogos do fliperama da AcaliGames Studio: tela, laço, entrada (teclado, toque e painel da máquina),
 // pontos e recorde. Cada jogo chama Arcade({ id, nome, cor, inicia, passo, desenha }).
 (function () {
 'use strict';

@@ -1,6 +1,6 @@
-# Vida na vila e fazenda: jogos da AcaliGames
+# Vida na vila e fazenda: jogos da AcaliGames Studio
 
-> Plantar, colher, construir e conhecer os vizinhos. Jogos do estúdio independente brasileiro AcaliGames.
+> Plantar, colher, construir e conhecer os vizinhos. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Ricordi](https://acaligames.com.br/guia/jogos/ricordi.md)
 RPG de vila com cartas, aconchegante. Em desenvolvimento.

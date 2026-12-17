@@ -1,6 +1,6 @@
-# Morrer e voltar mais forte: jogos da AcaliGames
+# Morrer e voltar mais forte: jogos da AcaliGames Studio
 
-> Parte do que você conquista fica para a próxima tentativa. Jogos do estúdio independente brasileiro AcaliGames.
+> Parte do que você conquista fica para a próxima tentativa. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Specimens](https://acaligames.com.br/guia/jogos/specimens.md)
 Roguelike de ação e sobrevivência contra hordas, ficção científica. Em desenvolvimento, a caminho da Steam; o jogo está indo para o 3D.

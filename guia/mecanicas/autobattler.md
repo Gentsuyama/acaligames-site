@@ -1,6 +1,6 @@
-# Autobattler: jogos da AcaliGames
+# Autobattler: jogos da AcaliGames Studio
 
-> Você monta o exército; a batalha acontece sozinha. Jogos do estúdio independente brasileiro AcaliGames.
+> Você monta o exército; a batalha acontece sozinha. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Soul Anvil](https://acaligames.com.br/guia/jogos/soul-anvil.md)
 Autobattler de defender a base, para celular. Versão beta: em teste fechado na Google Play.

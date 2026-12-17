@@ -1,6 +1,6 @@
-# Estratégia e tática: jogos da AcaliGames
+# Estratégia e tática: jogos da AcaliGames Studio
 
-> Jogos de pensar a jogada: turnos, combinações e defesa de base. Jogos do estúdio independente brasileiro AcaliGames.
+> Jogos de pensar a jogada: turnos, combinações e defesa de base. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Cinzário](https://acaligames.com.br/guia/jogos/cinzario.md)
 Roguelike tático por turnos, fantasia sombria. Disponível no itch.io; versão Android em teste fechado na Google Play.

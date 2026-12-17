@@ -1,6 +1,6 @@
-# Simulação de vida: jogos da AcaliGames
+# Simulação de vida: jogos da AcaliGames Studio
 
-> Plantar, colher, construir e conviver. Jogos do estúdio independente brasileiro AcaliGames.
+> Plantar, colher, construir e conviver. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Ricordi](https://acaligames.com.br/guia/jogos/ricordi.md)
 RPG de vila com cartas, aconchegante. Em desenvolvimento.

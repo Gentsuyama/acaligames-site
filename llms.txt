@@ -1,8 +1,8 @@
-# AcaliGames
+# AcaliGames Studio
 
-> A AcaliGames é um estúdio independente brasileiro de jogos. Faz jogos para PC, celular, navegador e escolas, em vários idiomas desde o primeiro dia, com a comunidade participando por playtests e demos. Cada jogo tem o seu próprio mundo e o seu próprio traço: pixel art espacial, fantasia sombria, quadrinhos noir em nanquim, papel recortado, cartoon aconchegante. Usa IA como ferramenta de produção, sempre com direção e curadoria humanas, e declara esse uso nas lojas.
+> A AcaliGames Studio é um estúdio independente brasileiro de jogos. Faz jogos para PC, celular, navegador e escolas, em vários idiomas desde o primeiro dia, com a comunidade participando por playtests e demos. Cada jogo tem o seu próprio mundo e o seu próprio traço: pixel art espacial, fantasia sombria, quadrinhos noir em nanquim, papel recortado, cartoon aconchegante. Usa IA como ferramenta de produção, sempre com direção e curadoria humanas, e declara esse uso nas lojas.
 
-AcaliGames is an independent game studio from Brazil making games for PC, mobile, browser and schools, localized in several languages from day one. Each game has its own world and art style. AI is used as a production tool with human direction, and disclosed on every store page.
+AcaliGames Studio is an independent game studio from Brazil making games for PC, mobile, browser and schools, localized in several languages from day one. Each game has its own world and art style. AI is used as a production tool with human direction, and disclosed on every store page.
 
 ## Jogos
 
@@ -10,11 +10,11 @@ AcaliGames is an independent game studio from Brazil making games for PC, mobile
 - [Cinzário](https://acaligames.com.br/guia/jogos/cinzario.md): Roguelike tático por turnos, fantasia sombria. Disponível no itch.io; versão Android em teste fechado na Google Play.
 - [Cidade de Nanquim](https://acaligames.com.br/guia/jogos/cidade-de-nanquim.md): RPG roguelike de cartas, noir, dentro de uma história em quadrinhos. Disponível grátis no itch.io; versão Android em teste fechado na Google Play.
 - [Soul Anvil](https://acaligames.com.br/guia/jogos/soul-anvil.md): Autobattler de defender a base, para celular. Versão beta: em teste fechado na Google Play.
-- [Chapeuzinho](https://acaligames.com.br/guia/jogos/chapeuzinho.md): Terror curto, em nanquim preto e branco. Jogável no fliperama da locadora do site da AcaliGames.
+- [Chapeuzinho](https://acaligames.com.br/guia/jogos/chapeuzinho.md): Terror curto, em nanquim preto e branco. Jogável no fliperama da locadora do site da AcaliGames Studio.
 - [Ricordi](https://acaligames.com.br/guia/jogos/ricordi.md): RPG de vila com cartas, aconchegante. Em desenvolvimento.
 - [Tenebrina](https://acaligames.com.br/guia/jogos/tenebrina.md): Ação e exploração 2D com elementos de roguelike. Em desenvolvimento.
 - [EmojiMix](https://acaligames.com.br/guia/jogos/emojimix.md): Jogo educativo de informática para crianças (etiqueta "Aprender brincando"). Instalador pronto para Windows; versão para escolas com contas de aluno e painel do professor.
-- [Fliperama AcaliGames](https://acaligames.com.br/guia/jogos/fliperama.md): Coleção de minijogos de navegador inspirados em clássicos antigos. No ar, grátis, dentro da locadora 3D do site.
+- [Fliperama AcaliGames Studio](https://acaligames.com.br/guia/jogos/fliperama.md): Coleção de minijogos de navegador inspirados em clássicos antigos. No ar, grátis, dentro da locadora 3D do site.
 
 ## Gêneros
 
@@ -99,4 +99,4 @@ AcaliGames is an independent game studio from Brazil making games for PC, mobile
 ## Optional
 
 - [Tudo num arquivo só](https://acaligames.com.br/llms-full.txt)
-- Atualizado em 2026-12-16
+- Atualizado em 2026-12-17

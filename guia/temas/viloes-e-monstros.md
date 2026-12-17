@@ -1,6 +1,6 @@
-# Vilões e monstros como protagonistas: jogos da AcaliGames
+# Vilões e monstros como protagonistas: jogos da AcaliGames Studio
 
-> Jogar do lado de quem normalmente é o inimigo. Jogos do estúdio independente brasileiro AcaliGames.
+> Jogar do lado de quem normalmente é o inimigo. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Tenebrina](https://acaligames.com.br/guia/jogos/tenebrina.md)
 Ação e exploração 2D com elementos de roguelike. Em desenvolvimento.

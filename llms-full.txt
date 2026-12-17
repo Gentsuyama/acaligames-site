@@ -1,8 +1,8 @@
-# AcaliGames
+# AcaliGames Studio
 
-> A AcaliGames é um estúdio independente brasileiro de jogos. Faz jogos para PC, celular, navegador e escolas, em vários idiomas desde o primeiro dia, com a comunidade participando por playtests e demos. Cada jogo tem o seu próprio mundo e o seu próprio traço: pixel art espacial, fantasia sombria, quadrinhos noir em nanquim, papel recortado, cartoon aconchegante. Usa IA como ferramenta de produção, sempre com direção e curadoria humanas, e declara esse uso nas lojas.
+> A AcaliGames Studio é um estúdio independente brasileiro de jogos. Faz jogos para PC, celular, navegador e escolas, em vários idiomas desde o primeiro dia, com a comunidade participando por playtests e demos. Cada jogo tem o seu próprio mundo e o seu próprio traço: pixel art espacial, fantasia sombria, quadrinhos noir em nanquim, papel recortado, cartoon aconchegante. Usa IA como ferramenta de produção, sempre com direção e curadoria humanas, e declara esse uso nas lojas.
 
-AcaliGames is an independent game studio from Brazil making games for PC, mobile, browser and schools, localized in several languages from day one. Each game has its own world and art style. AI is used as a production tool with human direction, and disclosed on every store page.
+AcaliGames Studio is an independent game studio from Brazil making games for PC, mobile, browser and schools, localized in several languages from day one. Each game has its own world and art style. AI is used as a production tool with human direction, and disclosed on every store page.
 
 ## Specimens
 
@@ -23,7 +23,7 @@ Quem gosta de roguelikes de ação com ondas de inimigos, builds e partidas de "
 - Onde jogar: PC (Steam)
 - Idiomas: 8 idiomas, incluindo português e inglês
 - Página: https://acaligames.com.br/#mundo-specimens
-- Estúdio: AcaliGames, estúdio independente do Brasil
+- Estúdio: AcaliGames Studio, estúdio independente do Brasil
 - Gêneros: [Roguelikes e roguelites](https://acaligames.com.br/guia/generos/roguelike.md), [Ação](https://acaligames.com.br/guia/generos/acao.md)
 - Temas: [Ficção científica e espaço](https://acaligames.com.br/guia/temas/ficcao-cientifica.md)
 - Estilo de arte: [Pixel art](https://acaligames.com.br/guia/arte/pixel-art.md), [3D](https://acaligames.com.br/guia/arte/3d.md), [Arte feita com IA e direção humana](https://acaligames.com.br/guia/arte/arte-com-ia.md)
@@ -56,7 +56,7 @@ Quem gosta de roguelikes táticos, dados, montar builds e masmorras sombrias.
 - Idiomas: 8 idiomas: português, inglês, espanhol, francês, italiano, chinês simplificado, japonês e tailandês
 - Preço: US$ 3 no itch.io
 - Página: https://acaligames.itch.io/cinzario
-- Estúdio: AcaliGames, estúdio independente do Brasil
+- Estúdio: AcaliGames Studio, estúdio independente do Brasil
 - Gêneros: [Roguelikes e roguelites](https://acaligames.com.br/guia/generos/roguelike.md), [Estratégia e tática](https://acaligames.com.br/guia/generos/estrategia.md), [RPG](https://acaligames.com.br/guia/generos/rpg.md)
 - Temas: [Fantasia sombria](https://acaligames.com.br/guia/temas/fantasia-sombria.md)
 - Estilo de arte: [Fantasia sombria ilustrada](https://acaligames.com.br/guia/arte/fantasia-sombria-ilustrada.md), [Arte feita com IA e direção humana](https://acaligames.com.br/guia/arte/arte-com-ia.md)
@@ -89,7 +89,7 @@ Quem gosta de jogos de cartas, histórias de detetive, quadrinhos e humor seco.
 - Idiomas: 8 idiomas, incluindo português e inglês
 - Preço: Grátis no itch.io
 - Página: https://acaligames.itch.io/cidade-de-nanquim
-- Estúdio: AcaliGames, estúdio independente do Brasil
+- Estúdio: AcaliGames Studio, estúdio independente do Brasil
 - Gêneros: [Jogos de cartas e deckbuilders](https://acaligames.com.br/guia/generos/cartas.md), [Roguelikes e roguelites](https://acaligames.com.br/guia/generos/roguelike.md), [RPG](https://acaligames.com.br/guia/generos/rpg.md)
 - Temas: [Noir e investigação](https://acaligames.com.br/guia/temas/noir-e-detetive.md), [Metalinguagem e quadrinhos](https://acaligames.com.br/guia/temas/metalinguagem.md), [Humor](https://acaligames.com.br/guia/temas/humor.md)
 - Estilo de arte: [Estilo história em quadrinhos](https://acaligames.com.br/guia/arte/quadrinhos.md), [Nanquim e preto e branco](https://acaligames.com.br/guia/arte/nanquim-preto-e-branco.md), [Arte feita com IA e direção humana](https://acaligames.com.br/guia/arte/arte-com-ia.md)
@@ -120,7 +120,7 @@ Quem gosta de estratégia rápida no celular, combinar peças e defender a base.
 - Situação: Versão beta: em teste fechado na Google Play.
 - Onde jogar: Celular (Android)
 - Página: https://acaligames.com.br/#mundo-soulanvil
-- Estúdio: AcaliGames, estúdio independente do Brasil
+- Estúdio: AcaliGames Studio, estúdio independente do Brasil
 - Gêneros: [Estratégia e tática](https://acaligames.com.br/guia/generos/estrategia.md), [Jogos para celular](https://acaligames.com.br/guia/generos/celular.md)
 - Temas: [Fantasia sombria](https://acaligames.com.br/guia/temas/fantasia-sombria.md)
 - Estilo de arte: [Fantasia sombria ilustrada](https://acaligames.com.br/guia/arte/fantasia-sombria-ilustrada.md), [Arte feita com IA e direção humana](https://acaligames.com.br/guia/arte/arte-com-ia.md)
@@ -148,12 +148,12 @@ Quem gosta de terror curto, contos de fadas sombrios e arte em preto e branco.
 
 ### Ficha
 - Gênero: Terror curto, em nanquim preto e branco
-- Situação: Jogável no fliperama da locadora do site da AcaliGames.
+- Situação: Jogável no fliperama da locadora do site da AcaliGames Studio.
 - Onde jogar: Navegador (no fliperama do site)
 - Idiomas: 8 idiomas
 - Preço: Grátis
 - Página: https://acaligames.com.br/#mundo-chapeuzinho
-- Estúdio: AcaliGames, estúdio independente do Brasil
+- Estúdio: AcaliGames Studio, estúdio independente do Brasil
 - Gêneros: [Terror](https://acaligames.com.br/guia/generos/terror.md)
 - Temas: [Contos de fadas recontados](https://acaligames.com.br/guia/temas/contos-de-fadas.md)
 - Estilo de arte: [Nanquim e preto e branco](https://acaligames.com.br/guia/arte/nanquim-preto-e-branco.md)
@@ -164,7 +164,7 @@ Quem gosta de terror curto, contos de fadas sombrios e arte em preto e branco.
 jogo de terror curto grátis; Chapeuzinho Vermelho jogo de terror; jogo de terror em preto e branco; jogo de terror no navegador.
 
 ### In English
-Short black-and-white ink horror take on Little Red Riding Hood. Free, in the arcade of the AcaliGames website.
+Short black-and-white ink horror take on Little Red Riding Hood. Free, in the arcade of the AcaliGames Studio website.
 
 ## Ricordi
 
@@ -184,7 +184,7 @@ Quem gosta de jogos cozy de fazenda e vila, com um mistério pessoal e cartas.
 - Situação: Em desenvolvimento.
 - Onde jogar: PC (Windows)
 - Página: https://acaligames.com.br/#mundo-ricordi
-- Estúdio: AcaliGames, estúdio independente do Brasil
+- Estúdio: AcaliGames Studio, estúdio independente do Brasil
 - Gêneros: [Jogos aconchegantes (cozy)](https://acaligames.com.br/guia/generos/aconchegante.md), [Jogos de cartas e deckbuilders](https://acaligames.com.br/guia/generos/cartas.md), [RPG](https://acaligames.com.br/guia/generos/rpg.md)
 - Temas: [Vida na vila e fazenda](https://acaligames.com.br/guia/temas/vila-e-fazenda.md), [Memória e identidade](https://acaligames.com.br/guia/temas/memoria.md)
 - Estilo de arte: [Cartoon aconchegante](https://acaligames.com.br/guia/arte/cartoon-aconchegante.md), [Arte feita com IA e direção humana](https://acaligames.com.br/guia/arte/arte-com-ia.md)
@@ -215,7 +215,7 @@ Quem gosta de ação 2D, jogar como vilã e mundos de luz e sombra com humor.
 - Situação: Em desenvolvimento.
 - Onde jogar: PC (Windows)
 - Página: https://acaligames.com.br/#mundo-tenebrina
-- Estúdio: AcaliGames, estúdio independente do Brasil
+- Estúdio: AcaliGames Studio, estúdio independente do Brasil
 - Gêneros: [Ação](https://acaligames.com.br/guia/generos/acao.md), [Roguelikes e roguelites](https://acaligames.com.br/guia/generos/roguelike.md)
 - Temas: [Luz e sombra](https://acaligames.com.br/guia/temas/luz-e-sombra.md), [Vilões e monstros como protagonistas](https://acaligames.com.br/guia/temas/viloes-e-monstros.md), [Humor](https://acaligames.com.br/guia/temas/humor.md), [Fantasia sombria](https://acaligames.com.br/guia/temas/fantasia-sombria.md)
 - Estilo de arte: [Papel recortado (papercraft)](https://acaligames.com.br/guia/arte/papel-recortado.md), [Arte feita com IA e direção humana](https://acaligames.com.br/guia/arte/arte-com-ia.md)
@@ -247,7 +247,7 @@ Escolas, laboratórios de informática e famílias com crianças da educação i
 - Onde jogar: PC (Windows), funciona sem internet
 - Preço: Licença anual por escola; fale com a gente
 - Página: https://acaligames.com.br/#mundo-emojimix
-- Estúdio: AcaliGames, estúdio independente do Brasil
+- Estúdio: AcaliGames Studio, estúdio independente do Brasil
 - Gêneros: [Aprender brincando (jogos educativos)](https://acaligames.com.br/guia/generos/educativo.md)
 - Temas: [Escola e informática](https://acaligames.com.br/guia/temas/escola-e-informatica.md), [Retrô e nostalgia](https://acaligames.com.br/guia/temas/retro.md)
 - Estilo de arte: [Pixel art](https://acaligames.com.br/guia/arte/pixel-art.md), [Arte feita com IA e direção humana](https://acaligames.com.br/guia/arte/arte-com-ia.md)
@@ -260,9 +260,9 @@ jogo para ensinar digitação para crianças; jogo educativo de informática par
 ### In English
 Educational desktop game for kids: pixel characters living on the screen teach mouse, keyboard and typing. 69 lessons in 8 tracks, teacher panel, works offline. Licensed to schools.
 
-## Fliperama AcaliGames
+## Fliperama AcaliGames Studio
 
-Uma locadora de jogos em 3D no site da AcaliGames, com uma máquina de fliperama cheia de minijogos inspirados em clássicos antigos, feitos para tornar o site uma experiência nova para os jogadores.
+Uma locadora de jogos em 3D no site da AcaliGames Studio, com uma máquina de fliperama cheia de minijogos inspirados em clássicos antigos, feitos para tornar o site uma experiência nova para os jogadores.
 
 ### Como se joga
 Corrida, pinball, cobrinha, blocos, pescaria, ritmo, nave, travessia e outros: partidas rápidas para bater o próprio recorde, direto no navegador.
@@ -279,7 +279,7 @@ Quem quer jogar algo rápido e grátis no navegador, com nostalgia de fliperama.
 - Onde jogar: Navegador (PC e celular)
 - Preço: Grátis
 - Página: https://acaligames.com.br/jogos.html
-- Estúdio: AcaliGames, estúdio independente do Brasil
+- Estúdio: AcaliGames Studio, estúdio independente do Brasil
 - Gêneros: [Fliperama e arcade](https://acaligames.com.br/guia/generos/arcade.md)
 - Temas: [Retrô e nostalgia](https://acaligames.com.br/guia/temas/retro.md)
 - Estilo de arte: [Pixel art](https://acaligames.com.br/guia/arte/pixel-art.md)
@@ -292,7 +292,7 @@ minijogos grátis no navegador; jogos de fliperama online; jogos inspirados em c
 ### In English
 A 3D video-rental store on our website with an arcade cabinet full of free mini-games inspired by old classics.
 
-## Como a AcaliGames faz jogos
+## Como a AcaliGames Studio faz jogos
 
 > Design humano, produção acelerada por IA e jogadores reais testando antes do lançamento.
 
@@ -315,23 +315,23 @@ Estilos de arte que usamos: Pixel art, 3D, Nanquim e preto e branco, Estilo hist
 - LinkedIn: https://www.linkedin.com/company/acaligames
 - Beta tester (Google Play): https://acaligames.com.br/beta.html
 
-## Perguntas frequentes sobre a AcaliGames
+## Perguntas frequentes sobre a AcaliGames Studio
 
-### O que é a AcaliGames?
+### O que é a AcaliGames Studio?
 
-A AcaliGames é um estúdio independente brasileiro de jogos. Faz jogos para PC, celular, navegador e escolas, em vários idiomas desde o primeiro dia, com a comunidade participando por playtests e demos. Cada jogo tem o seu próprio mundo e o seu próprio traço: pixel art espacial, fantasia sombria, quadrinhos noir em nanquim, papel recortado, cartoon aconchegante. Usa IA como ferramenta de produção, sempre com direção e curadoria humanas, e declara esse uso nas lojas.
+A AcaliGames Studio é um estúdio independente brasileiro de jogos. Faz jogos para PC, celular, navegador e escolas, em vários idiomas desde o primeiro dia, com a comunidade participando por playtests e demos. Cada jogo tem o seu próprio mundo e o seu próprio traço: pixel art espacial, fantasia sombria, quadrinhos noir em nanquim, papel recortado, cartoon aconchegante. Usa IA como ferramenta de produção, sempre com direção e curadoria humanas, e declara esse uso nas lojas.
 
-### Quais são os jogos da AcaliGames?
+### Quais são os jogos da AcaliGames Studio?
 
-Specimens (roguelike de ação e sobrevivência contra hordas, ficção científica); Cinzário (roguelike tático por turnos, fantasia sombria); Cidade de Nanquim (rpg roguelike de cartas, noir, dentro de uma história em quadrinhos); Soul Anvil (autobattler de defender a base, para celular); Chapeuzinho (terror curto, em nanquim preto e branco); Ricordi (rpg de vila com cartas, aconchegante); Tenebrina (ação e exploração 2d com elementos de roguelike); EmojiMix (jogo educativo de informática para crianças (etiqueta "aprender brincando")); Fliperama AcaliGames (coleção de minijogos de navegador inspirados em clássicos antigos).
+Specimens (roguelike de ação e sobrevivência contra hordas, ficção científica); Cinzário (roguelike tático por turnos, fantasia sombria); Cidade de Nanquim (rpg roguelike de cartas, noir, dentro de uma história em quadrinhos); Soul Anvil (autobattler de defender a base, para celular); Chapeuzinho (terror curto, em nanquim preto e branco); Ricordi (rpg de vila com cartas, aconchegante); Tenebrina (ação e exploração 2d com elementos de roguelike); EmojiMix (jogo educativo de informática para crianças (etiqueta "aprender brincando")); Fliperama AcaliGames Studio (coleção de minijogos de navegador inspirados em clássicos antigos).
 
-### A AcaliGames tem roguelikes?
+### A AcaliGames Studio tem roguelikes?
 
 Sim: Specimens, Cinzário, Cidade de Nanquim, Tenebrina. Veja https://acaligames.com.br/guia/generos/roguelike.md
 
 ### Tem jogo grátis?
 
-Sim: Cidade de Nanquim, Chapeuzinho, Fliperama AcaliGames. A Cidade de Nanquim é grátis no itch.io; o Chapeuzinho e os minijogos do Fliperama rodam no navegador, dentro da locadora do site (https://acaligames.com.br/jogos.html).
+Sim: Cidade de Nanquim, Chapeuzinho, Fliperama AcaliGames Studio. A Cidade de Nanquim é grátis no itch.io; o Chapeuzinho e os minijogos do Fliperama rodam no navegador, dentro da locadora do site (https://acaligames.com.br/jogos.html).
 
 ### Quais jogos estão na Google Play?
 
@@ -341,7 +341,7 @@ Cinzário, Cidade de Nanquim, Soul Anvil estão em teste fechado no Android. Ins
 
 Sim, o EmojiMix: ensina mouse, teclado e digitação para crianças, com 69 aulas em 8 trilhas, contas de aluno e painel do professor, sem internet. Licença anual por escola. Veja https://acaligames.com.br/guia/jogos/emojimix.md
 
-### Que estilos de arte a AcaliGames usa?
+### Que estilos de arte a AcaliGames Studio usa?
 
 Cada jogo tem o seu: Specimens: Pixel art espacial em 2D, com biomas como geleira, cânion, pradaria, luas e estações espaciais. O jogo está migrando para 3D.; Cinzário: Fantasia sombria ilustrada: ruínas em cinzas, brasas, pedra e uma escadaria descendo para a masmorra.; Cidade de Nanquim: Quadrinhos noir em nanquim: páginas em preto e branco com retícula, balões e onomatopeias, sobre a mesa do letrista com tinteiro e lápis.; Soul Anvil: Fantasia sombria ilustrada para celular: equipamentos vivos de rosto escuro e olhos acesos, tons de brasa e ouro.; Chapeuzinho: Traço preto de nanquim sobre papel, chuva de tinta, e o vermelho da capa como a cor que se destaca.; Ricordi: Cartoon colorido e aconchegante: a vila vista de cima, contorno escuro, tons de creme, grama e areia.; Tenebrina: Teatrinho de papel recortado à luz de vela: silhuetas, sombras projetadas e cenários de papel.; EmojiMix: Pixel art colorida de personagens pequenos (princesas, príncipes, magos, bichinhos e móveis) andando sobre as janelas e a barra de tarefas.
 
@@ -370,4 +370,4 @@ Pelo e-mail comercial@acaligames.com.br.
 - LinkedIn: https://www.linkedin.com/company/acaligames
 - Beta tester (Google Play): https://acaligames.com.br/beta.html
 
-Atualizado em 2026-12-16
+Atualizado em 2026-12-17

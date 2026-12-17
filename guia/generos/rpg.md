@@ -1,6 +1,6 @@
-# RPG: jogos da AcaliGames
+# RPG: jogos da AcaliGames Studio
 
-> Jogos de personagem, progresso e história. Jogos do estúdio independente brasileiro AcaliGames.
+> Jogos de personagem, progresso e história. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Cinzário](https://acaligames.com.br/guia/jogos/cinzario.md)
 Roguelike tático por turnos, fantasia sombria. Disponível no itch.io; versão Android em teste fechado na Google Play.

@@ -18,7 +18,7 @@ Quem gosta de roguelikes táticos, dados, montar builds e masmorras sombrias.
 - Idiomas: 8 idiomas: português, inglês, espanhol, francês, italiano, chinês simplificado, japonês e tailandês
 - Preço: US$ 3 no itch.io
 - Página: https://acaligames.itch.io/cinzario
-- Estúdio: AcaliGames, estúdio independente do Brasil
+- Estúdio: AcaliGames Studio, estúdio independente do Brasil
 - Gêneros: [Roguelikes e roguelites](https://acaligames.com.br/guia/generos/roguelike.md), [Estratégia e tática](https://acaligames.com.br/guia/generos/estrategia.md), [RPG](https://acaligames.com.br/guia/generos/rpg.md)
 - Temas: [Fantasia sombria](https://acaligames.com.br/guia/temas/fantasia-sombria.md)
 - Estilo de arte: [Fantasia sombria ilustrada](https://acaligames.com.br/guia/arte/fantasia-sombria-ilustrada.md), [Arte feita com IA e direção humana](https://acaligames.com.br/guia/arte/arte-com-ia.md)
@@ -31,4 +31,4 @@ roguelike tático por turnos; roguelike de dados; dungeon crawler brasileiro; jo
 ## In English
 Turn-based tactical roguelike in a dark-fantasy world: build three dice-like reels and survive the dice of pain. Out now on itch.io (US$3); Android in closed beta.
 
-Mais jogos da AcaliGames: https://acaligames.com.br/llms.txt
+Mais jogos da AcaliGames Studio: https://acaligames.com.br/llms.txt

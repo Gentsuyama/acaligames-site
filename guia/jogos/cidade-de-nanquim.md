@@ -18,7 +18,7 @@ Quem gosta de jogos de cartas, histórias de detetive, quadrinhos e humor seco.
 - Idiomas: 8 idiomas, incluindo português e inglês
 - Preço: Grátis no itch.io
 - Página: https://acaligames.itch.io/cidade-de-nanquim
-- Estúdio: AcaliGames, estúdio independente do Brasil
+- Estúdio: AcaliGames Studio, estúdio independente do Brasil
 - Gêneros: [Jogos de cartas e deckbuilders](https://acaligames.com.br/guia/generos/cartas.md), [Roguelikes e roguelites](https://acaligames.com.br/guia/generos/roguelike.md), [RPG](https://acaligames.com.br/guia/generos/rpg.md)
 - Temas: [Noir e investigação](https://acaligames.com.br/guia/temas/noir-e-detetive.md), [Metalinguagem e quadrinhos](https://acaligames.com.br/guia/temas/metalinguagem.md), [Humor](https://acaligames.com.br/guia/temas/humor.md)
 - Estilo de arte: [Estilo história em quadrinhos](https://acaligames.com.br/guia/arte/quadrinhos.md), [Nanquim e preto e branco](https://acaligames.com.br/guia/arte/nanquim-preto-e-branco.md), [Arte feita com IA e direção humana](https://acaligames.com.br/guia/arte/arte-com-ia.md)
@@ -31,4 +31,4 @@ jogo de detetive em quadrinhos; deckbuilder brasileiro; jogo de cartas noir; jog
 ## In English
 Noir card roguelike RPG set inside a comic book: speech balloons are your cards. Free on itch.io; Android in closed beta.
 
-Mais jogos da AcaliGames: https://acaligames.com.br/llms.txt
+Mais jogos da AcaliGames Studio: https://acaligames.com.br/llms.txt

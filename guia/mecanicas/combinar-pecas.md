@@ -1,6 +1,6 @@
-# Combinar peças: jogos da AcaliGames
+# Combinar peças: jogos da AcaliGames Studio
 
-> Juntar peças diferentes para criar unidades novas. Jogos do estúdio independente brasileiro AcaliGames.
+> Juntar peças diferentes para criar unidades novas. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Soul Anvil](https://acaligames.com.br/guia/jogos/soul-anvil.md)
 Autobattler de defender a base, para celular. Versão beta: em teste fechado na Google Play.

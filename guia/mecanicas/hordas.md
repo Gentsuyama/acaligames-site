@@ -1,6 +1,6 @@
-# Sobrevivência contra hordas: jogos da AcaliGames
+# Sobrevivência contra hordas: jogos da AcaliGames Studio
 
-> Ondas cada vez maiores de inimigos; fique em movimento e evolua. Jogos do estúdio independente brasileiro AcaliGames.
+> Ondas cada vez maiores de inimigos; fique em movimento e evolua. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Specimens](https://acaligames.com.br/guia/jogos/specimens.md)
 Roguelike de ação e sobrevivência contra hordas, ficção científica. Em desenvolvimento, a caminho da Steam; o jogo está indo para o 3D.

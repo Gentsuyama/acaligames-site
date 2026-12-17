@@ -1,6 +1,6 @@
-# Memória e identidade: jogos da AcaliGames
+# Memória e identidade: jogos da AcaliGames Studio
 
-> Esquecer, lembrar e descobrir quem você é. Jogos do estúdio independente brasileiro AcaliGames.
+> Esquecer, lembrar e descobrir quem você é. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Ricordi](https://acaligames.com.br/guia/jogos/ricordi.md)
 RPG de vila com cartas, aconchegante. Em desenvolvimento.

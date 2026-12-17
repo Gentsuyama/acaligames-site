@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Política de privacidade · AcaliGames</title>
+<title>Política de privacidade · AcaliGames Studio</title>
 <link rel="icon" type="image/png" href="img/favicon-64.png">
 <style>
 body{margin:0;background:#0d1130;color:#e6e0f5;font:17px/1.65 system-ui,sans-serif}
@@ -19,7 +19,7 @@ section.so{margin:0;border:0;padding:0}
 li{margin-bottom:8px}
 </style>
 <main>
-<p><a href="./">← AcaliGames</a></p>
+<p><a href="./">← AcaliGames Studio</a></p>
 <nav><a href="#pt" data-k="pt" lang="pt-BR">Português</a> <a href="#en" data-k="en" lang="en">English</a> <a href="#zh" data-k="zh" lang="zh-CN">简体中文</a> <a href="#es" data-k="es" lang="es">Español</a> <a href="#de" data-k="de" lang="de">Deutsch</a> <a href="#th" data-k="th" lang="th">ไทย</a> <a href="#fr" data-k="fr" lang="fr">Français</a> <a href="#ru" data-k="ru" lang="ru">Русский</a> <a href="#it" data-k="it" lang="it">Italiano</a> <a href="#ja" data-k="ja" lang="ja">日本語</a></nav>
 <section id="pt" lang="pt-BR">
 <h1>Política de privacidade</h1>
@@ -124,7 +124,7 @@ li{margin-bottom:8px}
   }
   function mostrar(){
     var k=escolher();
-    secs.forEach(function(s){s.hidden=s.id!==k; s.className='so'; if(s.id===k){document.documentElement.lang=s.lang; document.title=s.querySelector('h1').textContent+' · AcaliGames';}});
+    secs.forEach(function(s){s.hidden=s.id!==k; s.className='so'; if(s.id===k){document.documentElement.lang=s.lang; document.title=s.querySelector('h1').textContent+' · AcaliGames Studio';}});
     [].forEach.call(document.querySelectorAll('nav a'),function(a){ if(a.dataset.k===k) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current');});
     scrollTo(0,0);
   }

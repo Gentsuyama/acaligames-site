@@ -1,6 +1,6 @@
-# Pixel art: jogos da AcaliGames
+# Pixel art: jogos da AcaliGames Studio
 
-> Arte em pixels, do retrô ao detalhado. Jogos do estúdio independente brasileiro AcaliGames.
+> Arte em pixels, do retrô ao detalhado. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Specimens](https://acaligames.com.br/guia/jogos/specimens.md)
 Roguelike de ação e sobrevivência contra hordas, ficção científica. Em desenvolvimento, a caminho da Steam; o jogo está indo para o 3D.
@@ -12,7 +12,7 @@ Jogo educativo de informática para crianças (etiqueta "Aprender brincando"). I
 
 Pixel art colorida de personagens pequenos (princesas, príncipes, magos, bichinhos e móveis) andando sobre as janelas e a barra de tarefas.
 
-### [Fliperama AcaliGames](https://acaligames.com.br/guia/jogos/fliperama.md)
+### [Fliperama AcaliGames Studio](https://acaligames.com.br/guia/jogos/fliperama.md)
 Coleção de minijogos de navegador inspirados em clássicos antigos. No ar, grátis, dentro da locadora 3D do site.
 
 Pixel art retrô de fliperama, numa locadora em 3D desenhada no navegador.

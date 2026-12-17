@@ -1,6 +1,6 @@
-# Mac: jogos da AcaliGames
+# Mac: jogos da AcaliGames Studio
 
-> Jogos para computadores Apple. Jogos do estúdio independente brasileiro AcaliGames.
+> Jogos para computadores Apple. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Cinzário](https://acaligames.com.br/guia/jogos/cinzario.md)
 Roguelike tático por turnos, fantasia sombria. Disponível no itch.io; versão Android em teste fechado na Google Play.

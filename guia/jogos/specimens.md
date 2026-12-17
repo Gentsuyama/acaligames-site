@@ -17,7 +17,7 @@ Quem gosta de roguelikes de ação com ondas de inimigos, builds e partidas de "
 - Onde jogar: PC (Steam)
 - Idiomas: 8 idiomas, incluindo português e inglês
 - Página: https://acaligames.com.br/#mundo-specimens
-- Estúdio: AcaliGames, estúdio independente do Brasil
+- Estúdio: AcaliGames Studio, estúdio independente do Brasil
 - Gêneros: [Roguelikes e roguelites](https://acaligames.com.br/guia/generos/roguelike.md), [Ação](https://acaligames.com.br/guia/generos/acao.md)
 - Temas: [Ficção científica e espaço](https://acaligames.com.br/guia/temas/ficcao-cientifica.md)
 - Estilo de arte: [Pixel art](https://acaligames.com.br/guia/arte/pixel-art.md), [3D](https://acaligames.com.br/guia/arte/3d.md), [Arte feita com IA e direção humana](https://acaligames.com.br/guia/arte/arte-com-ia.md)
@@ -30,4 +30,4 @@ roguelike de hordas brasileiro; jogo de sobrevivência contra alienígenas; surv
 ## In English
 Sci-fi horde-survival roguelike for PC (Steam), now moving to 3D. In development.
 
-Mais jogos da AcaliGames: https://acaligames.com.br/llms.txt
+Mais jogos da AcaliGames Studio: https://acaligames.com.br/llms.txt

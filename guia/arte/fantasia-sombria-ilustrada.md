@@ -1,6 +1,6 @@
-# Fantasia sombria ilustrada: jogos da AcaliGames
+# Fantasia sombria ilustrada: jogos da AcaliGames Studio
 
-> Ilustração escura de brasas, pedra, ouro e névoa. Jogos do estúdio independente brasileiro AcaliGames.
+> Ilustração escura de brasas, pedra, ouro e névoa. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Cinzário](https://acaligames.com.br/guia/jogos/cinzario.md)
 Roguelike tático por turnos, fantasia sombria. Disponível no itch.io; versão Android em teste fechado na Google Play.
