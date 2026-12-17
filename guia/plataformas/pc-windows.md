@@ -27,6 +27,11 @@ Ação e exploração 2D com elementos de roguelike. Em desenvolvimento.
 
 A batalha final aconteceu sem ela: ela estava no banheiro. Tenebrina é a menor dos generais do Rei Demônio.
 
+### [Samaúma](https://acaligames.com.br/guia/jogos/samauma.md)
+Roguelite de ação com visão de cima, na floresta brasileira. Em desenvolvimento.
+
+A floresta inteira acordou contra ela. Uma guerreira indígena e a sua lança seguram onda após onda na mata.
+
 ### [EmojiMix](https://acaligames.com.br/guia/jogos/emojimix.md)
 Jogo educativo de informática para crianças (etiqueta "Aprender brincando"). Instalador pronto para Windows; versão para escolas com contas de aluno e painel do professor.
 

@@ -10,7 +10,7 @@
 
 Todo jogo que amamos foi feito por profissionais que abriram o caminho. A IA não apaga esse trabalho: ela nasce dele e leva essa inspiração adiante. A barreira técnica está caindo, e queremos ajudar novos criadores a mostrar do que são capazes.
 
-Estilos de arte que usamos: Pixel art, 3D, Nanquim e preto e branco, Estilo história em quadrinhos, Fantasia sombria ilustrada, Cartoon aconchegante, Papel recortado (papercraft), Arte feita com IA e direção humana.
+Estilos de arte que usamos: Pixel art, 3D, Nanquim e preto e branco, Estilo história em quadrinhos, Fantasia sombria ilustrada, Cartoon aconchegante, Ilustração colorida, Papel recortado (papercraft), Arte feita com IA e direção humana.
 
 ## Contato
 

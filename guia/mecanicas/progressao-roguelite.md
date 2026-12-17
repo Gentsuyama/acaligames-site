@@ -17,6 +17,11 @@ RPG roguelike de cartas, noir, dentro de uma história em quadrinhos. Disponíve
 
 As cartas são balões de fala (fala, grito, sussurro, pensamento, onomatopeia), e o formato do balão é o poder dele. Você vence estourando os balões dos outros ou puxando o rabicho para mudar quem está falando, em brigas desenhadas quadro a quadro, interrogatórios em que é preciso acertar o tom e debates em que a citação certa desmente a mentira. Cada carta é um adesivo que você monta, e cada caso vira uma revista desenhada com as suas jogadas.
 
+### [Samaúma](https://acaligames.com.br/guia/jogos/samauma.md)
+Roguelite de ação com visão de cima, na floresta brasileira. Em desenvolvimento.
+
+Nove ondas de inimigos por partida, cada vez mais fortes, até chefes inspirados na fauna brasileira, como o tamanduá-bandeira. Ataque, especial, magia e esquiva: entre as ondas você escolhe os golpes e as magias de cada botão, e os santuários da trilha oferecem bônus e pedras-chave que mudam o jeito de lutar.
+
 ## Contato
 
 - Site: https://acaligames.com.br
