@@ -132,7 +132,7 @@ h1 em { font-style: normal; color: var(--rosa); }
 .portal img { width: 100%; height: auto; display: block; }
 .portal span { position: absolute; left: 8px; bottom: 8px; line-height: 1; padding: 5px 8px; font-size: .82rem; }
 @keyframes chega { from { opacity: 0; translate: 0 60px; rotate: 0deg; } }
-.p-ch { width: 31%; left: 12%; bottom: -2%; --r: -5deg; z-index: 5; border: 8px solid #fff; background: #fff; box-shadow: 0 20px 44px rgba(0,0,0,.55); animation-delay: .6s; }
+.p-ch { width: 30%; left: 2%; bottom: -2%; --r: -5deg; z-index: 5; border: 8px solid #fff; background: #fff; box-shadow: 0 20px 44px rgba(0,0,0,.55); animation-delay: .6s; }
 .p-ch span { font-family: var(--f-conto); background: var(--papel); color: var(--tinta); }
 .p-sp { width: 50%; right: 1%; top: 3%; --r: 3deg; z-index: 2; border: 4px solid #3a3163; box-shadow: 0 0 0 4px #07061a, 0 0 40px rgba(184,162,255,.25), 0 26px 54px rgba(0,0,0,.6); animation-delay: .8s; }
 .p-sp img { image-rendering: pixelated; }
@@ -146,7 +146,9 @@ h1 em { font-style: normal; color: var(--rosa); }
 .p-rc span { font-family: "Fredoka", system-ui, sans-serif, var(--cjk); font-weight: 600; background: #F5EEDC; color: #1C1A21; border: 2px solid #1C1A21; border-radius: 999px; }
 .p-tb { width: 40%; left: 0; top: 37%; --r: 2deg; z-index: 4; border: 6px solid #d4a264; box-shadow: 8px 10px 0 #0b060d, 0 24px 50px rgba(0,0,0,.6); animation-delay: 1.6s; }
 .p-tb span { font-family: "Pirata One", Georgia, serif, var(--cjk); font-size: 1rem; background: #231925; color: #d4a264; }
-.p-sa { width: 40%; right: 6%; bottom: 1%; --r: 3deg; z-index: 3; border: 3px solid #f2c14e; border-radius: 9px; overflow: hidden; box-shadow: 0 0 0 4px #0b0812, 0 0 34px rgba(255,138,60,.3), 0 24px 50px rgba(0,0,0,.6); animation-delay: 1.8s; }
+.p-sa { width: 39%; right: 0; bottom: 1%; --r: 3deg; z-index: 3; border: 3px solid #f2c14e; border-radius: 9px; overflow: hidden; box-shadow: 0 0 0 4px #0b0812, 0 0 34px rgba(255,138,60,.3), 0 24px 50px rgba(0,0,0,.6); animation-delay: 1.8s; }
+.p-sm { width: 21%; left: 35%; bottom: -5%; --r: -2deg; z-index: 6; border: 3px solid #e8a444; border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 5px #0b1618, 0 0 30px rgba(210,69,44,.35), 0 24px 50px rgba(0,0,0,.65); animation-delay: 2s; }
+.p-sm span { font-family: "Alegreya SC", Georgia, serif, var(--cjk); font-weight: 800; background: #0b1618; color: #f1e2bf; border-left: 3px solid #d2452c; }
 .p-sa span { font-family: "Lilita One", system-ui, sans-serif, var(--cjk); background: #16121f; color: #f2c14e; border-radius: 6px; }
 @media (max-width: 860px) {
   .abertura .miolo { grid-template-columns: 1fr; min-height: 0; gap: 36px; padding-block: 36px 56px; }
@@ -589,6 +591,7 @@ footer a { color: var(--texto-2); }
 .c-mini { --ct: #b3242b; --cf: #f6efdc; background-image: url(img/tipo-mini.png); } .c-casual { --ct: #0f6f84; --cf: #f6efdc; background-image: url(img/tipo-casual.png); }
 .c-premium { --ct: #f2c14e; --cf: #17141c; background-image: url(img/tipo-premium.png); } .c-educativo { --ct: #1f7a45; --cf: #f6efdc; background-image: url(img/tipo-educativo.png); } .c-conceito { --ct: #fff; --cf: #2f6fc0; background-image: url(img/tipo-conceito.png); }
 .portal .carimbo { top: 5px; left: 5px; right: auto; width: max(40%, 84px); rotate: -4deg; }
+.p-sm .carimbo { top: auto; left: auto; bottom: 5px; right: 5px; width: 62%; rotate: 4deg; } .p-sm span { top: 6px; bottom: auto; }
 .p-cz .carimbo { top: auto; left: auto; bottom: 5px; right: 5px; rotate: 3deg; } .p-nq .carimbo { width: 74%; } .p-sp .carimbo { top: 37%; }
 .emojimix .arte .carimbo { right: auto; left: 10px; rotate: -4deg; }
 .specimens .arte .carimbo { top: auto; bottom: 12px; right: auto; left: 34%; } .cinzario .arte .carimbo { top: auto; bottom: 12px; }
@@ -640,6 +643,7 @@ footer a { color: var(--texto-2); }
         <a class="portal p-nq" href="#mundo-nanquim"><img src="img/nq-capa.jpg" alt="" width="900" height="1200"><span>Cidade de Nanquim</span></a>
         <a class="portal p-rc" href="#mundo-ricordi"><img src="img/rc-capa.jpg" alt="" width="1280" height="720"><span>Ricordi</span></a>
         <a class="portal p-tb" href="#mundo-tenebrina"><img src="img/tb-capa.jpg" alt="" width="1280" height="720"><span>Tenebrina</span></a>
+        <a class="portal p-sm" href="#mundo-samauma"><img src="img/samauma-capa.jpg" alt="" width="888" height="864"><span>Samaúma</span></a>
         <a class="portal p-sa" href="#mundo-soulanvil"><img src="img/sa-capa.jpg" alt="" width="1280" height="720"><span>Soul Anvil</span></a>
       </div>
     </div>
@@ -1775,7 +1779,7 @@ function setLang(k, escolhido) {
   var ab = Q('.abertura');
   if (!calmo && matchMedia('(pointer: fine)').matches) ab.addEventListener('mousemove', function (ev) {
     var rc = ab.getBoundingClientRect(), dx = (ev.clientX - rc.left) / rc.width - .5, dy = (ev.clientY - rc.top) / rc.height - .5;
-    QA('.portal', ab).forEach(function (p, i) { var z = [22, 34, 14, 28, 18, 30, 24][i]; p.style.setProperty('--mx', (dx * z).toFixed(1) + 'px'); p.style.setProperty('--my', (dy * z).toFixed(1) + 'px'); });
+    QA('.portal', ab).forEach(function (p, i) { var z = [22, 34, 14, 28, 18, 30, 26, 24][i]; p.style.setProperty('--mx', (dx * z).toFixed(1) + 'px'); p.style.setProperty('--my', (dy * z).toFixed(1) + 'px'); });
   });
 
   // Chapeuzinho: o lobo chega mais perto a cada vez que o visitante tira o olhar da ilustração
