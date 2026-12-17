@@ -3,9 +3,9 @@
 > Mata, bichos e povos do Brasil como cenário e inspiração. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Samaúma](https://acaligames.com.br/guia/jogos/samauma.md)
-Roguelite de ação com visão de cima, na floresta brasileira. Em desenvolvimento.
+Roguelite de ação com visão de cima, no folclore brasileiro. Em desenvolvimento.
 
-A floresta inteira acordou contra ela. Uma guerreira indígena e a sua lança seguram onda após onda na mata.
+Uma guerreira indígena procura um jeito de acordar a filha, enfeitiçada pela Cuca, que a traiu quando prometeu curar a menina. Uma história empolgante dentro do folclore brasileiro.
 
 ## Contato
 

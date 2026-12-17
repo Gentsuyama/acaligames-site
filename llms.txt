@@ -13,7 +13,7 @@ AcaliGames Studio is an independent game studio from Brazil making games for PC,
 - [Chapeuzinho](https://acaligames.com.br/guia/jogos/chapeuzinho.md): Terror curto, em nanquim preto e branco. Jogável no fliperama da locadora do site da AcaliGames Studio.
 - [Ricordi](https://acaligames.com.br/guia/jogos/ricordi.md): RPG de vila com cartas, aconchegante. Em desenvolvimento.
 - [Tenebrina](https://acaligames.com.br/guia/jogos/tenebrina.md): Ação e exploração 2D com elementos de roguelike. Em desenvolvimento.
-- [Samaúma](https://acaligames.com.br/guia/jogos/samauma.md): Roguelite de ação com visão de cima, na floresta brasileira. Em desenvolvimento.
+- [Samaúma](https://acaligames.com.br/guia/jogos/samauma.md): Roguelite de ação com visão de cima, no folclore brasileiro. Em desenvolvimento.
 - [EmojiMix](https://acaligames.com.br/guia/jogos/emojimix.md): Jogo educativo de informática para crianças (etiqueta "Aprender brincando"). Instalador pronto para Windows; versão para escolas com contas de aluno e painel do professor.
 - [Fliperama AcaliGames Studio](https://acaligames.com.br/guia/jogos/fliperama.md): Coleção de minijogos de navegador inspirados em clássicos antigos. No ar, grátis, dentro da locadora 3D do site.
 
@@ -44,6 +44,7 @@ AcaliGames Studio is an independent game studio from Brazil making games for PC,
 - [Escola e informática](https://acaligames.com.br/guia/temas/escola-e-informatica.md): Aprender a usar o computador: mouse, teclado e digitação.
 - [Humor](https://acaligames.com.br/guia/temas/humor.md): Jogos com piada, ironia e situações absurdas.
 - [Floresta e cultura brasileiras](https://acaligames.com.br/guia/temas/floresta-brasileira.md): Mata, bichos e povos do Brasil como cenário e inspiração.
+- [Folclore brasileiro](https://acaligames.com.br/guia/temas/folclore-brasileiro.md): Cuca e outras lendas do Brasil como história e inspiração.
 - [Retrô e nostalgia](https://acaligames.com.br/guia/temas/retro.md): Inspiração nos jogos de fliperama e nos computadores antigos.
 
 ## Estilos de arte

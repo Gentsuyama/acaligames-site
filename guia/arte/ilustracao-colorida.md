@@ -3,7 +3,7 @@
 > Arte ilustrada, com cor e luz pintadas à mão digital. Jogos do estúdio independente brasileiro AcaliGames Studio.
 
 ### [Samaúma](https://acaligames.com.br/guia/jogos/samauma.md)
-Roguelite de ação com visão de cima, na floresta brasileira. Em desenvolvimento.
+Roguelite de ação com visão de cima, no folclore brasileiro. Em desenvolvimento.
 
 Ilustração com as cores da mata à noite e do urucum, em visão de cima.
 

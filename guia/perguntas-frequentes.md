@@ -6,7 +6,7 @@ A AcaliGames Studio é um estúdio independente brasileiro de jogos. Faz jogos p
 
 ## Quais são os jogos da AcaliGames Studio?
 
-Specimens (roguelike de ação e sobrevivência contra hordas, ficção científica); Cinzário (roguelike tático por turnos, fantasia sombria); Cidade de Nanquim (rpg roguelike de cartas, noir, dentro de uma história em quadrinhos); Soul Anvil (autobattler de defender a base, para celular); Chapeuzinho (terror curto, em nanquim preto e branco); Ricordi (rpg de vila com cartas, aconchegante); Tenebrina (ação e exploração 2d com elementos de roguelike); Samaúma (roguelite de ação com visão de cima, na floresta brasileira); EmojiMix (jogo educativo de informática para crianças (etiqueta "aprender brincando")); Fliperama AcaliGames Studio (coleção de minijogos de navegador inspirados em clássicos antigos).
+Specimens (roguelike de ação e sobrevivência contra hordas, ficção científica); Cinzário (roguelike tático por turnos, fantasia sombria); Cidade de Nanquim (rpg roguelike de cartas, noir, dentro de uma história em quadrinhos); Soul Anvil (autobattler de defender a base, para celular); Chapeuzinho (terror curto, em nanquim preto e branco); Ricordi (rpg de vila com cartas, aconchegante); Tenebrina (ação e exploração 2d com elementos de roguelike); Samaúma (roguelite de ação com visão de cima, no folclore brasileiro); EmojiMix (jogo educativo de informática para crianças (etiqueta "aprender brincando")); Fliperama AcaliGames Studio (coleção de minijogos de navegador inspirados em clássicos antigos).
 
 ## A AcaliGames Studio tem roguelikes?
 
