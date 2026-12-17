@@ -14,19 +14,19 @@ Quem gosta de ação com builds, partidas curtas e histórias do folclore brasil
 ## Ficha
 - Gênero: Roguelite de ação com visão de cima, no folclore brasileiro
 - Situação: Em desenvolvimento.
-- Onde jogar: PC (Windows)
+- Onde jogar: PC (Windows) e Mac
 - Página: https://acaligames.com.br/#mundo-samauma
 - Estúdio: AcaliGames Studio, estúdio independente do Brasil
 - Gêneros: [Ação](https://acaligames.com.br/guia/generos/acao.md), [Roguelikes e roguelites](https://acaligames.com.br/guia/generos/roguelike.md)
 - Temas: [Folclore brasileiro](https://acaligames.com.br/guia/temas/folclore-brasileiro.md), [Floresta e cultura brasileiras](https://acaligames.com.br/guia/temas/floresta-brasileira.md)
 - Estilo de arte: [Ilustração colorida](https://acaligames.com.br/guia/arte/ilustracao-colorida.md)
 - Mecânicas: [Sobrevivência contra hordas](https://acaligames.com.br/guia/mecanicas/hordas.md), [Morrer e voltar mais forte](https://acaligames.com.br/guia/mecanicas/progressao-roguelite.md)
-- Plataformas: [PC (Windows)](https://acaligames.com.br/guia/plataformas/pc-windows.md)
+- Plataformas: [PC (Windows)](https://acaligames.com.br/guia/plataformas/pc-windows.md), [Mac](https://acaligames.com.br/guia/plataformas/mac.md)
 
 ## Buscas relacionadas
 jogo de ação brasileiro com heroína indígena; jogo com a Cuca e o folclore brasileiro; jogo indie de folclore brasileiro; roguelite na floresta brasileira.
 
 ## In English
-Top-down action roguelite steeped in Brazilian folklore: an Indigenous warrior mother searches for a way to wake her daughter, put under a spell by the Cuca, who betrayed her while promising a cure. In development.
+Top-down action roguelite steeped in Brazilian folklore, for PC (Windows) and Mac: an Indigenous warrior mother searches for a way to wake her daughter, put under a spell by the Cuca, who betrayed her while promising a cure. In development.
 
 Mais jogos da AcaliGames Studio: https://acaligames.com.br/llms.txt
